@@ -2458,11 +2458,11 @@ async function onUser(user){
       myProf = { uid:user.uid, ...bootShot.prof };            // returning user: start at once, the live profile listener refreshes it
     }else{
       const shot = await R('users/'+user.uid).once('value');
-      if(!cap0.exists()){                                                     // never used marsX before
+      if(!shot.exists()){                                                     // never used marsX before
         if(!marsVerified.has(user.uid) && !(await firstTimeGate(user))) return;
         myProf=null; openSetup(false); return;
       }
-      myProf = { uid:user.uid, ...cap0.val() };
+      myProf = { uid:user.uid, ...shot.val() };
     }
     await startApp();
   }catch(e){ console.error(e); toast('Error: '+(e.message||e)); show('authStage'); }
