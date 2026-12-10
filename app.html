@@ -4,6 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-visual">
 <script>
+/* marsX safe-update guard: if a new version keeps failing to start, switch back to the last version that worked.
+   A copy of the running page is saved once it has started cleanly (see mxGuard.healthy). */
+(function(){
+  var KEY='mxBoot', CK='mx-good', GK='/__mx_good', LOCK=30*60*1000;
+  var G=window.mxGuard={ok:false,busy:false};
+  function rd(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(_){ return {}; } }
+  function wr(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(_){} }
+  var st=rd(), now=Date.now(), online=navigator.onLine!==false;
+  /* a previous load that never reported "healthy" (while online) counts as a failed start */
+  if(st.pend && st.on!==false && now-(st.t||0)<10*60*1000) st.fails=(st.fails||0)+1;
+  else if(!st.pend) st.fails=0;
+  st.pend=1; st.t=now; st.on=online; wr(st);
+  var recent=!!(st.rb && now-st.rb<LOCK);   /* just rolled back: never roll back again in a loop */
+  var NOTE='(function(){var d=document.createElement("div");d.textContent="The latest update had a problem, so marsX switched back to the last working version.";d.style.cssText="position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));z-index:99999;background:#1f2937;color:#fff;padding:12px 14px;border-radius:14px;font:500 14px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3)";d.onclick=function(){d.remove()};document.body.appendChild(d);setTimeout(function(){d.remove()},9000);})();';
+  function rollback(){
+    if(G.busy||recent||!window.caches) return; G.busy=true;
+    caches.open(CK).then(function(c){ return c.match(GK); }).then(function(r){ return r?r.text():''; }).then(function(html){
+      if(!html||html.length<200000||html.indexOf('</html>')<0){ G.busy=false; return; }
+      var s2=rd(); s2.rb=Date.now(); s2.pend=0; s2.fails=0; wr(s2);
+      var i=html.lastIndexOf('</body>'), tag='<scr'+'ipt>'+NOTE+'<\/script>';
+      html=i>-1?html.slice(0,i)+tag+html.slice(i):html+tag;
+      document.open(); document.write(html); document.close();
+    }).catch(function(){ G.busy=false; });
+  }
+  if(st.fails>=2 && online) rollback();
+  /* a hard crash (syntax / reference / type error in our own code) before the app has started */
+  window.addEventListener('error',function(e){
+    if(G.ok||!online) return;
+    var er=e&&e.error; if(!(er instanceof SyntaxError||er instanceof ReferenceError||er instanceof TypeError)) return;
+    var f=e.filename||''; if(f&&f.indexOf(location.origin)!==0) return;
+    var cur=rd();
+    if((cur.fails||0)>=1) { rollback(); return; }
+    try{ var last=+sessionStorage.getItem('mxReloaded')||0; if(Date.now()-last<120000) return; sessionStorage.setItem('mxReloaded',String(Date.now())); }catch(_){ return; }
+    setTimeout(function(){ if(!G.ok) location.reload(); },1200);
+  });
+  function save(){
+    if(!window.caches||!window.fetch) return;
+    fetch(location.pathname+location.search,{cache:'force-cache',credentials:'same-origin'}).then(function(r){ return r.ok?r.text():''; }).then(function(t){
+      if(!t||t.length<200000||t.indexOf('marsX')<0||t.indexOf('</html>')<0) return;
+      return caches.open(CK).then(function(c){ return c.put(GK,new Response(t,{headers:{'Content-Type':'text/html;charset=utf-8'}})); });
+    }).catch(function(){});
+  }
+  G.healthy=function(){
+    if(G.ok) return; G.ok=true;
+    var s3=rd(); s3.pend=0; s3.fails=0; wr(s3);
+    if(!recent) setTimeout(save,5000);
+  };
+})();
+</script>
+<script>
 /* screen zoom (like Safari page zoom): 60-100%. Applied before first paint via the viewport meta */
 (function(){
   var KEY='mxzoom';
@@ -2107,9 +2157,44 @@ function setMode(up){
 $('#tabIn').onclick=()=>setMode(false); $('#tabUp').onclick=()=>setMode(true);
 const MOBILE = /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent);
 if(MOBILE) $('#qrOpt').classList.add('hidden');
+const AUTH_MSG={
+  'auth/invalid-email':'That email address looks wrong. Check it and try again.',
+  'auth/user-not-found':'No account with this email. Check the spelling or sign up.',
+  'auth/wrong-password':'Wrong password. Try again or reset it.',
+  'auth/invalid-credential':'Wrong email or password.',
+  'auth/invalid-login-credentials':'Wrong email or password.',
+  'auth/missing-email':'Enter your email address.',
+  'auth/missing-password':'Enter your password.',
+  'auth/email-already-in-use':'An account with this email already exists. Sign in instead.',
+  'auth/weak-password':'Password must be at least 6 characters.',
+  'auth/too-many-requests':'Too many attempts. Wait a few minutes, then try again.',
+  'auth/network-request-failed':'Network error. Check your internet connection and try again.',
+  'auth/timeout':'Sign-in timed out. Check your connection and try again.',
+  'auth/user-disabled':'This account has been disabled. Contact marsX support.',
+  'auth/user-token-expired':'Your session expired. Please sign in again.',
+  'auth/requires-recent-login':'For your safety, sign in again to continue.',
+  'auth/invalid-custom-token':'This sign-in link or QR code is invalid or has expired. Start again.',
+  'auth/custom-token-mismatch':'This sign-in link belongs to a different app. Start again from marsX.',
+  'auth/web-storage-unsupported':'Your browser is blocking site storage (private mode?). Allow site data or cookies, then retry.',
+  'auth/unauthorized-domain':'Sign-in is not allowed from this web address. Open marsX from its official link.',
+  'auth/app-not-authorized':'This app is not allowed to sign in. Open marsX from its official link.',
+  'auth/quota-exceeded':'Too many sign-ins right now. Try again later.',
+  'auth/internal-error':'The sign-in service had a problem. Try again in a minute.',
+  'auth/operation-not-allowed':'Email/password sign-in is not enabled in Firebase Console.'
+};
 function authErr(e){
-  const m = {'auth/invalid-email':'That email address looks wrong.','auth/user-not-found':'No account with this email.','auth/wrong-password':'Wrong password.','auth/invalid-credential':'Wrong email or password.','auth/email-already-in-use':'An account with this email already exists. Sign in instead.','auth/weak-password':'Password must be at least 6 characters.','auth/too-many-requests':'Too many attempts. Try again in a bit.','auth/network-request-failed':'Network error. Check your connection.','auth/operation-not-allowed':'Email/password sign-in is not enabled in Firebase Console.'};
-  return m[e.code] || e.message || 'Something went wrong';
+  if(navigator.onLine===false) return 'You are offline. Connect to the internet and try again.';
+  const c=e&&e.code; if(c&&AUTH_MSG[c]) return AUTH_MSG[c];
+  const m=String((e&&e.message)||'').replace(/^Firebase:\s*/i,'').replace(/\s*\(auth\/[^)]*\)\.?/,'').trim().slice(0,140);
+  return (m||'Something went wrong')+(c?' ('+c+')':'');
+}
+/* device-verification failures: say what failed and what to do next */
+function devErr(e){
+  if(navigator.onLine===false) return 'No internet connection. Reconnect and try again.';
+  const m=String((e&&(e.code||e.message))||'');
+  if(/permission/i.test(m)) return 'This device is not approved yet. Approve it from your other device, or log out and sign in again.';
+  if(/network|unavailable|timeout|fetch|failed to/i.test(m)) return 'Could not reach the server. Check your connection and try again.';
+  return 'Verification failed'+(m?' ('+m.slice(0,60)+')':'')+'. Try again, or ask your other device to approve this one.';
 }
 $('#aGo').onclick = async () => {
   const email=$('#aEmail').value.trim(), pass=$('#aPass').value, err=$('#aErr'); err.textContent='';
@@ -2467,7 +2552,7 @@ async function onUser(user){
     await startApp();
   }catch(e){ console.error(e); toast('Error: '+(e.message||e)); show('authStage'); }
 }
-auth.onAuthStateChanged(onUser);
+auth.onAuthStateChanged(function(u){ try{ window.mxGuard&&window.mxGuard.healthy(); }catch(_){} return onUser.apply(this,arguments); });
 setTimeout(()=>{ try{ if(typeof REACTS!=='undefined') REACTS.forEach(e=>animEmoji(e,24)); }catch(_){} },4000);   // warm the emoji cache in the background
 
 async function startApp(){
@@ -3030,7 +3115,7 @@ function makeLenses(vid,idle){
 function openShotCam(uid,o){
   o=o||{}; if(document.getElementById('shotCam')) return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ toast('Camera is not supported in this browser'); return; }
-  const grp=isGroup(uid), canRec=!!window.MediaRecorder;
+  const grp=isGroup(uid), canRec=!!window.MediaRecorder&&!o.onPhoto;
   let mode=(o.mode==='photo'||!canRec)?'photo':'video', vm=(o.once&&!grp)?'once':'normal', shot=null;
   let seg=+localStorage.getItem('scSeg')===5?5:10, facing='user', stream=null, cuts=[], cur=null, state='idle', lock=false, tDown=0, tick=null, base=0, sending=false, urls=[], torch=false;
   const root=h('div',{id:'shotCam'}), vid=h('video',{class:'sc-v',playsinline:''}); vid.muted=true; vid.setAttribute('playsinline','');
@@ -3123,11 +3208,11 @@ function openShotCam(uid,o){
     root.querySelector('.sc-rv')?.remove();
     const opts=grp?[['normal','Send']]:[['normal','Normal'],['once','View once'],['replay','Allow replay']];
     const desc={normal:'Stays in the chat like a normal photo.',once:'They press and hold to see it. It disappears after.',replay:'They can hold to see it one more time.'};
-    const dsc=h('div',{class:'sc-vmd'},grp?'':desc[vm]), sendB=h('button',{class:'btn',type:'button',style:'margin:0'},'Send photo');
+    const dsc=h('div',{class:'sc-vmd'},(grp||o.onPhoto)?'':desc[vm]), sendB=h('button',{class:'btn',type:'button',style:'margin:0'},o.onPhoto?'Use photo':'Send photo');
     const row=h('div',{class:'sc-vm'},opts.map(([id,t])=>h('button',{type:'button',class:'sc-glass'+(id===vm?' on':''),onclick:()=>{ vm=id; [...row.children].forEach((b,i)=>b.classList.toggle('on',opts[i][0]===id)); if(!grp) dsc.textContent=desc[id]; }},t)));
-    if(grp) row.style.display='none';
+    if(grp||o.onPhoto) row.style.display='none';
     const rv=h('div',{class:'sc-rv sc-pr'},h('img',{class:'sc-pimg',src:shot,alt:''}),h('div',{class:'tp'},mkb('x',()=>{ rv.remove(); shot=null; ui(); })),h('div',{class:'bt'},row,dsc,sendB));
-    sendB.onclick=async()=>{ if(sending) return; sending=true; sendB.disabled=true; sendB.textContent='Sending…';
+    sendB.onclick=async()=>{ if(o.onPhoto){ const st0=shot; close(); try{ o.onPhoto(st0); }catch(_){} return; } if(sending) return; sending=true; sendB.disabled=true; sendB.textContent='Sending…';
       try{ await sendPayload(uid,{t:'img',...(vm==='once'?{vo:1}:vm==='replay'?{vo:1,rp:1}:{})},shot); toast(vm==='once'?'View once photo sent':vm==='replay'?'Photo sent · replay allowed':'Photo sent','ok'); sending=false; close(); }
       catch(e){ toast('Could not send photo','err'); sending=false; sendB.disabled=false; sendB.textContent='Send photo'; } };
     root.append(rv);
@@ -4477,6 +4562,71 @@ const OUTBOX=(()=>{
   };
 })();
 window.addEventListener('online',()=>{ setTimeout(()=>OUTBOX.flush(),600); });
+
+/* ---------- Scheduled messages (kept on this device; sent while marsX is open) ---------- */
+const SCHED=(()=>{
+  const K='mxSched'; let busy=false;
+  const rd=()=>{ try{ const a=JSON.parse(localStorage.getItem(K)||'[]'); return Array.isArray(a)?a:[]; }catch(_){ return []; } };
+  const wr=a=>{ try{ localStorage.setItem(K,JSON.stringify(a)); return true; }catch(_){ return false; } };
+  const api={
+    list(uid){ return me?rd().filter(x=>x.me===me.uid&&(!uid||x.uid===uid)).sort((a,b)=>a.due-b.due):[]; },
+    add(uid,text,due){ if(!me) return false; const a=rd(); a.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),me:me.uid,uid,text:String(text).slice(0,4000),due}); return wr(a); },
+    cancel(id){ wr(rd().filter(x=>x.id!==id)); },
+    async run(){
+      if(busy||!me||!appReady||navigator.onLine===false) return; busy=true;
+      try{
+        const now=Date.now();
+        for(const it of rd().filter(x=>x.me===me.uid&&x.due<=now).sort((a,b)=>a.due-b.due)){
+          if(now-it.due>24*3600*1000){ api.cancel(it.id); toast('A scheduled message expired because marsX stayed closed for over a day','warn'); continue; }
+          try{
+            await sendPayload(it.uid,{t:'text',text:it.text,...(PREF.get('fx')?(autoFx(it.text)||{}):{})});   // no reply-quote / link preview: it must not pick up whatever is open right now
+            api.cancel(it.id); toast('Scheduled message sent','ok');
+          }catch(e){
+            it.fail=(it.fail||0)+1;
+            if(it.fail>=5){ api.cancel(it.id); toast('A scheduled message could not be sent','err'); }
+            else wr(rd().map(x=>x.id===it.id?it:x));
+            break;
+          }
+        }
+      }catch(_){}
+      busy=false;
+    }
+  };
+  setInterval(()=>api.run(),15000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) api.run(); });
+  window.addEventListener('online',()=>setTimeout(()=>api.run(),800));
+  return api;
+})();
+function openSchedule(uid,text,done){
+  const pad=n=>String(n).padStart(2,'0');
+  const loc=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  const fmt=t=>new Date(t).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  const pending=h('div',{});
+  const paint=()=>{
+    pending.replaceChildren(); const l=SCHED.list(uid); if(!l.length) return;
+    pending.append(h('p',{style:'color:var(--muted);font-size:13px;margin:16px 0 4px'},'Already scheduled in this chat'),
+      ...l.map(x=>h('div',{class:'item'},
+        h('span',{style:'flex:1;min-width:0'},h('b',{style:'display:block;font-size:13px'},fmt(x.due)),h('span',{style:'display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis'},x.text)),
+        h('button',{class:'link',onclick:()=>{ SCHED.cancel(x.id); paint(); }},'Cancel'))));
+  };
+  const set=t=>{
+    if(!(t>Date.now()+20000)){ toast('Pick a time in the future','warn'); return; }
+    if(!SCHED.add(uid,text,t)){ toast('Could not save the schedule','err'); return; }
+    closeModal(); toast('Scheduled for '+fmt(t),'ok'); try{ done&&done(); }catch(_){}
+  };
+  const now=new Date(), mid=new Date(now); mid.setHours(24,0,0,0);
+  const tom=new Date(now); tom.setDate(tom.getDate()+1); tom.setHours(8,0,0,0);
+  const inp=h('input',{type:'datetime-local',min:loc(now),value:loc(mid),style:'width:100%;height:48px;border-radius:24px;border:2px solid transparent;background:var(--soft);padding:0 18px;font-size:16px;color:var(--navy);outline:none;margin:6px 0 10px'});
+  const quick=(l,d)=>h('button',{class:'item',onclick:()=>set(d.getTime())},h('span',{style:'flex:1'},l),h('span',{style:'color:var(--muted);font-size:13px'},fmt(d)));
+  const box=h('div',{class:'sheet'},h('h2',{},'Schedule message'),h('div',{class:'fxprev'},text.slice(0,120)),
+    quick('Tonight at 12:00 AM',mid),quick('Tomorrow at 8:00 AM',tom),quick('In 1 hour',new Date(Date.now()+3600000)),
+    h('p',{style:'color:var(--muted);font-size:13px;margin:12px 0 0'},'Or pick a date and time'),inp,
+    h('button',{class:'btn',onclick:()=>{ const t=new Date(inp.value).getTime(); if(!inp.value||isNaN(t)){ toast('Pick a date and time','warn'); return; } set(t); }},'Schedule'),
+    h('p',{style:'color:var(--muted);font-size:12px;margin:10px 0 0'},'marsX must be open at that time. If it is closed, the message is sent the next time you open it (within 24 hours).'),
+    pending,h('button',{class:'btn ghost',style:'margin-top:12px',onclick:closeModal},'Cancel'));
+  paint(); modal(box);
+}
+
 try{ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{ const m=e.data&&e.data.marsx; if(m==='flush-outbox') OUTBOX.flush(); else if(m==='resubscribe') setupPush(); else if(m==='copy') showOtpCopy(e.data.code); }); }catch(_){}
 
 /* ---- UI ---- */
@@ -5463,7 +5613,7 @@ function runDeviceGate(){
             if(await sha256hex(`devcode:${me.uid}:${dev.id}:${v}`)===q.ch){ await okRef.set(true); reqRef.remove().catch(()=>{}); finish(true); return; }
             tries++; if(tries>=5){ await reqRef.update({status:'locked'}); err.textContent='Too many wrong codes. Send the request again.'; }
             else err.textContent='Wrong code. '+(5-tries)+(5-tries===1?' try':' tries')+' left.';
-          }catch(e){ err.textContent='Something went wrong. Try again.'; }
+          }catch(e){ err.textContent=devErr(e); }
           go.disabled=false;
         };
         go.onclick=run; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') run(); });
@@ -6041,7 +6191,7 @@ function renderChat(){
   }
   input.addEventListener('focus',()=>setTimeout(()=>{ msgs.scrollTop=msgs.scrollHeight; },320));
   let fxFired=false, lpT=null;
-  const fxSend=()=>{ const v=input.value; if(!v.trim()){ toast('Type a message first'); return; } openFxPicker(v,fx=>doSend(fx)); };
+  const fxSend=()=>{ const v=input.value; if(!v.trim()){ toast('Type a message first'); return; } openFxPicker(v,fx=>doSend(fx),()=>{ closeModal(); openSchedule(uid,v,()=>{ input.value=''; setSend(false); try{ input.dispatchEvent(new Event('input')); }catch(_){} }); }); };
   sendBtn.addEventListener('touchstart',()=>{ clearTimeout(lpT); lpT=setTimeout(()=>{ lpT=null; fxFired=true; fxSend(); setTimeout(()=>fxFired=false,700); },450); },{passive:true});
   ['touchend','touchmove','touchcancel'].forEach(ev=>sendBtn.addEventListener(ev,()=>clearTimeout(lpT)));
   sendBtn.addEventListener('contextmenu',e=>{ e.preventDefault(); fxFired=true; fxSend(); setTimeout(()=>fxFired=false,700); });
@@ -6706,7 +6856,7 @@ const FXIMG={};
 function fxImg(n){ let im=FXIMG[n]; if(!im){ im=FXIMG[n]=new Image(); im.src=FXPNG[n]; } return im; }
 function fxPre(){ Object.keys(FXPNG).forEach(fxImg); }
 setTimeout(()=>{ try{ fxPre(); }catch(_){} },4000);
-function openFxPicker(text,onPick){
+function openFxPicker(text,onPick,onSched){
   let tab='b'; const box=h('div',{class:'sheet'}), list=h('div',{style:'max-height:42vh;overflow-y:auto'});
   const seg=h('div',{class:'wpseg'}), bB=h('button',{class:'on'},'Bubble'), bS=h('button',{},'Screen');
   seg.append(bB,bS);
@@ -6715,7 +6865,7 @@ function openFxPicker(text,onPick){
     (tab==='b'?FX_BUBBLE:FX_SCREEN).forEach(([k,l,em])=>list.append(h('button',{class:'fxrow',onclick:()=>{ closeModal(); onPick(tab==='b'?{bx:k}:{sx:k}); }},h('span',{class:'em2'},(tab==='s'&&FXPNG[em]?h('img',{src:FXPNG[em],style:'width:28px;height:28px;object-fit:contain'}):svgc(em,FXC[em]))),l)));
   };
   bB.onclick=()=>{ tab='b'; draw(); }; bS.onclick=()=>{ tab='s'; draw(); }; draw();
-  box.append(h('h2',{},'Send with effect'),h('div',{class:'fxprev'},text.slice(0,120)),seg,list,h('button',{class:'btn ghost',style:'margin-top:14px',onclick:closeModal},'Cancel'));
+  box.append(h('h2',{},'Send with effect'),h('div',{class:'fxprev'},text.slice(0,120)),seg,list,onSched?h('button',{class:'btn',style:'margin-top:14px',onclick:onSched},'Schedule for later'):null,h('button',{class:'btn ghost',style:'margin-top:'+(onSched?'8':'14')+'px',onclick:closeModal},'Cancel'));
   modal(box);
 }
 let fxRun=null;
@@ -7924,16 +8074,26 @@ var STATUS=(function(){
   const btn=(ic,fn,cls,label)=>h('button',{class:'stib '+(cls||''),'aria-label':label||ic,onclick:fn},svg(ic));
 
   /* ---------- picker (Text / Camera / Photo) ---------- */
+
+  function lensCam(fallback){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof openShotCam!=='function'){ fallback(); return; }
+    openShotCam(null,{mode:'photo',onPhoto:du=>{
+      const im=new Image();
+      im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=Math.max(2,im.naturalWidth); c.height=Math.max(2,im.naturalHeight); c.getContext('2d').drawImage(im,0,0); editor(c); }catch(e){ toast('Could not open that photo'); } };
+      im.onerror=()=>toast('Could not open that photo'); im.src=du;
+    }});
+  }
   function pick(mode){
     const file=h('input',{type:'file',accept:'image/*,video/*',style:'display:none'});
     if(mode==='camera') file.setAttribute('capture','environment');
     file.onchange=async()=>{ const f=file.files&&file.files[0]; file.remove(); if(f){ if((f.type||'').startsWith('video/')||/\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name||'')) loadVideo(f); else loadImage(f); } };
     document.body.append(file);
+    if(mode==='camera'){ lensCam(()=>file.click()); return; }
     if(mode){ file.click(); return; }
     modal(h('div',{class:'sheet stpick'},h('h2',{},'New story'),
       h('div',{class:'sttiles'},
         h('button',{class:'stt',onclick:()=>{ closeModal(); file.removeAttribute('capture'); file.click(); }},h('span',{class:'sti'},svg('image')),'Photo / Video'),
-        h('button',{class:'stt',onclick:()=>{ closeModal(); file.setAttribute('capture','environment'); file.click(); }},h('span',{class:'sti'},svg('cam')),'Camera'),
+        h('button',{class:'stt',onclick:()=>{ closeModal(); file.setAttribute('capture','environment'); lensCam(()=>file.click()); }},h('span',{class:'sti'},svg('cam')),'Camera'),
         h('button',{class:'stt',onclick:()=>{ closeModal(); textStatus(); }},h('span',{class:'sti'},svg('txt')),'Text')),
       h('button',{class:'btn ghost',style:'margin-top:16px',onclick:()=>{ closeModal(); file.remove(); }},'Cancel')));
   }
@@ -8029,8 +8189,62 @@ var STATUS=(function(){
       openMusicPicker(sel=>{ clearMusic(); if(sel.style==='none'){ E.muOnly=sel; toast('Music added'); } else { addObj({type:'music',style:sel.style,title:sel.t,artist:sel.a,mu:sel}); toast('Song added · drag to move'); } muPrev(sel); },{has:!!cur,onRemove:()=>{ clearMusic(); toast('Music removed'); }});
     }
     /* top bar (default) */
+
+    /* ---- photo filters / effects (pixel based, so it also works on browsers without canvas ctx.filter) ---- */
+    const FILT=[
+      {n:'Original'},
+      {n:'Vivid',sa:1.45,co:1.1},
+      {n:'Warm',wm:.14,sa:1.1},
+      {n:'Cool',wm:-.14,sa:1.05},
+      {n:'Mono',sa:0,co:1.1},
+      {n:'Noir',sa:0,co:1.35,br:.92,vg:.5},
+      {n:'Sepia',sp:1},
+      {n:'Fade',fd:.2,sa:.85},
+      {n:'Dreamy',br:1.08,co:.9,sa:1.2,wm:.05,vg:.2},
+      {n:'Drama',co:1.3,sa:1.2,vg:.55}
+    ];
+    function applyFilt(src,dst,f){
+      const w=dst.width,hh=dst.height,x=dst.getContext('2d'); x.clearRect(0,0,w,hh); x.drawImage(src,0,0,w,hh);
+      if(!f||f.n==='Original') return;
+      const im=x.getImageData(0,0,w,hh), d=im.data, cx=w/2, cy=hh/2, md=Math.hypot(cx,cy);
+      const br=f.br||1, co=f.co||1, sa=f.sa==null?1:f.sa, wm=f.wm||0, fd=f.fd||0, vg=f.vg||0, sp=f.sp||0;
+      for(let i=0,p=0;i<d.length;i+=4,p++){
+        let r=d[i], g=d[i+1], b=d[i+2];
+        if(sp){ const tr=.393*r+.769*g+.189*b, tg=.349*r+.686*g+.168*b, tb=.272*r+.534*g+.131*b; r=tr; g=tg; b=tb; }
+        const l=.299*r+.587*g+.114*b; r=l+(r-l)*sa; g=l+(g-l)*sa; b=l+(b-l)*sa;
+        if(co!==1){ r=(r-128)*co+128; g=(g-128)*co+128; b=(b-128)*co+128; }
+        if(br!==1){ r*=br; g*=br; b*=br; }
+        if(wm){ r+=wm*150; g+=wm*20; b-=wm*150; }
+        if(fd){ r=r*(1-fd)+fd*210; g=g*(1-fd)+fd*210; b=b*(1-fd)+fd*215; }
+        if(vg){ const px=p%w, py=(p/w)|0, dd=Math.hypot(px-cx,py-cy)/md, v=Math.max(0,1-vg*Math.pow(dd,2.2)*1.4); r*=v; g*=v; b*=v; }
+        d[i]=r; d[i+1]=g; d[i+2]=b;   // Uint8ClampedArray clamps to 0..255
+      }
+      x.putImageData(im,0,0);
+    }
+    function filterTool(){
+      const snap=mk(E.W,E.H); snap.getContext('2d').drawImage(E.base,0,0);
+      const tw=64, th=Math.max(48,Math.round(tw*E.H/E.W)), tsrc=mk(tw,th); tsrc.getContext('2d').drawImage(snap,0,0,tw,th);
+      let sel=0;
+      const row=h('div',{style:'display:flex;gap:10px;overflow-x:auto;padding:4px 14px 10px;-webkit-overflow-scrolling:touch'});
+      const cells=FILT.map((f,i)=>{
+        const tc=mk(tw,th); applyFilt(tsrc,tc,f); tc.style.cssText='width:62px;height:82px;object-fit:cover;border-radius:10px;display:block;outline-offset:2px';
+        const c=h('button',{type:'button','aria-label':f.n,style:'flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:12px;background:none;border:0;padding:0;opacity:.7',onclick:()=>choose(i)},tc,h('span',{},f.n));
+        return c;
+      });
+      function choose(i){
+        sel=i; cells.forEach((c,j)=>{ c.style.opacity=j===i?'1':'.7'; c.firstChild.style.outline=j===i?'2px solid #fff':'none'; });
+        applyFilt(snap,E.base,FILT[i]);
+      }
+      const pill='padding:10px 22px;border-radius:22px;background:rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:15px';
+      const ov=h('div',{style:'position:absolute;left:0;right:0;bottom:0;z-index:8;padding-bottom:max(10px,env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.78) 38%)'},row,
+        h('div',{style:'display:flex;justify-content:space-between;padding:0 16px 6px'},
+          h('button',{type:'button',style:pill,onclick:()=>{ applyFilt(snap,E.base,null); end(); }},'Cancel'),
+          h('button',{type:'button',style:pill+';background:#3B82F6',onclick:()=>end()},'Done')));
+      function end(){ ov.remove(); bar.style.visibility=''; bottom.style.display=''; }
+      bar.style.visibility='hidden'; bottom.style.display='none'; root.append(ov); cells[0].style.opacity='1'; cells[0].firstChild.style.outline='2px solid #fff';
+    }
     function topDefault(){
-      bar.replaceChildren(btn('x',askClose,'','Close'),h('div',{class:'sttools'},btn('crop',cropMode,'','Crop'),btn('stk',stickerPanel,'','Stickers'),btn('music',musicTool,'','Music'),h('button',{class:'stib','aria-label':'Text',onclick:()=>textTool()},'Aa'),btn('edit',drawMode,'','Draw')));
+      bar.replaceChildren(btn('x',askClose,'','Close'),h('div',{class:'sttools'},btn('crop',cropMode,'','Crop'),h('button',{class:'stib','aria-label':'Filters',onclick:filterTool},'Fx'),btn('stk',stickerPanel,'','Stickers'),btn('music',musicTool,'','Music'),h('button',{class:'stib','aria-label':'Text',onclick:()=>textTool()},'Aa'),btn('edit',drawMode,'','Draw')));
       bottom.style.display='';
     }
     /* ---- objects ---- */
