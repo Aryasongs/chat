@@ -593,6 +593,13 @@ html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100
 .vidc .pl{position:absolute;inset:0;display:grid;place-items:center}
 .vidc .bd{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:11px;padding:3px 9px;font:600 12px var(--head)}
 .vidc .ld{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;border-radius:11px;padding:3px 9px;font:500 11.5px var(--head)}.vidc.rdy .ld{display:none}
+.snr{display:flex;align-items:center;gap:14px;min-width:min(270px,72vw);padding:15px 16px;border:1px solid rgba(128,128,150,.38);border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;color:var(--ink);background:transparent;transition:transform .12s}
+.snr:active{transform:scale(.98)}.snr .ar{width:26px;height:26px;flex:none;display:block}.snr .ar svg{width:100%;height:100%;display:block}
+.snr .lb{font:700 17px var(--head)}.snr.op .lb{font-weight:600;opacity:.72}.snr .sb{margin-left:auto;font:500 12px var(--head);opacity:.55;white-space:nowrap}
+#snapPlay .sp-sv{right:60px}
+#snapPlay .sp-end{position:absolute;left:0;right:0;bottom:max(60px,env(safe-area-inset-bottom));z-index:5;display:none;justify-content:center;gap:14px}
+#snapPlay .sp-end button{display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:26px;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:700 15px var(--head);border:1px solid rgba(255,255,255,.28)}
+#snapPlay .sp-end svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* ===== in-app notifications (no browser look) ===== */
 .nt-wrap{position:fixed;left:0;right:0;top:0;z-index:700;display:flex;flex-direction:column;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 14px 0;pointer-events:none}
 .nt{pointer-events:auto;width:min(440px,100%);display:flex;align-items:center;gap:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:12px 14px;box-shadow:0 14px 40px rgba(30,40,90,.22);transform:translateY(-140%);opacity:0;transition:transform .38s cubic-bezier(.2,.9,.3,1.2),opacity .25s;touch-action:none;position:relative;overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -2563,6 +2570,11 @@ async function onMsg(uid, key, rec){
     if(!Number.isFinite(ex) || ex>item.ts+DM_MAX+864e5) delete item.p.ex;
     else { item.p.ex=ex; if(ex<=Date.now()){ (t.seen=t.seen||new Set()).add(key); cldDelete(item.p,rec.from); wipeMsg(uid,key); return; } }
   }
+  if(item.p && item.p.t==='sop'){              // snap opened receipt (hidden)
+    (t.seen=t.seen||new Set()).add(key); (t.hid=t.hid||[]).push(item); if(t.hid.length>500) t.hid.shift();
+    try{ snapOpened(String(item.p.ref||''),rec.from,item.ts); }catch(_){}
+    return;
+  }
   if(item.p && item.p.t==='vote'){            // poll votes are hidden messages
     (t.seen=t.seen||new Set()).add(key); (t.hid=t.hid||[]).push(item); if(t.hid.length>500) t.hid.shift();
     const v=(t.votes[item.p.ref]=t.votes[item.p.ref]||{}), cur=v[rec.from];
@@ -2667,7 +2679,7 @@ async function sendPayload(uid, payload, mediaDataUrl, fromOutbox){
   if(isBiz(uid)) return bizReply(uid,payload);
   if(isMonte(uid)){ toast('MONTÈ sends official updates only. Replies are not available.'); throw new Error('MONTÈ is read-only'); }
   if(isKai(uid)) return kaiSend(payload);
-  { const dmv=getDM(uid); if(dmv && payload && !['react','vote','unsend','calllog','sys','dm','call','vo','edit'].includes(payload.t)) payload={...payload,ex:Date.now()+dmv}; }
+  { const dmv=getDM(uid); if(dmv && payload && !['react','vote','unsend','calllog','sys','dm','call','vo','edit','sop'].includes(payload.t)) payload={...payload,ex:Date.now()+dmv}; }
   const targets = await targetDevices(uid);
   const e = await e2eeEncrypt(enc.encode(JSON.stringify(payload)), dev.priv, targets, mediaDataUrl ? enc.encode(mediaDataUrl) : null);
   const cid = chatCid(uid), mref = R(`chats/${cid}/messages`).push(), key = mref.key;
@@ -2681,11 +2693,12 @@ async function sendPayload(uid, payload, mediaDataUrl, fromOutbox){
 Object.assign(NT_I,{flip:'<path d="M4 8h12l-3-3M20 16H8l3 3"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',bolt:'<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',trash:'<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',play:'<path d="M8 5l11 7-11 7z"/>',plus:'<path d="M12 5v14M5 12h14"/>',send:'<path d="M4 12l16-8-6 16-3-6z"/>',cam:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3z"/>'});
 Object.assign(NT_I,{image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>'});
 const SC_MAX=60000, scFmt=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
-function scBlobUrl(u){ const c=u.indexOf(','); if(c<0) throw new Error('bad'); const mime=(u.slice(5,c).split(';')[0])||'video/webm', bin=atob(u.slice(c+1)), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return URL.createObjectURL(new Blob([a],{type:mime})); }
+const scBlobs=new Map();   // blob url -> Blob (used by Save)
+function scBlobUrl(u){ const c=u.indexOf(';base64,'); if(c<0) throw new Error('bad'); const mime=(u.slice(5,c).split(';')[0])||'video/webm', bin=atob(u.slice(c+8)), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); const b=new Blob([a],{type:mime}), url=URL.createObjectURL(b); scBlobs.set(url,b); return url; }
 const scToUrl=b=>new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=no; f.readAsDataURL(b); });
 const scOkThumb=t=>typeof t==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(t)&&t.length<60000;
 const scCache=new Map();   // message key -> Promise<blob url>, filled as soon as the clip arrives so playing is instant
-function scPrep(uid,it){ if(scCache.has(it.key)) return scCache.get(it.key); const pr=getMedia(uid,it).then(scBlobUrl); scCache.set(it.key,pr); pr.catch(()=>scCache.delete(it.key)); return pr; }
+function scPrep(uid,it){ if(scCache.has(it.key)) return scCache.get(it.key); const pr=getMedia(uid,it).then(scBlobUrl); scCache.set(it.key,pr); pr.catch(e=>{ scCache.delete(it.key); console.warn('snap load failed',e); }); return pr; }
 
 /* ---- our own camera: video (hold, up to 60s, auto-cut 5s/10s) + photo (+ view once) ---- */
 /* ---------- Story music: YouTube Data API v3 search + embedded YouTube player ---------- */
@@ -3037,10 +3050,15 @@ function openSnapPlayer(uid,it){
   const ld=h('div',{class:'ld'},'Loading…'), bars=h('div',{class:'sp-bars'},list.map(()=>h('i',{},h('b')))), xb=h('button',{class:'sp-x',type:'button','aria-label':'Close',onclick:close}); xb.append(ntIco('x'));
   const root=h('div',{id:'snapPlay'},v,ld,bars,h('div',{class:'z zl',onclick:()=>go(Math.max(0,idx-1))}),h('div',{class:'z zr',onclick:()=>{ idx<list.length-1?go(idx+1):close(); }}),xb);
   const mb=h('button',{class:'stvsnd',type:'button',style:'display:none'},'🔈 Tap for sound'); root.append(mb);
+  let marked=false;
+  const saveCur=async e=>{ if(e) e.stopPropagation(); try{ const u=await scPrep(uid,list[idx]), b=scBlobs.get(u); if(!b) throw new Error('no blob'); await snapSave(b); }catch(err){ console.warn(err); toast('Could not save this video','err'); } };
+  const sv=h('button',{class:'sp-x sp-sv',type:'button','aria-label':'Save',onclick:saveCur}); sv.append(ntIco('dl'));
+  const endB=h('div',{class:'sp-end'},h('button',{type:'button',onclick:e=>{ e.stopPropagation(); go(0); }},ntIco('replay'),'Replay'),h('button',{type:'button',onclick:saveCur},ntIco('dl'),'Save'));
+  root.append(sv,endB);
   mb.onclick=e=>{ e.stopPropagation(); ytCmd('unMute'); ytCmd('setVolume',[100]); ytCmd('playVideo'); setTimeout(()=>{ mb.style.display=ytAudible()?'none':''; },500); };
   const mark=()=>[...bars.children].forEach((b,i)=>{ b.firstChild.style.width=i<idx?'100%':'0%'; });
   async function go(i){
-    idx=i; const my=++tk; mark(); ld.style.display=''; const x=list[i];
+    idx=i; const my=++tk; mark(); ld.style.display=''; endB.style.display='none'; const x=list[i];
     let u; try{ u=await scPrep(uid,x); }catch(_){ toast('This video is no longer available','err'); close(); return; }
     if(my!==tk) return; const mu=x.p&&x.p.mu, hasMu=!!(mu&&/^[\w-]{11}$/.test(String(mu.id)));
     v.autoplay=!hasMu; v.src=u; v.currentTime=0;
@@ -3049,9 +3067,9 @@ function openSnapPlayer(uid,it){
     if(hasMu) setTimeout(()=>{ if(my===tk&&root.isConnected) mb.style.display=ytAudible()?'none':''; },1200); else { ytStop(); mb.style.display='none'; }
     const nx=list[i+1]; if(nx) scPrep(uid,nx).catch(()=>{});
   }
-  v.onplaying=()=>{ ld.style.display='none'; };
+  v.onplaying=()=>{ ld.style.display='none'; if(!marked){ marked=true; try{ snapMarkOpened(uid,it); }catch(_){} } };
   v.ontimeupdate=()=>{ const x=list[idx], d=(isFinite(v.duration)&&v.duration)||Number(x.p.dur)||10, b=bars.children[idx]; if(b) b.firstChild.style.width=Math.min(100,v.currentTime/d*100)+'%'; };
-  v.onended=()=>{ idx<list.length-1?go(idx+1):close(); };
+  v.onended=()=>{ if(idx<list.length-1) go(idx+1); else { ytStop(); endB.style.display='flex'; } };
   const kd=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } else if(e.key==='ArrowRight'&&idx<list.length-1) go(idx+1); else if(e.key==='ArrowLeft') go(Math.max(0,idx-1)); };
   function close(){ tk++; ytStop(); document.removeEventListener('keydown',kd,true); try{ v.pause(); }catch(_){} root.remove(); }
   idx=Math.max(0,list.findIndex(x=>x.key===it.key)); if(p.gid&&p.i>0) idx=0;   // opening the card always starts from clip 1
@@ -3133,13 +3151,28 @@ function vidRemote(uid,it,p){
   if(!u){ c.querySelector('.bd').textContent='Unavailable'; return c; }
   c.classList.add('rdy'); { const tb=scOkThumb(p.th)?p.th:cldThumb(u); if(tb) c.style.backgroundImage='url("'+tb+'")'; } return c;
 }
+Object.assign(NT_I,{dl:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14"/>',replay:'<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/>'});
+/* ---- Snapchat-style snap row: Delivered / Opened (sender) · New Snap / Opened (receiver). Replay + Save allowed, never view-once ---- */
+const snapOp=new Map(), snapEls=new Map();   // snap key -> Map(userId -> ts) ; snap key -> repaint fn
+function snapOpened(ref,by,ts){ let m=snapOp.get(ref); if(!m) snapOp.set(ref,m=new Map()); if(!m.has(by)) m.set(by,ts); const fn=snapEls.get(ref); if(fn) fn(); }
+function snapIsOpen(it){ const m=snapOp.get(it.key); if(it.from===me.uid) return !!(m&&[...m.keys()].some(u=>u!==me.uid)); try{ if(localStorage.getItem('sop:'+it.key)==='1') return true; }catch(_){} return !!(m&&m.has(me.uid)); }
+function snapMarkOpened(uid,it){ if(it.from===me.uid) return; let d=false; try{ d=localStorage.getItem('sop:'+it.key)==='1'; }catch(_){} if(d) return; try{ localStorage.setItem('sop:'+it.key,'1'); }catch(_){} snapOpened(it.key,me.uid,Date.now()); sendPayload(uid,{t:'sop',ref:it.key}).catch(()=>{}); }
+async function snapSave(blob){
+  const ext=/mp4/.test(blob.type)?'mp4':'webm', name='marsX-snap-'+Date.now()+'.'+ext;
+  try{ if(navigator.canShare&&/iPhone|iPad|Android/i.test(navigator.userAgent)){ const f=new File([blob],name,{type:blob.type||('video/'+ext)}); if(navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } } }catch(e){ if(e&&e.name==='AbortError') return; }
+  const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),8000); toast('Saved to downloads','ok');
+}
 function vidCard(uid,it,p,el){
   if(p&&p.url) return vidRemote(uid,it,p);
   const n=Math.max(1,Math.min(12,+p.n||1)), i=Math.max(0,Math.min(n-1,+p.i||0)), d=Math.max(0,Math.min(60,+p.dur||0)), tt=Math.max(d,Math.min(60,+p.tot||d*n));
   if(n>1&&i>0&&el) el.style.display='none';   // the other clips live inside clip 1's card
-  const c=h('div',{class:'vidc',role:'button','aria-label':'Play video',onclick:()=>openSnapPlayer(uid,it)}, h('div',{class:'pl'},h('i')), h('div',{class:'ld'},'Loading…'), h('div',{class:'bd'},(p.mu&&p.mu.id?'♪ ':'')+(n>1?n+' clips · '+scFmt(tt):Math.round(d)+'s')));
-  c.querySelector('.pl i').append(ntIco('play')); if(scOkThumb(p.th)) c.style.backgroundImage='url('+p.th+')';
-  scPrep(uid,it).then(()=>c.classList.add('rdy')).catch(()=>{ const l=c.querySelector('.ld'); if(l) l.textContent='Unavailable'; });
+  const mine=it.from===me.uid, ar=h('span',{class:'ar'}), lb=h('span',{class:'lb'}), sb=h('span',{class:'sb'},(p.mu&&p.mu.id?'♪ ':'')+(n>1?n+' clips · '+scFmt(tt):Math.round(d)+'s'));
+  const c=h('div',{class:'snr',role:'button','aria-label':'Open snap',onclick:()=>openSnapPlayer(uid,it)},ar,lb,sb);
+  const paint=()=>{ const op=snapIsOpen(it); c.classList.toggle('op',op);
+    ar.innerHTML='<svg viewBox="0 0 24 24" style="color:#A238FF;'+(op?'fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round':'fill:currentColor')+'">'+(mine?'<path d="M3 3.2l18.5 8.8L3 20.8l4.4-8.8z"/>':'<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/>')+'</svg>';
+    lb.textContent=mine?(op?'Opened':'Delivered'):(op?'Opened':'New Snap'); };
+  paint(); snapEls.set(it.key,paint);
+  scPrep(uid,it).catch(()=>{});   // warm the cache so it opens instantly
   return c;
 }
 
@@ -3366,7 +3399,7 @@ function pushNotify(uid,payload){
   try{
     if(!PUSH_URL||!me) return;
     const t=payload&&payload.t;
-    if(['react','vote','unsend','calllog','sys','dm','vo','edit'].includes(t)) return;
+    if(['react','vote','unsend','calllog','sys','dm','vo','edit','sop'].includes(t)) return;
     if(t==='call'&&payload.k!=='offer') return;
     let to=isGroup(uid)?othersOf(uid):[uid];
     to=to.filter(u=>{ const p=presence[u]; return !(p&&p.online&&p.vis===true); });   // already looking at the app: no push needed
