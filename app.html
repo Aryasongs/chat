@@ -1009,6 +1009,15 @@ html{-webkit-tap-highlight-color:transparent}
 .bub .fxl .fxm{flex:none;min-width:1.1em;text-align:right}
 .bub .fxl .fxt{flex:1;min-width:0}
 .bub s{text-decoration-thickness:1.5px}
+/* ---- games & streak ---- */
+.mxg{text-align:center}.mxg h2{margin:0 0 4px}.mxg .tabs{display:flex;gap:6px;margin:10px 0}
+.mxg .tabs button{flex:1;padding:9px 4px;border-radius:12px;border:0;background:var(--soft);color:var(--ink);font:inherit;font-size:14px}
+.mxg .tabs button.on{background:var(--blue);color:#fff}
+.mxg .grid{display:grid;gap:8px;margin:12px auto;max-width:300px}
+.mxg .grid button{aspect-ratio:1;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font-size:30px;font-weight:700}
+.mxg .info{min-height:24px;color:var(--muted);margin:6px 0}
+.mxg .big{width:100%;height:150px;border-radius:18px;border:0;font:inherit;font-size:20px;font-weight:700;color:#fff;background:#E5484D}
+
 /* ---- hidden tricks ---- */
 #ptTitle,#fab{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 body.mxblur #listBody,body.mxblur #msgs{filter:blur(9px);transition:filter .2s}
@@ -5960,6 +5969,7 @@ function renderSettings(body){
       navRow('db','Chat backup','Save or restore your chats',fxBackupPage),
       navRow('device',PLAT==='ios'?'iPhone settings':PLAT==='android'?'Android settings':'This device',PLAT==='ios'?'Home Screen, notifications, audio':PLAT==='android'?'Install app, vibration, battery':'Install and notification tips',openPlatformPage),
       navRow('db','Storage and data','Storage used, clear cache',openStoragePage),
+      navRow('star','Games & streak','🔥 '+mxStreak.n+'-day streak. Tic-Tac-Toe, Memory, Reflex',mxOpenGames),
       navRow('share','Invite a friend','Share marsX with friends',inviteFriend),
       navRow('help','Help and about','Version, terms, privacy, contact',openHelpPage)),
     h('div',{class:'sec'},
@@ -9413,6 +9423,53 @@ bootP=bootFromCache();
     if(ki===KC.length){ ki=0; party(); }
   });
 })();
+
+/* ---------------- mini-games and daily streak ---------------- */
+const mxLS={ g(k,d){ try{ const v=localStorage.getItem('mx:'+k); return v==null?d:JSON.parse(v); }catch(_){ return d; } }, s(k,v){ try{ localStorage.setItem('mx:'+k,JSON.stringify(v)); }catch(_){} } };
+function mxDay(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function mxStreakTick(){
+  const st=mxLS.g('streak',{n:0,last:''}), today=mxDay();
+  if(st.last===today) return st;
+  const y=new Date(); y.setDate(y.getDate()-1);
+  st.n=(st.last===mxDay(y))?st.n+1:1; st.last=today; st.best=Math.max(st.best||0,st.n); mxLS.s('streak',st);
+  if(st.n>=2) setTimeout(()=>{ try{ toast('🔥 '+st.n+'-day streak! Keep it going.'); }catch(_){} },4500);
+  return st;
+}
+const mxStreak=mxStreakTick();
+function mxOpenGames(){
+  const box=h('div',{class:'sheet mxg'}), body=h('div',{}); let tabNow='ttt';
+  const tabs=h('div',{class:'tabs'}); const T={ttt:'⭕ Tic-Tac-Toe',mem:'🧠 Memory',tap:'⚡ Reflex'};
+  const draw=()=>{ tabs.replaceChildren(...Object.keys(T).map(k=>h('button',{class:k===tabNow?'on':'',onclick:()=>{ tabNow=k; draw(); }},T[k]))); body.replaceChildren(); ({ttt,mem,tap})[tabNow](body); };
+  box.append(h('h2',{},'🔥 '+mxStreak.n+'-day streak'),h('div',{class:'info'},'Best: '+(mxStreak.best||mxStreak.n)+' days. Open marsX daily to keep it.'),tabs,body,h('button',{class:'btn ghost',style:'margin-top:10px',onclick:closeModal},'Close'));
+  modal(box); draw();
+
+  function ttt(root){
+    const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    let b=Array(9).fill(''), over=false; const info=h('div',{class:'info'},'You are ❌. Your move.'); const g=h('div',{class:'grid',style:'grid-template-columns:repeat(3,1fr)'});
+    const win=p=>L.some(l=>l.every(i=>b[i]===p));
+    const find=p=>{ for(const l of L){ const v=l.map(i=>b[i]); if(v.filter(x=>x===p).length===2&&v.includes('')) return l[v.indexOf('')]; } return -1; };
+    const end=()=>{ if(win('❌')){ info.textContent='You win! 🎉'; return over=true; } if(win('⭕')){ info.textContent='Bot wins. Try again!'; return over=true; } if(!b.includes('')){ info.textContent='Draw.'; return over=true; } return false; };
+    const bot=()=>{ let m=find('⭕'); if(m<0) m=find('❌'); if(m<0&&!b[4]) m=4; if(m<0){ const e=b.map((v,i)=>v?-1:i).filter(i=>i>=0); m=e[Math.random()*e.length|0]; } b[m]='⭕'; };
+    const paint=()=>g.replaceChildren(...b.map((v,i)=>h('button',{onclick:()=>{ if(over||b[i]) return; b[i]='❌'; if(!end()){ bot(); end(); } paint(); }},v)));
+    paint(); root.append(info,g,h('button',{class:'btn',onclick:()=>{ b=Array(9).fill(''); over=false; info.textContent='You are ❌. Your move.'; paint(); }},'New game'));
+  }
+  function mem(root){
+    const E=['🚀','🪐','🌙','⭐','☄️','👾','🛰️','🔭']; let cards,open=[],found=0,moves=0,lock=false;
+    const info=h('div',{class:'info'}), g=h('div',{class:'grid',style:'grid-template-columns:repeat(4,1fr)'});
+    const start=()=>{ cards=[...E,...E].map(v=>({v,s:0})).sort(()=>Math.random()-.5); open=[]; found=0; moves=0; lock=false; paint(); };
+    const paint=()=>{ info.textContent=found===8?'Done in '+moves+' moves!'+((mxLS.g('memBest',99)>moves)?' New best 🏆':''):'Moves: '+moves+'   Best: '+(mxLS.g('memBest','-'));
+      g.replaceChildren(...cards.map((c,i)=>h('button',{style:'font-size:26px',onclick:()=>{ if(lock||c.s) return; c.s=1; open.push(i); if(open.length===2){ moves++; const [x,y]=open; if(cards[x].v===cards[y].v){ cards[x].s=cards[y].s=2; found++; open=[]; if(found===8&&moves<mxLS.g('memBest',99)) { mxLS.s('memBest',moves); } } else { lock=true; paint(); setTimeout(()=>{ cards[x].s=cards[y].s=0; open=[]; lock=false; paint(); },700); return; } } paint(); }},c.s?c.v:'❔'))); };
+    root.append(info,g,h('button',{class:'btn',onclick:start},'Shuffle')); start();
+  }
+  function tap(root){
+    let st='idle',t0=0,tm=0; const info=h('div',{class:'info'},'Best: '+(mxLS.g('tapBest',null)?mxLS.g('tapBest')+' ms':'-'));
+    const btn=h('button',{class:'big',onclick:()=>{
+      if(st==='idle'||st==='done'){ st='wait'; btn.textContent='Wait for green…'; btn.style.background='#E5484D'; tm=setTimeout(()=>{ st='go'; t0=performance.now(); btn.textContent='TAP!'; btn.style.background='#30D158'; },1000+Math.random()*2200); }
+      else if(st==='wait'){ clearTimeout(tm); st='done'; btn.textContent='Too early! Tap to retry'; btn.style.background='#FF9F0A'; }
+      else if(st==='go'){ const ms=Math.round(performance.now()-t0); st='done'; btn.style.background='#3B82F6'; btn.textContent=ms+' ms. Tap to retry'; const b=mxLS.g('tapBest',null); if(b==null||ms<b){ mxLS.s('tapBest',ms); info.textContent='New best: '+ms+' ms 🏆'; } else info.textContent='Best: '+b+' ms'; }
+    }},'Tap to start'); root.append(info,btn);
+  }
+}
 
 /* ---------------- Android/iOS back button & swipe-back (installed PWA) ----------------
    Back dabane / side-swipe karne par app band hone ke bajay pichhli screen par jaata hai:
