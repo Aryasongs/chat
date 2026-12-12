@@ -1,0 +1,17 @@
+{
+  "name": "XEmoji pack 1",
+  "slots": [
+    { "id": "head",   "name": "Head" },
+    { "id": "hair",   "name": "Hair" },
+    { "id": "outfit", "name": "Outfit" },
+    { "id": "chain",  "name": "Chain",   "optional": true },
+    { "id": "glasses","name": "Glasses", "optional": true },
+    { "id": "earring","name": "Earrings","optional": true }
+  ],
+  "parts": [
+    { "slot": "head",   "id": "head_tan",   "name": "Tan",    "src": "head_tan.webp",   "thumb": "head_tan_t.webp" },
+    { "slot": "hair",   "id": "hair_curly", "name": "Curly",  "src": "hair_curly.webp", "thumb": "hair_curly_t.webp" },
+    { "slot": "outfit", "id": "bomber",     "name": "Bomber", "src": "bomber.webp",     "thumb": "bomber_t.webp" },
+    { "slot": "glasses","id": "shades1",    "name": "Wrap shades", "src": "shades1.webp", "thumb": "shades1_t.webp" }
+  ]
+}
