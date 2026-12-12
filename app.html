@@ -4784,7 +4784,7 @@ async function toggleSpeaker(){
 
 /* ---------------- GIFs (GIPHY) ---------------- */
 const GIPHY_API_KEY = 'UoGUQWJ5m26IyW6d3dFs2ocG519hn0oa';
-function safeGifUrl(u){ try{ const x=new URL(u); return x.protocol==='https:' && (/(^|\.)giphy\.com$/i.test(x.hostname) || (x.hostname==='fonts.gstatic.com'&&x.pathname.startsWith('/s/e/notoemoji/latest/'))) ? x.href : null; }catch(_){ return null; } }
+function safeGifUrl(u){ try{ const x=new URL(u); return x.protocol==='https:' && (/(^|\.)giphy\.com$/i.test(x.hostname)) ? x.href : null; }catch(_){ return null; } }
 async function fetchGifs(q,kind='gifs'){
   const url = q
     ? `https://api.giphy.com/v1/${kind}/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13`
@@ -6047,41 +6047,74 @@ async function xpCall(path,body){ const t=await auth.currentUser.getIdToken(); c
 const xpSdk=()=>window.Cashfree?Promise.resolve():new Promise((ok,no)=>{ const e=document.createElement('script'); e.src='https://sdk.cashfree.com/js/v3/cashfree.js'; e.onload=ok; e.onerror=()=>{ e.remove(); no(new Error('Could not load payment page')); }; document.head.append(e); });
 const MRX_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="mxa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6C2"/><stop offset=".35" stop-color="#FFCB2F"/><stop offset=".7" stop-color="#D98E00"/><stop offset="1" stop-color="#FFD96A"/></linearGradient><linearGradient id="mxb" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE58A"/><stop offset=".5" stop-color="#F2AE0C"/><stop offset="1" stop-color="#A86500"/></linearGradient></defs><circle cx="60" cy="64" r="54" fill="#8A5200"/><circle cx="60" cy="58" r="55" fill="url(#mxa)"/><circle cx="60" cy="58" r="49" fill="none" stroke="#9A5E00" stroke-width="5" stroke-dasharray="2.5 4.6" opacity=".6"/><circle cx="60" cy="58" r="42" fill="url(#mxb)" stroke="#FFF1B0" stroke-width="2"/><path d="M36 80V36h11l13 22 13-22h11v44H73V57L60 77 47 57v23z" fill="#7A4700"/><path d="M36 77V33h11l13 22 13-22h11v44H73V54L60 74 47 54v23z" fill="#FFF4C0"/><path d="M20 46C28 20 56 8 82 17C54 20 34 30 20 46z" fill="#fff" opacity=".65"/><path d="M95 20q2 9 11 11q-9 2-11 11q-2-9-11-11q9-2 11-11z" fill="#fff"/></svg>';
 const mrxCoin=n=>{ const e=h('span',{style:'display:inline-block;width:'+n+'px;height:'+n+'px;vertical-align:middle;flex:none'}); e.innerHTML=MRX_SVG.replace('<svg ','<svg width="'+n+'" height="'+n+'" '); return e; };
-const MRX_GIFTS=[['🌹','Rose',10],['☕','Chai',20],['🍫','Chocolate',50],['🎂','Cake',100],['💎','Diamond',500],['👑','Crown',1000]];
-function openMrxGift(uid){
-  let busy=false, pick=null; const bal=h('b',{},'…'), ok=h('button',{class:'btn',style:'display:none'});
-  const items=MRX_GIFTS.map(g=>h('button',{class:'btn ghost',style:'height:auto;padding:10px 4px',onclick:()=>{ if(busy) return; pick={g,rid:crypto.randomUUID()}; ok.style.display=''; ok.textContent='Send '+g[1]+' for '+g[2]+' MRX'; }},h('div',{style:'font-size:34px'},g[0]),h('div',{},g[1]),h('div',{},mrxCoin(18),' '+g[2])));
-  ok.onclick=async()=>{ if(busy||!pick) return; busy=true; ok.disabled=true; const [em,name,n]=pick.g;
-    try{ await xpCall('/send',{to:uid,amount:n,reqId:pick.rid}); }catch(e){ toast(e.message.replace('X Points','MRX coins')); busy=false; ok.disabled=false; return; }
-    closeModal();
-    try{ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><text x="100" y="115" font-size="100" text-anchor="middle">'+em+'</text><rect x="25" y="145" width="150" height="40" rx="20" fill="#F7B500"/><text x="100" y="172" font-family="system-ui,sans-serif" font-size="21" font-weight="900" fill="#4a2b00" text-anchor="middle">'+n+' MRX</text></svg>';
-      await sendPayload(uid,{t:'img',xs:1},await mxStickerPng(svg)); }catch(_){ toast('Coins sent, but the gift picture could not be sent'); } };
-  modal(h('div',{class:'sheet'},h('h2',{},'MRX Gift'),h('p',{},mrxCoin(22),' ',bal,h('button',{class:'btn ghost',style:'margin-left:10px',onclick:()=>{ closeModal(); openXPoints(); }},'Buy coins')),h('div',{style:'display:grid;grid-template-columns:repeat(3,1fr);gap:8px'},items),ok));
-  xpCall('/wallet').then(d=>bal.textContent=d.balance+' MRX').catch(()=>bal.textContent='Could not load');
+/* MRX store: all art is our own SVG, animated */
+const mrxWrap=(body,anim)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="320" height="320"><style>.a{transform-origin:100px 110px;animation:${anim||'bob'} 1.4s ease-in-out infinite}.p{animation:pop 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bob{50%{transform:translateY(-9px)}}@keyframes wig{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}@keyframes beat{50%{transform:scale(1.09)}}@keyframes pop{50%{transform:scale(1.35);opacity:.6}}</style><ellipse cx="100" cy="186" rx="52" ry="7" opacity=".22"/><g class="a">${body}</g></svg>`;
+const mP=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`, mC=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
+const mL=(d,c='#3b1f0b',w=7)=>mP(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`);
+const mHeart=(x,y,z,c='#ff2d6f')=>`<g transform="translate(${x} ${y}) scale(${z})"><path class="p" d="M0 12C-22-4-12-20 0-8C12-20 22-4 0 12z" fill="${c}" stroke="#fff" stroke-width="2"/></g>`;
+const mStar=(x,y,z,c='#fff27a')=>`<g transform="translate(${x} ${y}) scale(${z})"><path class="p" d="M0-14Q3-3 14 0Q3 3 0 14Q-3 3-14 0Q-3-3 0-14z" fill="${c}"/></g>`;
+function mrxArt(id){
+  const [kind,mood]=id.split('-');
+  const SK={face:['#fff07a','#ffb300'],red:['#ff9a7a','#e8321e'],cat:['#ffc27a','#e87a18'],dog:['#e8bd8a','#a8703a'],panda:['#ffffff','#cfd6e0'],frog:['#a6ee6a','#2f9e2f'],pig:['#ffc4d4','#f0709a'],bear:['#c99064','#7d4a24'],bunny:['#f4ecff','#b9a6e0']}[kind];
+  if(!SK) return mrxWrap(mrxGiftArt(kind),'beat');
+  const ear=(x,f)=>({cat:mP(`M${x-24} 66L${x} 18L${x+24} 66z`,f),dog:`<ellipse cx="${x<100?x-18:x+18}" cy="92" rx="18" ry="38" fill="#7a4a22"/>`,panda:mC(x,48,22,'#222'),frog:mC(x,52,27,f),pig:mP(`M${x-20} 62L${x} 28L${x+20} 62z`,'#f0709a'),bear:mC(x,50,22,f),bunny:`<ellipse cx="${x<100?x+10:x-10}" cy="30" rx="13" ry="36" fill="${f}" stroke="#b9a6e0" stroke-width="3"/>`})[kind]||'';
+  const eye=(x)=>mC(x,95,11,'#2a1606')+mC(x+4,91,4,'#fff'), arc=x=>mL(`M${x-13} 98q13-18 26 0`), shut=x=>mL(`M${x-13} 94q13 12 26 0`);
+  const smile=mL('M72 126q28 30 56 0'), open=mP('M66 120q34 4 68 0q-4 44-34 44t-34-44z','#6b1022')+mP('M82 154q18-16 36 0q-18 16-36 0z','#ff6b8a'), sad=mL('M76 146q24-24 48 0');
+  const tear=x=>mP(`M${x} 104q-16 24 0 30q16-6 0-30z`,'#38bdf8','class="p"');
+  const F={smile:eye(72)+eye(128)+smile, laugh:arc(72)+arc(128)+open+tear(48)+tear(152), love:mHeart(72,96,1.3)+mHeart(128,96,1.3)+open,
+    wink:eye(72)+arc(128)+smile, cool:mP('M46 82h48v12q-4 20-24 20t-24-20zM106 82h48v12q-4 20-24 20t-24-20z','#161b2e')+mL('M90 86h20','#161b2e',5)+mL('M56 89l12-1','#fff',4)+smile,
+    cry:shut(72)+shut(128)+sad+tear(62)+tear(138), angry:eye(72)+eye(128)+mL('M54 70l34 14M146 70l-34 14','#5a0d05',9)+sad,
+    wow:eye(72)+eye(128)+`<ellipse cx="100" cy="142" rx="17" ry="22" fill="#6b1022"/>`, sleep:shut(72)+shut(128)+mC(100,136,10,'#6b1022')+'<text class="p" x="150" y="52" font-size="34" font-weight="900" fill="#8b7bff" font-family="system-ui">Zz</text>',
+    kiss:eye(72)+arc(128)+mL('M96 124q22 8 2 15q22 8-2 17','#b01646',6)+mHeart(156,138,1.2),
+    party:arc(72)+arc(128)+open+mP('M76 50L112 2l20 52z','#7c3aed','stroke="#fff" stroke-width="3"')+mStar(34,40,1.1,'#ff5ca8')+mStar(172,62,1,'#38d9ff'),
+    star:mStar(72,95,1.4,'#ff7a00')+mStar(128,95,1.4,'#ff7a00')+open };
+  return mrxWrap(ear(58,SK[1])+ear(142,SK[1])+`<defs><radialGradient id="g" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="${SK[0]}"/><stop offset="1" stop-color="${SK[1]}"/></radialGradient></defs>`+mC(100,110,70,'url(#g)',`stroke="#fff" stroke-width="5"`)+
+    (kind==='panda'?mC(72,95,20,'#222')+mC(128,95,20,'#222'):'')+`<ellipse cx="74" cy="62" rx="24" ry="12" fill="#fff" opacity=".35" transform="rotate(-24 74 62)"/>`+
+    mC(54,122,11,'#ff4d6d','opacity=".35"')+mC(146,122,11,'#ff4d6d','opacity=".35"')+F[mood], mood==='laugh'||mood==='angry'?'wig':mood==='love'?'beat':'bob');
 }
-/* premium animated stickers: Noto Emoji Animation by Google, CC BY 4.0 */
-const NOTO='https://fonts.gstatic.com/s/e/notoemoji/latest/';
-const MRX_PACKS=[['smile','Smileys',49,'1f602 1f923 1f60d 1f929 1f60e 1f92f 1f631 1f62d 1f621 1f914 1f634 1f971'],['love','Love',49,'2764_fe0f 1f496 1f495 1f49e 1f498 1f618 1f970 1f48b 1f339 1f917 1f494 1f48c'],['party','Party',99,'1f973 1f389 1f38a 1f388 1f382 1f525 2728 1f31f 1f4af 1f680 1f3c6 1f4a5'],['animals','Animals',99,'1f984 1f98b 1f419 1f41d 1f422 1f40d 1f433 1f42c 1f996 1f413 1f414 1f438']];
-function openMrxStickers(uid){
-  const body=h('div',{},'Loading…'); let busy=false;
-  const draw=own=>body.replaceChildren(...MRX_PACKS.map(([id,name,price,codes])=>{ const has=own.includes(id); let sure=false;
-    const buy=has?h('span',{},'Unlocked'):h('button',{class:'btn ghost',onclick:async()=>{ if(busy) return; if(!sure){ sure=true; buy.textContent='Tap again to pay '+price+' MRX'; return; } busy=true; try{ await xpCall('/buy',{pack:id}); own.push(id); draw(own); }catch(e){ toast(e.message); } busy=false; }},mrxCoin(18),' Unlock '+price);
-    return h('div',{},h('p',{style:'display:flex;justify-content:space-between;align-items:center'},h('b',{},name),buy),
-      h('div',{style:'display:grid;grid-template-columns:repeat(4,1fr);gap:10px;opacity:'+(has?1:.55)},...codes.split(' ').map(c=>{ const url=NOTO+c+'/512.webp', cell=h('button',{'aria-label':name+' sticker',onclick:async()=>{ if(!has) return toast('Unlock this pack first'); closeModal(); try{ await sendGif(uid,{full:url,w:512,h:512},true); }catch(e){ toast('Could not send sticker'); } }}), im=h('img',{src:url,alt:'',loading:'lazy',style:'width:100%;aspect-ratio:1/1;display:block'}); im.onerror=()=>cell.remove(); cell.append(im); return cell; }))); }));
-  modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'Premium'),h('button',{class:'btn ghost',onclick:()=>{ closeModal(); openXPoints(); }},'Coins')),body,h('p',{style:'font-size:11px;color:var(--muted)'},'Animated emoji by Google Noto, CC BY 4.0')));
-  xpCall('/wallet').then(d=>draw(d.own||[])).catch(()=>{ body.textContent='Could not load'; });
+function mrxGiftArt(k){
+  const w='stroke="#fff" stroke-width="5" stroke-linejoin="round"';
+  return ({rose:mL('M100 104v70','#1f9d4c',9)+mP('M100 146q-40 0-44-26q34-4 44 26zM100 134q38 2 44-26q-34-2-44 26z','#2fbf62',w)+mC(100,74,46,'#e11d48',w)+mL('M100 56q26 2 20 24t-30 16q-22-14-4-30q18-10 22 8q0 14-16 10','#ff8fa8',6),
+    chai:mP('M52 80h88l-10 90h-68z','#c9773c',w)+mL('M138 98q42 4 8 44','#c9773c',11)+mP('M56 82h80l-2 16H58z','#8a4a1e')+mL('M78 66q-14-16 0-32M100 66q-14-16 0-32M122 66q-14-16 0-32','#dbe4ee',6),
+    choco:mP('M56 34h88v140H56z','#6b3416',w)+mL('M100 40v80M62 74h76M62 112h76','#8d4a24',5)+mP('M52 122h96v56H52z','#d61f69',w)+mStar(100,150,1.3),
+    cake:mP('M40 100h120v72H40z','#ff8fb8',w)+mP('M40 100h120v24q-15 18-30 0q-15 18-30 0q-15 18-30 0q-15 18-30 0z','#fff6e9')+mL('M100 96V70','#3b82f6',9)+mP('M100 34q-18 24 0 30q18-6 0-30z','#ffb300','class="p"'),
+    diamond:mP('M58 48h84l32 40L100 172L26 88z','#38d9ff',w)+mP('M58 48l20 40h44l20-40z','#b8f2ff')+mP('M78 88l22 84l22-84z','#0ea5e9')+mStar(156,50,1.2,'#fff'),
+    crown:mP('M32 154L24 58l44 38l32-60l32 60l44-38l-8 96z','#ffc21a',w)+mP('M34 140h132v26H34z','#e59400',w)+mC(100,122,15,'#e11d48')+mC(62,126,9,'#2563eb')+mC(138,126,9,'#16a34a')+mStar(160,36,1)})[k]||'';
+}
+const mrxData=id=>'data:image/svg+xml;base64,'+btoa(mrxArt(id));
+const MRX_GIFTS=[['rose','Rose',10],['chai','Chai',20],['choco','Chocolate',50],['cake','Cake',100],['diamond','Diamond',500],['crown','Crown',1000]];
+const mrxFaces=(k,m)=>m.split(' ').map(x=>k+'-'+x);
+const MRX_PACKS=[['smile','Smileys',49,mrxFaces('face','smile laugh wink cool wow sleep cry star')],['love','Love',49,[...mrxFaces('face','love kiss'),...mrxFaces('cat','love kiss'),...mrxFaces('bunny','love kiss'),...mrxFaces('bear','love wink')]],
+  ['party','Party',99,[...mrxFaces('face','party star'),...mrxFaces('red','angry wow'),...mrxFaces('frog','party laugh'),...mrxFaces('pig','party cool')]],['animals','Animals',99,['cat','dog','panda','frog','pig','bear','bunny'].map((k,i)=>k+'-'+['smile','wink','sleep','wow','laugh','cool','cry'][i])]];
+function openMrxStore(uid){
+  const chat=uid&&!isKai(uid), friend=chat&&!isGroup(uid), body=h('div',{},'Loading…'), bal=h('b',{},'…'); let busy=false, own=[];
+  const art=id=>h('img',{src:mrxData(id),alt:id,style:'width:100%;aspect-ratio:1/1;display:block'});
+  const btn=(label,fn,confirm)=>{ let sure=!confirm, rid=crypto.randomUUID(); const b=h('button',{class:'btn ghost',style:'height:auto;min-height:36px;padding:6px;margin:4px 0;font-size:13px',onclick:async()=>{ if(busy) return; if(!sure){ sure=true; b.textContent='Confirm '+confirm+' MRX'; return; } busy=true; b.disabled=true; try{ await fn(rid); }catch(e){ toast(e.message); } busy=false; b.disabled=false; }},label); return b; };
+  const use=async id=>{ closeModal(); try{ await sendPayload(uid,{t:'img',xs:1},mrxData(id)); }catch(_){ toast('Could not send sticker'); } };
+  const grid=(n,cells)=>h('div',{style:'display:grid;grid-template-columns:repeat('+n+',1fr);gap:8px;text-align:center'},...cells);
+  const draw=()=>body.replaceChildren(
+    ...MRX_PACKS.flatMap(([id,name,price,list])=>{ const has=own.includes(id);
+      return [h('h3',{},name+(has?' · Yours':' · '+price+' MRX')), grid(4,list.map(s=>h('button',{'aria-label':s,onclick:()=>{ if(!has) return toast('Buy this pack first'); if(!chat) return toast('Open a chat to send it'); use(s); }},art(s)))),
+        grid(2,[has?h('span',{}):btn('Buy for me',async()=>{ await xpCall('/buy',{pack:id}); await load(); },price), friend?btn('Gift to friend',async()=>{ await xpCall('/buy',{pack:id,to:uid}); toast('Pack gifted'); await load(); },price):h('span',{})])]; }),
+    h('h3',{},'Gifts'), grid(3,MRX_GIFTS.map(([id,name,price])=>{ const has=own.includes('g_'+id);
+      return h('div',{},art(id),h('div',{},name+' · '+price),
+        has?(chat?btn('Use',async()=>use(id)):h('div',{},'Yours')):btn('Buy for me',async()=>{ await xpCall('/buy',{pack:'g_'+id}); await load(); },price),
+        friend?btn('Gift',async rid=>{ await xpCall('/send',{to:uid,amount:price,reqId:rid}); await use(id); },price):null); })));
+  const load=async()=>{ try{ const d=await xpCall('/wallet'); own=d.own||[]; bal.textContent=d.balance+' MRX'; draw(); }catch(_){ body.textContent='Could not load'; } };
+  modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'MRX Store'),h('button',{class:'btn ghost',onclick:()=>{ closeModal(); openXPoints(); }},'Coins')),h('p',{},mrxCoin(22),' ',bal),body));
+  load();
 }
 function openXPoints(){
   const bal=h('h2',{style:'text-align:center;margin:8px 0'},'…'), hist=h('div',{});
   const inp=(ph,mode)=>h('input',{placeholder:ph,inputmode:mode,style:'width:100%;height:44px;border:0;border-radius:14px;padding:0 14px;margin:6px 0;background:var(--soft);color:var(--ink);font-size:16px'});
   const phone=inp('Mobile number (10 digits)','numeric'), amt=inp('MRX coins to send','numeric');
   const to=h('select',{style:'width:100%;height:44px;border-radius:14px;background:var(--soft);color:var(--ink);font-size:16px'}, ...Object.values(contacts).filter(c=>c&&!c.isGroup&&!c.bot&&!isKai(c.uid)).map(c=>h('option',{value:c.uid},c.name)));
-  const load=async()=>{ try{ const d=await xpCall('/wallet'); bal.replaceChildren(mrxCoin(40),' '+d.balance+' MRX'); hist.replaceChildren(...d.history.map(t=>h('p',{style:'font-size:14px;margin:8px 0'},(t.out?'−':'+')+t.amt+' · '+(t.pack?'Sticker pack':t.out?'Sent to ':t.peer?'From ':'Purchased')+(t.peer?((contacts[t.peer]||{}).name||'user'):'')+' · '+new Date(t.ts).toLocaleDateString()))); }catch(e){ bal.textContent='Could not load'; } };
+  const load=async()=>{ try{ const d=await xpCall('/wallet'); bal.replaceChildren(mrxCoin(40),' '+d.balance+' MRX'); hist.replaceChildren(...d.history.map(t=>h('p',{style:'font-size:14px;margin:8px 0'},(t.out?'−':'+')+t.amt+' · '+(t.pack?(t.out?'Bought ':'Gift from ')+t.pack.replace('g_','')+' ':t.out?'Sent to ':t.peer?'From ':'Purchased')+(t.peer?((contacts[t.peer]||{}).name||'user'):'')+' · '+new Date(t.ts).toLocaleDateString()))); }catch(e){ bal.textContent='Could not load'; } };
   const buy=async pts=>{ const ph=phone.value.trim(); if(!/^[6-9]\d{9}$/.test(ph)) return toast('Enter a valid mobile number'); try{ await xpSdk(); const o=await xpCall('/order',{points:pts,phone:ph}); await window.Cashfree({mode:o.mode}).checkout({paymentSessionId:o.session,redirectTarget:'_modal'}); await load(); }catch(e){ toast(e.message); } };
   let rid=null; const newId=()=>{ rid=null; }; amt.oninput=newId; to.onchange=newId;
   const send=h('button',{class:'btn',onclick:async()=>{ const n=Number(amt.value); if(!to.value||!Number.isInteger(n)||n<1) return toast('Choose a contact and amount'); send.disabled=true; rid=rid||crypto.randomUUID(); try{ await xpCall('/send',{to:to.value,amount:n,reqId:rid}); rid=null; amt.value=''; toast('Sent '+n+' MRX'); await load(); }catch(e){ toast(e.message.replace('X Points','MRX coins')); } send.disabled=false; }},'🎁 Send gift');
   modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'MRX Coins'),h('span',{})),
-    bal, h('b',{},'Buy coins (1 MRX = ₹1)'), phone, h('div',{style:'display:flex;gap:8px'},...[50,100,500,1000].map(p=>h('button',{class:'btn ghost',onclick:()=>buy(p)},'₹'+p))),
+    bal, h('button',{class:'btn',onclick:()=>{ closeModal(); openMrxStore(null); }},'MRX Store: buy for yourself'), h('b',{},'Buy coins (1 MRX = ₹1)'), phone, h('div',{style:'display:flex;gap:8px'},...[50,100,500,1000].map(p=>h('button',{class:'btn ghost',onclick:()=>buy(p)},'₹'+p))),
     h('p',{},h('b',{},'Send to a contact')), to, amt, send, h('p',{},h('b',{},'History')), hist));
   load();
 }
@@ -6406,8 +6439,7 @@ function renderChat(){
       ['GIF','#3B82F6',()=>h('span',{style:'font:800 13px var(--head);border:2px solid currentColor;border-radius:7px;padding:2px 5px'},'GIF'),()=>openGifPicker()],
       ['Voice','#F59E0B',()=>svg('mic'),()=>startRecording()],
       ['Poll','#EAB308',()=>svg('poll'),()=>openPollCreator(uid)],
-      bot||grpc?null:['MRX Gift','#F7A600',()=>mrxCoin(28),()=>openMrxGift(uid)],
-      bot?null:['Premium','#7C5CFF',()=>mrxCoin(28),()=>openMrxStickers(uid)],
+      bot?null:['MRX Store','#F7A600',()=>mrxCoin(28),()=>openMrxStore(uid)],
       bot?null:['Gift','#C73BB8',()=>svg('gift'),()=>openGiftComposer(uid,input)],
       bot?null:['Fire','#FF6A00',()=>svg('flame'),()=>openGiftComposer(uid,input,'fire')],
       ['Effect','#AF52DE',()=>svg('sparkles'),()=>fxSend()],
