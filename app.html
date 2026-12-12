@@ -1017,16 +1017,16 @@ html{-webkit-tap-highlight-color:transparent}
 /* ---- friend streaks and games ---- */
 .mxfl{display:inline-flex;align-items:center;gap:2px;margin-left:6px;font-size:13px;font-weight:800;color:#FF6A00;vertical-align:middle}
 .mxfl.dim{opacity:.45;filter:grayscale(.6)}.mxfl svg{width:15px;height:15px}
-.mxg{text-align:center}.mxg .hero{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#FF8A00,#FF3D71);color:#fff;text-align:left;margin-bottom:12px}
-.mxg .hero svg{width:44px;height:44px;flex:none}.mxg .hero b{font-size:26px;display:block;line-height:1.1}.mxg .hero span{font-size:13px;opacity:.92}
-.mxg .tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft);margin:0 0 10px}
-.mxg .tabs button{flex:1;padding:9px 2px;border-radius:11px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600}
-.mxg .tabs button.on{background:var(--blue);color:#fff}
-.mxg .info{min-height:22px;color:var(--muted);margin:4px 0 8px;font-weight:600}
-.mxg .grid{display:grid;gap:9px;margin:8px auto 12px;max-width:300px}
-.mxg .grid button{aspect-ratio:1;border-radius:16px;border:0;background:var(--soft);display:grid;place-items:center;padding:14px}
-.mxg .grid button svg{width:100%;height:100%}
-.mxg .big{width:100%;height:150px;border-radius:20px;border:0;font:inherit;font-size:20px;font-weight:700;color:#fff;background:#E5484D}
+.mxgm{text-align:center}.mxgm .hero{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#FF8A00,#FF3D71);color:#fff;text-align:left;margin-bottom:12px}
+.mxgm .hero svg{width:44px;height:44px;flex:none}.mxgm .hero b{font-size:26px;display:block;line-height:1.1}.mxgm .hero span{font-size:13px;opacity:.92}
+.mxgm .tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft);margin:0 0 10px}
+.mxgm .tabs button{flex:1;padding:9px 2px;border-radius:11px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:600}
+.mxgm .tabs button.on{background:var(--blue);color:#fff}
+.mxgm .info{min-height:22px;color:var(--muted);margin:4px 0 8px;font-weight:600}
+.mxgm .grid{display:grid;gap:9px;margin:8px auto 12px;max-width:300px}
+.mxgm .grid button{aspect-ratio:1;border-radius:16px;border:0;background:var(--soft);display:grid;place-items:center;padding:14px}
+.mxgm .grid button svg{width:100%;height:100%}
+.mxgm .big{width:100%;height:150px;border-radius:20px;border:0;font:inherit;font-size:20px;font-weight:700;color:#fff;background:#E5484D}
 
 
 /* ---- hidden tricks ---- */
@@ -1250,8 +1250,15 @@ body.stopen{overflow:hidden}
 /* XEmoji stickers */
 .m.xstk .bub{background:none!important;padding:0;box-shadow:none!important;border:0!important}
 .gi.xsi{text-align:center;cursor:pointer;background:none;height:auto;aspect-ratio:auto}
-.gi.xsi svg{width:100%;height:auto;display:block}
+.gi.xsi img{width:100%;height:auto;aspect-ratio:1/1;display:block}
 .gifp .gg.xg{column-count:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;height:min(360px,48vh)}
+/* full-screen pages */
+.modal:has(>.sheet.fullpg){padding:0;background:var(--card)}
+.sheet.fullpg{width:100%!important;max-width:none!important;height:100%;max-height:none!important;border-radius:0!important;overflow-y:auto;padding:0 max(18px,calc((100% - 520px)/2)) calc(24px + env(safe-area-inset-bottom))!important}
+.fullpg .pghead{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:80px 1fr 80px;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;margin-bottom:8px;background:var(--card);text-align:center}
+.fullpg.mxa .pghead{background:#0b0b0c}
+.fullpg .pghead b{font-size:18px}
+.fullpg .pghead .btn{width:80px;height:40px;padding:0;margin:0}
 /* sticker sheet */
 .stback{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
 .stsheet{width:100%;height:64%;background:#1b1b1f;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:stup .2s ease-out}
@@ -6374,7 +6381,8 @@ function renderChat(){
     const showX=()=>{ seq++; clearTimeout(t); by.textContent='Powered by Nexor'; grid.classList.add('xg'); if(fxr) fxr.style.display='none'; q.style.display='none'; tX.classList.add('on'); tS.classList.remove('on'); tG.classList.remove('on'); grid.innerHTML='';
       const av=mxLS.g('avatar',null);
       if(!av){ grid.append(h('button',{class:'btn',style:'grid-column:1/-1',onclick:()=>{ box.remove(); mxOpenAvatar(); }},'Make your XEmoji')); return; }
-      MX_STK.forEach(([k,name])=>{ const svg=mxStickerSvg(av,k), pic=h('div',{}); pic.innerHTML=svg;
+      grid.append(h('button',{class:'btn ghost',style:'grid-column:1/-1;height:38px',onclick:()=>{ box.remove(); mxOpenAvatar(); }},'Edit XEmoji'));
+      MX_STK.forEach(([k,name])=>{ const svg=mxStickerSvg(av,k), pic=h('img',{src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),alt:name});
         grid.append(h('div',{class:'gi xsi','aria-label':name,onclick:async()=>{ box.remove(); try{ await sendPayload(uid,{t:'img',xs:1,...rqx()},await mxStickerPng(svg)); }catch(e){ toast('Could not send sticker'); } }},pic,h('small',{},name))); });
     };
     tX.onclick=showX;
@@ -9688,21 +9696,23 @@ async function mxOpenAvatar(){
     if(mode==='3d'){ if(String(c.bg).startsWith('g:')){ const gr=g.createLinearGradient(0,0,0,320), k=MXA_SCN[c.bg.slice(2)]; gr.addColorStop(0,k[0]); gr.addColorStop(1,k[1]); g.fillStyle=gr; } else g.fillStyle=c.bg; g.fillRect(0,0,320,320); for(const u of srcs()){ const im=await mxLoadImg(u), r=Math.max(320/im.width,320/im.height), w=im.width*r, hh=im.height*r; g.drawImage(im,(320-w)/2,(320-hh)/2,w,hh); } return cv.toDataURL('image/jpeg',.9); }
     g.drawImage(await mxLoadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mxAvatarSvg(c))),0,0,320,320); return cv.toDataURL('image/png'); };
   const save=h('button',{class:'btn',onclick:async()=>{ save.disabled=true; try{ const url=await toImg(); await R('users/'+me.uid+'/photo').set(url); if(myProf) myProf.photo=url; try{ renderListSoon(); }catch(_){} toast('Profile photo updated'); closeModal(); }catch(e){ console.warn(e); save.disabled=false; toast('Could not save XEmoji'); } }},'Use as profile photo');
+  const keep=h('button',{class:'btn',style:'width:auto;padding:0 18px;height:42px',onclick:()=>{ mxLS.s('avatar',c); closeModal(); toast('XEmoji saved. Find it in chat under Stickers.'); }},'Save');
+  const share=h('button',{class:'btn ghost',style:'margin-top:8px',onclick:async()=>{ try{ const u=await toImg(), bin=atob(u.split(',')[1]), arr=Uint8Array.from(bin,x=>x.charCodeAt(0)), type=u.slice(5,u.indexOf(';')), file=new File([arr],'xemoji.'+(type==='image/jpeg'?'jpg':'png'),{type});
+    if(navigator.canShare&&navigator.canShare({files:[file]})) await navigator.share({files:[file]}); else toast('Sharing is not supported here. Use Download image.'); }catch(e){ if(!e||e.name!=='AbortError') toast('Could not share'); } }},'Share to other apps');
   const dl=h('button',{class:'btn ghost',style:'margin-top:8px',onclick:async()=>{ try{ const u=await toImg(), a=document.createElement('a'); a.href=u; a.download='xemoji.'+(u.startsWith('data:image/jpeg')?'jpg':'png'); a.click(); }catch(_){ toast('Could not export'); } }},'Download image');
-  modal(h('div',{class:'sheet mxa',style:'max-height:92vh;overflow:auto;background:#0b0b0c;color:#fff'},
-    h('div',{style:'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'},h('button',{class:'btn ghost',style:'width:auto;padding:0 18px;height:42px',onclick:closeModal},'Close'),h('b',{},'XEmoji'),save),
+  modal(h('div',{class:'sheet mxa fullpg',style:'background:#0b0b0c;color:#fff'},
+    h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'XEmoji'),keep),
     pv,h('div',{style:'display:flex;gap:8px;justify-content:center;margin:2px 0 8px'},h('button',{class:'btn ghost',style:'width:auto;padding:0 18px;height:38px',onclick:()=>go(-1)},'Undo'),h('button',{class:'btn ghost',style:'width:auto;padding:0 18px;height:38px',onclick:()=>go(1)},'Redo')),md,tb,op,
-    h('button',{class:'btn ghost',style:'margin-bottom:8px',onclick:()=>{ if(mode==='web'){ seed=Math.random().toString(36).slice(2,9); } else if(mode==='3d'){ slotsX.forEach(x=>{ const ps=pack.parts.filter(p=>p.slot===x.id); if(ps.length) xe[x.id]=(x.optional&&Math.random()<.35)?null:pick(ps).id; }); c.bg=pick(MXA_BG); } else{ Object.assign(c,rnd()); snap(); } paint(); }},'Surprise me'),dl,
-    h('button',{class:'btn ghost',style:'margin-top:8px',onclick:closeModal},'Close'))); paint();
+    h('button',{class:'btn ghost',style:'margin-bottom:8px',onclick:()=>{ if(mode==='web'){ seed=Math.random().toString(36).slice(2,9); } else if(mode==='3d'){ slotsX.forEach(x=>{ const ps=pack.parts.filter(p=>p.slot===x.id); if(ps.length) xe[x.id]=(x.optional&&Math.random()<.35)?null:pick(ps).id; }); c.bg=pick(MXA_BG); } else{ Object.assign(c,rnd()); snap(); } paint(); }},'Surprise me'),(save.style.marginTop='8px',save),share,dl)); paint();
 }
 
 const MX_SH=['<circle cx="12" cy="12" r="8" fill="#3B82F6"/>','<rect x="4" y="4" width="16" height="16" rx="3" fill="#30D158"/>','<path d="M12 3l9 17H3z" fill="#FF9F0A"/>','<path d="M12 2l3 7 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.4 21.8l1.8-7.3L1.5 9.6 9 9z" fill="#FFC83D"/>','<path d="M12 2l9 10-9 10L3 12z" fill="#BF5AF2"/>','<path d="M12 2.5l8 4.7v9.6l-8 4.7-8-4.7V7.2z" fill="#FF453A"/>','<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#14B8A6"/>','<circle cx="12" cy="12" r="7" fill="none" stroke="#EC4899" stroke-width="4"/>'];
 function mxOpenGames(){
-  const box=h('div',{class:'sheet mxg'}), body=h('div',{}); let tabNow='ttt';
+  const box=h('div',{class:'sheet mxgm fullpg'}), body=h('div',{}); let tabNow='ttt';
   const T={ttt:'Tic-Tac-Toe',mem:'Memory',tap:'Reflex'}, tabs=h('div',{class:'tabs'});
   const draw=()=>{ tabs.replaceChildren(...Object.keys(T).map(k=>h('button',{class:k===tabNow?'on':'',onclick:()=>{ tabNow=k; draw(); }},T[k]))); body.replaceChildren(); ({ttt,mem,tap})[tabNow](body); };
   const hero=h('div',{class:'hero'}); hero.append(mxFlameSvg(44,MX_FLAME),h('div',{},h('b',{},mxMy.n+'-day streak'),h('span',{},'Best '+(mxMy.best||mxMy.n)+'. Message a friend every day to start a shared streak.')));
-  box.append(hero,tabs,body,h('button',{class:'btn ghost',style:'margin-top:6px',onclick:closeModal},'Close')); modal(box); draw();
+  box.append(h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'Games'),h('span',{})),hero,tabs,body); modal(box); draw();
   const X='<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#3B82F6" stroke-width="3.4" stroke-linecap="round"/></svg>', O='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="#FFB400" stroke-width="3.4"/></svg>';
   function ttt(root){
     const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; let b=Array(9).fill(''), over=false;
