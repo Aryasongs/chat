@@ -6114,8 +6114,11 @@ function openXPoints(){
   let rid=null; const newId=()=>{ rid=null; }; amt.oninput=newId; to.onchange=newId;
   const send=h('button',{class:'btn',onclick:async()=>{ const n=Number(amt.value); if(!to.value||!Number.isInteger(n)||n<1) return toast('Choose a contact and amount'); send.disabled=true; rid=rid||crypto.randomUUID(); try{ await xpCall('/send',{to:to.value,amount:n,reqId:rid}); rid=null; amt.value=''; toast('Sent '+n+' MRX'); await load(); }catch(e){ toast(e.message.replace('X Points','MRX coins')); } send.disabled=false; }},'🎁 Send gift');
   modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'MRX Coins'),h('span',{})),
-    bal, h('button',{class:'btn',onclick:()=>{ closeModal(); openMrxStore(null); }},'MRX Store: buy for yourself'), h('b',{},'Buy coins (1 MRX = ₹1)'), phone, h('div',{style:'display:flex;gap:8px'},...[50,100,500,1000].map(p=>h('button',{class:'btn ghost',onclick:()=>buy(p)},'₹'+p))),
-    h('p',{},h('b',{},'Send to a contact')), to, amt, send, h('p',{},h('b',{},'History')), hist));
+    bal, h('h2',{style:'margin:14px 0 4px'},'Coins खरीदें'), h('p',{style:'margin:0'},'1. अपना mobile number डालें'), phone, h('p',{style:'margin:6px 0'},'2. Pack दबाएँ और pay करें'),
+    h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px'},...[50,100,500,1000].map(p=>h('button',{class:'btn',style:'width:100%;margin:0;height:56px',onclick:()=>buy(p)},p+' MRX · ₹'+p))),
+    h('button',{class:'btn ghost',style:'margin-top:14px',onclick:()=>{ closeModal(); openMrxStore(null); }},'MRX Store खोलें'),
+    h('details',{style:'margin:14px 0'},h('summary',{style:'padding:10px 0;font-weight:700'},'Contact को coins gift करें'),to,amt,send),
+    h('p',{},h('b',{},'History')), hist));
   load();
 }
 function modal(content){ const m=h('div',{class:'modal',onclick:e=>{ if(e.target===m) closeModal(); }}, content); $('#modalRoot').append(m); return m; }
