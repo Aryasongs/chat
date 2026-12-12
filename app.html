@@ -6003,6 +6003,7 @@ function renderSettings(body){
     h('div',{class:'uidbox'}, h('div',{}, h('small',{},'Your UID number'), h('b',{}, p.uidNum||'…')),
       h('button',{class:'icon-btn',onclick:()=>{ navigator.clipboard&&navigator.clipboard.writeText(String(p.uidNum)); toast('UID copied'); }}, svg('copy'))),
     h('div',{class:'sec'},
+      navRow('user','X Points','Buy points and send gifts',openXPoints),
       navRow('user','Accounts','Security notifications, email, two-step verification',openAccountsPage),
       navRow('lock','Privacy','Read receipts, typing, blocked contacts',openPrivacyPage),
       navRow('bell','Notifications','Sounds, previews, calls',openNotifPage),
@@ -6040,6 +6041,24 @@ function renderSettings(body){
 }
 
 /* ---------------- add contact ---------------- */
+/* ---------- X Points wallet (server: points-worker.js) ---------- */
+const XP_API='https://marsx-points.sgursharn076.workers.dev';
+async function xpCall(path,body){ const t=await auth.currentUser.getIdToken(); const r=await fetch(XP_API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:body&&JSON.stringify(body)}); const d=await r.json(); if(!r.ok) throw new Error(d.error||'Failed'); return d; }
+const xpSdk=()=>window.Cashfree?Promise.resolve():new Promise((ok,no)=>{ const e=document.createElement('script'); e.src='https://sdk.cashfree.com/js/v3/cashfree.js'; e.onload=ok; e.onerror=()=>{ e.remove(); no(new Error('Could not load payment page')); }; document.head.append(e); });
+function openXPoints(){
+  const bal=h('h2',{style:'text-align:center;margin:8px 0'},'…'), hist=h('div',{});
+  const inp=(ph,mode)=>h('input',{placeholder:ph,inputmode:mode,style:'width:100%;height:44px;border:0;border-radius:14px;padding:0 14px;margin:6px 0;background:var(--soft);color:var(--ink);font-size:16px'});
+  const phone=inp('Mobile number (10 digits)','numeric'), amt=inp('Points to send','numeric');
+  const to=h('select',{style:'width:100%;height:44px;border-radius:14px;background:var(--soft);color:var(--ink);font-size:16px'}, ...Object.values(contacts).filter(c=>c&&!c.isGroup&&!c.bot&&!isKai(c.uid)).map(c=>h('option',{value:c.uid},c.name)));
+  const load=async()=>{ try{ const d=await xpCall('/wallet'); bal.textContent='⭐ '+d.balance+' X Points'; hist.replaceChildren(...d.history.map(t=>h('p',{style:'font-size:14px;margin:8px 0'},(t.out?'−':'+')+t.amt+' · '+(t.out?'Sent to ':t.peer?'From ':'Purchased')+(t.peer?((contacts[t.peer]||{}).name||'user'):'')+' · '+new Date(t.ts).toLocaleDateString()))); }catch(e){ bal.textContent='Could not load'; } };
+  const buy=async pts=>{ const ph=phone.value.trim(); if(!/^[6-9]\d{9}$/.test(ph)) return toast('Enter a valid mobile number'); try{ await xpSdk(); const o=await xpCall('/order',{points:pts,phone:ph}); await window.Cashfree({mode:o.mode}).checkout({paymentSessionId:o.session,redirectTarget:'_modal'}); await load(); }catch(e){ toast(e.message); } };
+  let rid=null; const newId=()=>{ rid=null; }; amt.oninput=newId; to.onchange=newId;
+  const send=h('button',{class:'btn',onclick:async()=>{ const n=Number(amt.value); if(!to.value||!Number.isInteger(n)||n<1) return toast('Choose a contact and amount'); send.disabled=true; rid=rid||crypto.randomUUID(); try{ await xpCall('/send',{to:to.value,amount:n,reqId:rid}); rid=null; amt.value=''; toast('Sent '+n+' X Points'); await load(); }catch(e){ toast(e.message); } send.disabled=false; }},'🎁 Send gift');
+  modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'X Points'),h('span',{})),
+    bal, h('b',{},'Buy points (1 point = ₹1)'), phone, h('div',{style:'display:flex;gap:8px'},...[50,100,500,1000].map(p=>h('button',{class:'btn ghost',onclick:()=>buy(p)},'₹'+p))),
+    h('p',{},h('b',{},'Send to a contact')), to, amt, send, h('p',{},h('b',{},'History')), hist));
+  load();
+}
 function modal(content){ const m=h('div',{class:'modal',onclick:e=>{ if(e.target===m) closeModal(); }}, content); $('#modalRoot').append(m); return m; }
 function closeModal(){ $('#modalRoot').innerHTML=''; }
 /* ---------- contact names (saved-as): your own name for a contact, only you see it ---------- */
@@ -6382,14 +6401,19 @@ function renderChat(){
       const av=mxLS.g('avatar',null);
       if(!av){ grid.append(h('button',{class:'btn',style:'grid-column:1/-1',onclick:()=>{ box.remove(); mxOpenAvatar(); }},'Make your XEmoji')); return; }
       grid.append(h('button',{class:'btn ghost',style:'grid-column:1/-1;height:38px',onclick:()=>{ box.remove(); mxOpenAvatar(); }},'Edit XEmoji'));
-      const my=seq, todo=[];
-      MX_STK.forEach(([k,name])=>{ const svg=mxStickerSvg(av,k), pic=h('img',{src:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',alt:name}); todo.push([pic,svg]);
-        grid.append(h('div',{class:'gi xsi','aria-label':name,onclick:async()=>{ box.remove(); try{ await sendPayload(uid,{t:'img',xs:1,...rqx()},await mxStickerPng(svg)); }catch(e){ toast('Could not send sticker'); } }},pic,h('small',{},name))); });
-      /* iPhone ek saath 32 filtered SVG paint nahi kar pata, isliye ek-ek karke PNG banao */
-      (async()=>{ for(const [pic,svg] of todo){ if(my!==seq||!box.isConnected) return; try{ pic.src=await mxStickerThumb(svg); }catch(e){ console.warn(e); } await new Promise(r=>setTimeout(r,0)); } })();
+      const my=seq, made=new WeakMap(); let chain=Promise.resolve();
+      /* draw only the stickers on screen, one at a time */
+      const io=new IntersectionObserver(es=>es.forEach(en=>{ if(!en.isIntersecting) return; const pic=en.target; io.unobserve(pic);
+        chain=chain.then(async()=>{ if(my!==seq||!box.isConnected||!pic.isConnected) return; try{ pic.src=await mxStickerThumb(String(made.get(pic))); }catch(e){ console.warn(e); } await new Promise(r=>setTimeout(r,0)); }); }),{root:grid,rootMargin:'120px'});
+      const list=h('div',{style:'display:contents'}); grid.append(list);
+      const draw=()=>{ const f=q.value.trim().toLowerCase(); io.disconnect(); list.replaceChildren(); grid.scrollTop=0;
+        MX_STK.forEach(([k,name,act])=>{ if(f&&!(name+' '+(act||k)).toLowerCase().includes(f)) return;
+          const pic=h('img',{src:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',alt:name}), cell=h('div',{class:'gi xsi','aria-label':name,onclick:async()=>{ box.remove(); try{ await sendPayload(uid,{t:'img',xs:1,...rqx()},await mxStickerPng(mxStickerSvg(av,k))); }catch(e){ toast('Could not send sticker'); } }},pic,h('small',{},name));
+          made.set(pic,{toString:()=>mxStickerSvg(av,k)}); list.append(cell); io.observe(pic); }); };
+      q.style.display=''; q.value=''; q.placeholder='Search stickers: chai, love, सो…'; q.oninput=draw; draw();
     };
     tX.onclick=showX;
-    const setKind=k=>{ by.textContent='Powered by GIPHY'; grid.classList.remove('xg'); if(fxr) fxr.style.display=''; q.style.display=''; tX.classList.remove('on'); kind=k; tG.classList.toggle('on',k==='gifs'); tS.classList.toggle('on',k==='stickers'); load(q.value.trim()); };
+    const setKind=k=>{ by.textContent='Powered by GIPHY'; grid.classList.remove('xg'); if(fxr) fxr.style.display=''; q.style.display=''; q.placeholder='Search GIFs'; q.value=''; q.oninput=gifInput; tX.classList.remove('on'); kind=k; tG.classList.toggle('on',k==='gifs'); tS.classList.toggle('on',k==='stickers'); load(q.value.trim()); };
     tG.onclick=()=>setKind('gifs'); tS.onclick=()=>setKind('stickers');
     const by=h('div',{class:'gp'},'Powered by GIPHY'); box.append(...[tabs,q,fxr,grid,by].filter(Boolean)); comp.append(box);
     let seq=0, t=null;
@@ -6401,7 +6425,8 @@ function renderChat(){
         items.forEach(g=>grid.append(h('div',{class:'gi',onclick:async()=>{ box.remove(); try{ await sendGif(uid,g,kind==='stickers'); }catch(e){ toast('Could not send GIF'); } }}, h('img',{src:g.thumb,loading:'lazy',alt:'',referrerpolicy:'no-referrer'}))));
       }catch(e){ if(my!==seq) return; grid.innerHTML=''; grid.append(h('div',{class:'ge'},'Could not load GIFs. Check your connection.')); }
     };
-    q.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>load(q.value.trim()),350); };
+    function gifInput(){ clearTimeout(t); t=setTimeout(()=>load(q.value.trim()),350); }
+    if(!(k0==='stickers'&&!term)) q.oninput=gifInput;
     if(k0==='stickers'&&!term) showX(); else{ load(term); setTimeout(()=>q.focus(),100); }
     setTimeout(()=>{ const off=ev=>{ if(!box.isConnected){ document.removeEventListener('pointerdown',off,true); return; } if(!box.contains(ev.target)){ box.remove(); document.removeEventListener('pointerdown',off,true); } }; document.addEventListener('pointerdown',off,true); },0);
   }
@@ -9605,6 +9630,11 @@ function mxAvatarSvg(c){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${defs}<rect width="200" height="200" fill="${bgF}"/><rect width="200" height="200" fill="url(#${u}v)"/>${hairBack}${torso}<rect x="88" y="116" width="24" height="30" fill="${sk}"/><path d="M88 134q12 8 24 0v-6H88z" fill="rgba(0,0,0,.12)"/>${arms}${scarf}${bl}<circle cx="66" cy="94" r="7" fill="${sk}" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/><circle cx="134" cy="94" r="7" fill="${sk}" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/><path d="M66 86C66 56 82 50 100 50s34 6 34 36c0 20-6 32-16 40-8 6-12 8-18 8s-10-2-18-8c-10-8-16-20-16-40z" fill="url(#${u}f)" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="88" cy="70" rx="15" ry="8" fill="#fff" opacity=".15"/>${fh}${fk}${ear}${pier}${hairFront}<path d="M78 79q8-5 16-1M106 78q8-4 16 1" stroke="${hc}" stroke-width="4" fill="none" ${ln}/>${eyes}<path d="M100 98q-4 8 0 9" stroke="rgba(0,0,0,.28)" stroke-width="2.4" fill="none" ${ln}/><circle cx="76" cy="106" r="5" fill="rgba(255,90,90,.22)"/><circle cx="124" cy="106" r="5" fill="rgba(255,90,90,.22)"/>${mouth}${acc}</svg>`;
 }
 /* XEmoji stickers: the user's own avatar with expressions, on a transparent background */
+/* action stickers: [action, prop emoji, eyes, mouth, pose, captions] */
+const MX_ACTS=[["eating","🍕","happy","grin","idle",["खाना खा लो","Khana khaya?","Bhookh lagi hai","पेट भर गया","Yummy!","Lunch time","Dinner ready","Feed me"]],["chaii","☕","happy","smile","idle",["चाय हो जाए","Chai break","गरमा गरम चाय","Ek cup aur","Coffee time","Tea lover","Chai pe aao","Need coffee"]],["dancing","🎵","happy","grin","cheer",["नाचो!","Let’s dance","Dance karein?","झूम बराबर","Party mood","DJ wale babu","Full masti","Groovy!"]],["running","🏃","dot","open","wave",["आ रहा हूँ","On my way","Bhaag raha hoon","जल्दी करो","Running late","5 min mein","रास्ते में हूँ","Wait for me"]],["working","💻","dot","flat","idle",["काम चालू है","Busy abhi","Office mein hoon","बाद में बात","In a meeting","Work mode","Deadline hai","WFH life"]],["studying","📚","dot","flat","idle",["पढ़ाई कर लो","Exam hai","Padh raha hoon","याद नहीं हो रहा","Study time","All the best","Result aa gaya","Homework done?"]],["phone","📱","dot","open","idle",["फोन उठाओ","Call me back","Reply karo","कहाँ हो?","Online aao","Text me","Seen kar diya?","Video call?"]],["music","🎧","sleepy","smile","idle",["गाना सुनो","Vibing","Mast gaana hai","मज़ा आ गया","New song!","Do not disturb","Repeat mode","Feel the beat"]],["cricket","🏏","happy","grin","cheer",["छक्का!","Match dekha?","Kya shot hai","आउट हो गया","Howzat!","India India","Khelne chalo","Game on"]],["football","⚽","happy","grin","cheer",["गोल!","Play time","Chalo khelein","टीम में आओ","What a goal","Kick off","Turf chalein?","Champion"]],["gym","🏋️","dot","flat","cheer",["कसरत करो","Gym time","No excuses","थक गया यार","Stay fit","Leg day","Body bana lo","Keep going"]],["driving","🚗","happy","smile","idle",["गाड़ी चला रहा","Drive safe","Pick kar lo","घूमने चलें?","Road trip","Traffic mein hoon","Long drive?","Reached!"]],["travel","✈️","happy","grin","wave",["सफ़र मुबारक","Happy journey","Vacation mode","पहाड़ बुलाते हैं","Goa chalein?","Take care","Miss karenge","Bon voyage"]],["money","💸","dot","open","idle",["पैसे भेजो","Udhaar wapas do","Salary aa gayi","जेब खाली है","I am broke","Treat do","Paisa hi paisa","Pay me"]],["shopping","🛍️","happy","grin","idle",["खरीदारी चलें?","Sale lagi hai","Shopping time","क्या पहनूँ?","New look","Add to cart","Mall chalein","Loved it"]],["gift","🎁","wink","grin","wave",["तोहफ़ा आपका","Surprise!","Gift for you","जन्मदिन मुबारक","Happy bday","Kholo na","Only for you","Congrats!"]],["flower","🌹","happy","smile","wave",["आपके लिए","For you","Maan jao na","दिल से शुक्रिया","You are cute","Date chalein?","My favourite","Rose day"]],["hugging","🤗","happy","smile","cheer",["गले लगो","Big hug","Jadu ki jhappi","मैं हूँ ना","Feel better","Come here","Aww!","Miss u yaar"]],["cheering","🎉","happy","grin","cheer",["शाबाश!","Well done","Kamaal kar diya","बहुत बढ़िया","Proud of you","Mubarak ho","Superb!","You did it"]],["thumbs","👍","wink","grin","thumbs",["ठीक है","Sounds good","Haan bilkul","पक्का","Sure thing","No problem","Chalega","Agreed"]],["refusing","🙅","dot","flat","idle",["बिल्कुल नहीं","No way","Nahi yaar","रहने दो","Not now","Bas karo","Cancel karo","Never!"]],["confused","❓","dot","open","idle",["समझ नहीं आया","What?","Matlab kya?","अब क्या करें","Confused","Pakka?","Kaise hua?","Explain please"]],["shocked","😱","dot","open","cheer",["हे भगवान!","Oh my god","Kya?!","सच में?","No way bro","Shocking!","Arre baap re","OMG"]],["laughing","🤣","happy","grin","idle",["हँसी नहीं रुकती","So funny","Pet dukh gaya","मज़ाक था","Just kidding","ROFL","Mazaak mat kar","Dead!"]],["crying","💧","sleepy","open","idle",["रोना आ गया","I am sad","Dil toot gaya","मत जाओ ना","Why me?","Bura laga","Akela hoon","Not fair"]],["angry2","💢","dot","flat","idle",["गुस्सा आ रहा","Stop it","Dimaag mat kha","बात मत करो","So annoying","Ab bas!","Block kar dunga","Grrr no talk"]],["sleeping","🛏️","sleepy","open","idle",["सो रहा हूँ","Sweet dreams","Neend aa rahi","सुबह बात करेंगे","So sleepy","Jaag rahe ho?","Uth jao","Nap time"]],["morningx","🌅","happy","grin","wave",["सुप्रभात","Rise and shine","Uth gaye?","शुभ दिन","Have a nice day","Ram Ram ji","Fresh start","Hello sunshine"]],["nightx","🌙","sleepy","smile","wave",["शुभ रात्रि","Sleep tight","Kal milte hain","अच्छे सपने","Bye for now","Late ho gaya","Chand dekho","See you soon"]],["namaste","🙏","happy","smile","idle",["नमस्ते","Pranam","Kripya","माफ़ कर दो","So sorry","Thank you ji","Dhanyavaad","Bless you"]],["greeting","👋","happy","grin","wave",["क्या हाल है?","Kaise ho?","Aur batao","बहुत दिन बाद","Long time!","What’s up?","Hey bro","Welcome!"]],["cooking","🍳","happy","smile","idle",["खाना बना रहा","Chef mode","Maggi banau?","क्या बनाऊँ?","Kitchen duty","Smells good","Khana ready","Taste karo"]],["gaming","🎮","dot","grin","idle",["एक और गेम","Join the game","Lobby aao","हार गए क्या","GG","Noob!","Rank push","I win"]],["movie","🍿","dot","open","idle",["फ़िल्म चलें?","Movie night","Series dekhi?","क्या सीन है","No spoilers","Netflix & chai","Ticket le lo","Blockbuster"]],["rain","☔","happy","smile","idle",["बारिश हो रही","Stay dry","Pakode banao","क्या मौसम है","Rainy day","Bheeg gaya","Chhata lao","Love the rain"]],["winter","🧣","sleepy","flat","idle",["ठंड लग रही","So cold","Rajai mein hoon","गरमी बहुत है","AC chalao","Stay warm","Mausam badal gaya","Brrr!"]],["sickx","🤒","sleepy","flat","idle",["बुखार है","Get well soon","Dawai li?","आराम करो","Not well","Doctor ke paas","Apna khayal rakho","Sick day"]],["lovex","💖","happy","smile","cheer",["प्यार करता हूँ","Love you too","Jaan ho meri","तुम्हारी याद","You and me","Forever","Meri jaan","XOXO"]],["festival","🎊","happy","grin","cheer",["शुभ दीपावली","Happy Holi","Eid Mubarak","नया साल मुबारक","Merry Christmas","Happy Rakhi","Navratri mubarak","Happy festivals"]],["waiting","⏰","sleepy","flat","idle",["इंतज़ार है","Kab aaoge?","Waiting...","देर क्यों?","Hurry up","Time dekho","Aa bhi jao","One minute"]]];
+const MX_X={}, MX_COL=['#FF8A00','#7C5CFF','#17B26A','#FF2D75','#2D9CFF','#B86B2B'];
+MX_ACTS.forEach(([a,prop,eyes,mouth,pose,caps],i)=>caps.forEach((cap,j)=>{ const em=(x,y,n)=>`<text x="${x}" y="${y}" font-size="${n}" text-anchor="middle">${prop}</text>`;
+  MX_X[a+'_'+j]={a,cap:cap.replace(/&/g,'&amp;'),col:MX_COL[(i+j)%6],e:[{eyes,mouth,pose},em(154,176,48)+em(36,70,26)]}; }));
 function mxStickerSvg(base,k){
   const L=(d,col='#1b1b1b',w=3.4)=>`<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   const P=(d,f)=>`<path d="${d}" fill="${f}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
@@ -9616,7 +9646,7 @@ function mxStickerSvg(base,k){
   const shut=L('M80 92q6 7 12 0M108 92q6 7 12 0'), squint=L('M80 87l11 5-11 5M120 87l-11 5 11 5');
   const tongue=P('M91 112q9 26 18 0z','#FF6B8A'), kiss=L('M97 108q12 4 0 7q12 3 0 7','#c2305a'), blush='<g fill="#ff5c7a" opacity=".45"><ellipse cx="77" cy="106" rx="8" ry="5"/><ellipse cx="123" cy="106" rx="8" ry="5"/></g>';
   const happy={eyes:'happy',mouth:'grin'}, dot=o=>({eyes:'dot',...o}), none={eyes:'x',mouth:'x'};
-  const E={
+  const X=MX_X[k], E=X?X.e:{
     laugh:[happy,tear(70,90)+tear(130,90),'Haha'], greet:[{...happy,pose:'wave'},'','Hi!'],
     cry:[{eyes:'sleepy',mouth:'x'},frown+sadB+tear(84,96)+tear(116,96)+tear(82,118)+tear(118,118)],
     happy:[{...happy,pose:'cheer'},'','Yay!'], sad:[dot({mouth:'x'}),frown+sadB],
@@ -9644,9 +9674,9 @@ function mxStickerSvg(base,k){
   const c={skin:MXA_SK[1],hairC:MXA_HC[0],topC:MXA_TC[0],hairS:'short',topS:'tee',acc:'none',face:'none',bling:'none',...base,pose:'idle',...E[0],bg:'#000'};
   if(!E[0].acc&&['glasses','shades'].includes(c.acc)) c.acc='none';
   if(k==='party') c.acc='none';
-  const COL={love:'#FF2D75',heart:'#FF2D75',kiss:'#FF2D75',miss:'#FF2D75',cry:'#2D9CFF',sad:'#2D9CFF',sorry:'#2D9CFF',angry:'#FF3B30',night:'#7C5CFF',sleep:'#7C5CFF',ok:'#17B26A',chai:'#B86B2B'}[k]||'#FF8A00';
-  const CAP={laugh:'Hahaha!',greet:'Hello ji!',cry:'Huhuhu',happy:'Yayyy!',sad:'So sad',love:'Love you',heart:'Dil se',morning:'Good morning',night:'Good night',sleep:'So jao',ok:'Done!',peace:'Chill',bye:'Bye bye!',thanks:'Shukriya',sorry:'Sorry yaar',miss:'Miss you',angry:'Grrr!',wow:'Kya baat!',shy:'Sharma gaye',kiss:'Muaah',tongue:'Bleh!',silly:'LOL',cool:'Swag',think:'Hmm...',bored:'Bore ho gaya',sick:'Tabiyat down',pray:'Please na',party:'Party time!',birthday:'Badhai ho!',chai:'Chai piyoge?',win:'Jeet gaye!',call:'Call karo'}[k];
-  const id='st'+k, tilt=(k.length%2?-1:1)*6, size=CAP.length>9?22:28;
+  const COL=X?X.col:{love:'#FF2D75',heart:'#FF2D75',kiss:'#FF2D75',miss:'#FF2D75',cry:'#2D9CFF',sad:'#2D9CFF',sorry:'#2D9CFF',angry:'#FF3B30',night:'#7C5CFF',sleep:'#7C5CFF',ok:'#17B26A',chai:'#B86B2B'}[k]||'#FF8A00';
+  const CAP=X?X.cap:{laugh:'Hahaha!',greet:'Hello ji!',cry:'Huhuhu',happy:'Yayyy!',sad:'So sad',love:'Love you',heart:'Dil se',morning:'Good morning',night:'Good night',sleep:'So jao',ok:'Done!',peace:'Chill',bye:'Bye bye!',thanks:'Shukriya',sorry:'Sorry yaar',miss:'Miss you',angry:'Grrr!',wow:'Kya baat!',shy:'Sharma gaye',kiss:'Muaah',tongue:'Bleh!',silly:'LOL',cool:'Swag',think:'Hmm...',bored:'Bore ho gaya',sick:'Tabiyat down',pray:'Please na',party:'Party time!',birthday:'Badhai ho!',chai:'Chai piyoge?',win:'Jeet gaye!',call:'Call karo'}[k];
+  const id='st'+k, tilt=(k.length%2?-1:1)*6, size=Math.min(CAP.length>9?22:28,Math.floor(170/(CAP.length*.62)));
   const burst=[[18,88],[182,120],[24,142],[178,70]].map((v,i)=>`<path transform="translate(${v[0]} ${v[1]}) scale(${i%2?.6:.9})" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12z" fill="${COL}"/>`).join('');
   const cap=`<g transform="rotate(${tilt} 100 178)"><rect x="${100-CAP.length*size*.31-10}" y="162" width="${CAP.length*size*.62+20}" height="30" rx="15" fill="${COL}"/><text x="100" y="${177+size*.35}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${size*.85}" font-weight="900" fill="#fff">${CAP}</text></g>`;
   const die=`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feDropShadow in="w" dx="0" dy="2" stdDeviation="2" flood-opacity=".35" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
@@ -9654,8 +9684,9 @@ function mxStickerSvg(base,k){
   return svg.slice(0,i)+die+`<g filter="url(#${id})"><g transform="translate(14 2) scale(.86)">`+svg.slice(i,-6)+(E[1]||'')+'</g>'+burst+cap+'</g></svg>';
 }
 const MX_STK=[['laugh','Laugh'],['greet','Greet'],['cry','Cry'],['happy','Happy'],['sad','Sad'],['love','Love'],['heart','Heart'],['morning','Good morning'],['night','Good night'],['sleep','Sleepy'],['ok','OK'],['peace','Peace'],['bye','Bye'],['thanks','Thank you'],['sorry','Sorry'],['miss','Miss you'],['angry','Angry'],['wow','Wow'],['shy','Shy'],['kiss','Kiss'],['tongue','Tongue out'],['silly','LOL'],['cool','Cool'],['think','Thinking'],['bored','Bored'],['sick','Sick'],['pray','Please'],['party','Party'],['birthday','Birthday'],['chai','Chai'],['win','Winner'],['call','Call me']];
+Object.entries(MX_X).forEach(([k,x])=>MX_STK.push([k,x.cap.replace(/&amp;/g,'&'),x.a]));
 const mxThumbs=new Map();
-async function mxStickerThumb(svg){ let u=mxThumbs.get(svg); if(!u){ u=await mxStickerPng(svg,240); if(mxThumbs.size>64) mxThumbs.clear(); mxThumbs.set(svg,u); } return u; }
+async function mxStickerThumb(svg){ let u=mxThumbs.get(svg); if(!u){ u=await mxStickerPng(svg,240); if(mxThumbs.size>200) mxThumbs.clear(); mxThumbs.set(svg,u); } return u; }
 async function mxStickerPng(svg,px=320){
   svg=svg.replace('<svg ',`<svg width="${px}" height="${px}" `);
   const cv=document.createElement('canvas'); cv.width=cv.height=px;
