@@ -6118,7 +6118,8 @@ function openXPoints(){
     h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px'},...[50,100,500,1000].map(p=>h('button',{class:'btn',style:'width:100%;margin:0;height:56px',onclick:()=>buy(p)},p+' MRX · ₹'+p))),
     h('button',{class:'btn ghost',style:'margin-top:14px',onclick:()=>{ closeModal(); openMrxStore(null); }},'MRX Store खोलें'),
     h('details',{style:'margin:14px 0'},h('summary',{style:'padding:10px 0;font-weight:700'},'Contact को coins gift करें'),to,amt,send),
-    h('p',{},h('b',{},'History')), hist));
+    h('p',{},h('b',{},'History')), hist,
+    h('button',{class:'btn ghost',style:'height:auto;padding:10px;font-size:12px;word-break:break-all',onclick:()=>{ navigator.clipboard.writeText(auth.currentUser.uid); toast('UID copied'); }},'Wallet UID (tap to copy): '+auth.currentUser.uid)));
   load();
 }
 function modal(content){ const m=h('div',{class:'modal',onclick:e=>{ if(e.target===m) closeModal(); }}, content); $('#modalRoot').append(m); return m; }
