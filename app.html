@@ -172,7 +172,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .chead .mid .gs.loc.fade{opacity:0}
 .av.hasflag .dot{right:7%;top:7%;bottom:auto}
 .rcpt .av .flag{display:none}
-.av .dot{position:absolute;right:1%;bottom:1%;width:22%;max-width:20px;min-width:12px;aspect-ratio:1;border-radius:50%;background:var(--blue);border:3px solid var(--card)}
+.av .dot{position:absolute;right:max(1%,calc(14.6% - 10px));bottom:max(1%,calc(14.6% - 10px));width:22%;max-width:20px;min-width:12px;aspect-ratio:1;border-radius:50%;background:var(--blue);border:3px solid var(--card)}
 .empty{color:var(--muted);text-align:center;padding:60px 20px;line-height:1.6;font-size:15px}
 .empty b{display:block;color:var(--navy);font:600 18px var(--head);margin-bottom:6px}
 
@@ -1249,9 +1249,9 @@ body.stopen{overflow:hidden}
 .stpen svg{width:23px;height:23px}
 /* XEmoji stickers */
 .m.xstk .bub{background:none!important;padding:0;box-shadow:none!important;border:0!important}
-.gi.xsi{text-align:center;cursor:pointer;background:none;height:auto;aspect-ratio:auto}
+.gi.xsi{overflow:visible!important;margin:0!important;text-align:center;cursor:pointer;background:none;height:auto;aspect-ratio:auto}
 .gi.xsi img{width:100%;height:auto;aspect-ratio:1/1;display:block}
-.gifp .gg.xg{column-count:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;height:min(360px,48vh)}
+.gifp .gg.xg{column-count:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;grid-auto-rows:max-content;height:min(360px,48vh)}
 /* full-screen pages */
 .modal:has(>.sheet.fullpg){padding:0;background:var(--card)}
 .sheet.fullpg{width:100%!important;max-width:none!important;height:100%;max-height:none!important;border-radius:0!important;overflow-y:auto;padding:0 max(18px,calc((100% - 520px)/2)) calc(24px + env(safe-area-inset-bottom))!important}
@@ -2062,9 +2062,9 @@ function dpSrc(photo){
 }
 function avatar(p, size, online){
   const a = h('div',{class:'av',style:`width:${size}px;height:${size}px;background:${colorFor(p&&p.uid||p&&p.name||'x')};font-size:${Math.round(size*.36)}px`});
-  if(p && p.photo){ const im=h('img',{src:dpSrc(p.photo),alt:'',decoding:'async'}); if(im.src!==p.photo&&String(p.photo).slice(0,5)==='data:') im.onerror=()=>{ im.onerror=null; im.src=p.photo; }; a.append(im); }
+  if(p && p.photo){ const im=h('img',{src:dpSrc(p.photo),alt:'',decoding:'async'}); if(im.src!==p.photo&&String(p.photo).slice(0,5)==='data:') im.onerror=()=>{ im.onerror=null; im.src=p.photo; }; im.addEventListener('load',()=>{ a.style.background='transparent'; }); a.append(im); }   // no coloured fringe around photos
   else a.append((p&&p.name||'?').trim().slice(0,1).toUpperCase());
-  if(online) a.append(h('span',{class:'dot'}));
+  if(online && !(p&&isKai(p.uid))) a.append(h('span',{class:'dot'}));   // official/business accounts: no online dot
 
   return a;
 }
@@ -6382,8 +6382,11 @@ function renderChat(){
       const av=mxLS.g('avatar',null);
       if(!av){ grid.append(h('button',{class:'btn',style:'grid-column:1/-1',onclick:()=>{ box.remove(); mxOpenAvatar(); }},'Make your XEmoji')); return; }
       grid.append(h('button',{class:'btn ghost',style:'grid-column:1/-1;height:38px',onclick:()=>{ box.remove(); mxOpenAvatar(); }},'Edit XEmoji'));
-      MX_STK.forEach(([k,name])=>{ const svg=mxStickerSvg(av,k), pic=h('img',{src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),alt:name});
+      const my=seq, todo=[];
+      MX_STK.forEach(([k,name])=>{ const svg=mxStickerSvg(av,k), pic=h('img',{src:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',alt:name}); todo.push([pic,svg]);
         grid.append(h('div',{class:'gi xsi','aria-label':name,onclick:async()=>{ box.remove(); try{ await sendPayload(uid,{t:'img',xs:1,...rqx()},await mxStickerPng(svg)); }catch(e){ toast('Could not send sticker'); } }},pic,h('small',{},name))); });
+      /* iPhone ek saath 32 filtered SVG paint nahi kar pata, isliye ek-ek karke PNG banao */
+      (async()=>{ for(const [pic,svg] of todo){ if(my!==seq||!box.isConnected) return; try{ pic.src=await mxStickerThumb(svg); }catch(e){ console.warn(e); } await new Promise(r=>setTimeout(r,0)); } })();
     };
     tX.onclick=showX;
     const setKind=k=>{ by.textContent='Powered by GIPHY'; grid.classList.remove('xg'); if(fxr) fxr.style.display=''; q.style.display=''; tX.classList.remove('on'); kind=k; tG.classList.toggle('on',k==='gifs'); tS.classList.toggle('on',k==='stickers'); load(q.value.trim()); };
@@ -9651,9 +9654,12 @@ function mxStickerSvg(base,k){
   return svg.slice(0,i)+die+`<g filter="url(#${id})"><g transform="translate(14 2) scale(.86)">`+svg.slice(i,-6)+(E[1]||'')+'</g>'+burst+cap+'</g></svg>';
 }
 const MX_STK=[['laugh','Laugh'],['greet','Greet'],['cry','Cry'],['happy','Happy'],['sad','Sad'],['love','Love'],['heart','Heart'],['morning','Good morning'],['night','Good night'],['sleep','Sleepy'],['ok','OK'],['peace','Peace'],['bye','Bye'],['thanks','Thank you'],['sorry','Sorry'],['miss','Miss you'],['angry','Angry'],['wow','Wow'],['shy','Shy'],['kiss','Kiss'],['tongue','Tongue out'],['silly','LOL'],['cool','Cool'],['think','Thinking'],['bored','Bored'],['sick','Sick'],['pray','Please'],['party','Party'],['birthday','Birthday'],['chai','Chai'],['win','Winner'],['call','Call me']];
-async function mxStickerPng(svg){
-  const cv=document.createElement('canvas'); cv.width=cv.height=320;
-  cv.getContext('2d').drawImage(await mxLoadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)),0,0,320,320);
+const mxThumbs=new Map();
+async function mxStickerThumb(svg){ let u=mxThumbs.get(svg); if(!u){ u=await mxStickerPng(svg,240); if(mxThumbs.size>64) mxThumbs.clear(); mxThumbs.set(svg,u); } return u; }
+async function mxStickerPng(svg,px=320){
+  svg=svg.replace('<svg ',`<svg width="${px}" height="${px}" `);
+  const cv=document.createElement('canvas'); cv.width=cv.height=px;
+  cv.getContext('2d').drawImage(await mxLoadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)),0,0,px,px);
   return cv.toDataURL('image/png');
 }
 /* XEmoji packs: drop transparent WebP/PNG layers in /xemoji and list them in xemoji/manifest.json (see manifest.example.json) */
