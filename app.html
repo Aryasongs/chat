@@ -2773,7 +2773,7 @@ async function onMsg(uid, key, rec){
     appendMsg(item);
     if(rec.from!==me.uid) markRead(uid);
   }
-  if(rec.from!==me.uid && Date.now()-item.ts<5000 && document.visibilityState==='visible' && PREF.get('nall') && PREF.get('nsnd') && (!isMuted(uid)||mnHas(item))) beep('msg');
+  if(rec.from!==me.uid && Date.now()-item.ts<5000 && document.visibilityState==='visible' && PREF.get('nall') && PREF.get('nsnd') && (!isMuted(uid)||mnHas(item))) { if(openUid===uid) mxInDing(); else beep('msg'); }
   if(rec.from!==me.uid && Date.now()-item.ts<5000 && document.visibilityState==='visible') notifyMsg(uid,item);
   renderListSoon(); RC.soon();
 }
@@ -2818,6 +2818,7 @@ async function targetDevices(key){
 }
 function devShot(u){ return s=>{ const v=s.val()||{}, o={}; for(const [id,d] of Object.entries(v)){ if(d.ok===false) continue; o[id]=d.pub; } devCache[u]=o; devOk[u]=true; }; }
 async function sendPayload(uid, payload, mediaDataUrl, fromOutbox){
+  if(!fromOutbox && payload && MX_SEND_T.includes(payload.t) && !isMonte(uid) && !isBiz(uid)) mxSwoosh();
   if(!fromOutbox&&(!appReady||!dev)){ for(let i=0;i<150&&(!appReady||!dev);i++) await new Promise(r=>setTimeout(r,100)); if(!dev) throw new Error('Still connecting, try again'); }
   if(!fromOutbox && navigator.onLine===false && !isKai(uid) && OUTBOX.can(payload)){
     try{ await OUTBOX.add(uid,payload,mediaDataUrl); toast('You are offline — message will be sent automatically'); return; }catch(_){}
@@ -4457,6 +4458,32 @@ function beep(kind){ const a=acx(); if(!a) return; const m=a.createGain(); m.gai
   if(kind==='end'){ tnote(a,m,523.25,t,.25,.4); tnote(a,m,392,t+.18,.35,.4); } else if(kind==='msg'){ tnote(a,m,1318.5,t,.12,.22); tnote(a,m,1568,t+.09,.18,.22); } else { tnote(a,m,880,t,.18,.35); tnote(a,m,1174.66,t+.12,.28,.35); }
   setTimeout(()=>{ try{ m.disconnect(); }catch(_){} },900); }
 
+/* ---- iMessage-style chat sounds (Web Audio only, so the iPhone silent switch mutes them) ---- */
+try{ if(navigator.audioSession) navigator.audioSession.type='ambient'; }catch(_){}   // ambient = respects the silent switch, mixes with other audio
+const MX_SEND_T=['text','img','gif','gift','loc','pdf','poll','vid','voice','contact'];
+function mxSoundOn(){ return PREF.get('nall')&&PREF.get('nsnd'); }
+let mxNoiseBuf=null;
+function mxSwoosh(){            // "whoop": short rising air sweep when you send
+  try{
+    if(!mxSoundOn()) return; const a=acx(); if(!a) return; if(a.state==='suspended') a.resume().catch(()=>{});
+    if(!mxNoiseBuf){ const n=Math.floor(a.sampleRate*.4), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1; mxNoiseBuf=b; }
+    const t=a.currentTime+.01, src=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain();
+    src.buffer=mxNoiseBuf; f.type='bandpass'; f.Q.value=1.1;
+    f.frequency.setValueAtTime(450,t); f.frequency.exponentialRampToValueAtTime(3600,t+.24);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.45,t+.07); g.gain.exponentialRampToValueAtTime(.0001,t+.28);
+    src.connect(f); f.connect(g); g.connect(a.destination); src.start(t); src.stop(t+.3);
+    setTimeout(()=>{ try{ g.disconnect(); }catch(_){} },500);
+  }catch(_){}
+}
+function mxInDing(){            // "beem": soft two-note chime when the person in the open chat messages you
+  try{
+    if(!mxSoundOn()) return; const a=acx(); if(!a) return; if(a.state==='suspended') a.resume().catch(()=>{});
+    const m=a.createGain(); m.gain.value=.5; m.connect(a.destination); const t=a.currentTime+.02;
+    tnote(a,m,880,t,.22,.34); tnote(a,m,1318.5,t+.11,.6,.34);
+    setTimeout(()=>{ try{ m.disconnect(); }catch(_){} },1200);
+  }catch(_){}
+}
+
 /* ---- signaling ---- */
 async function sendCall(uid,o){ try{ await sendPayload(uid,{t:'call',...o}); return true; }catch(e){ console.warn('call signal',e); return false; } }
 function iceDone(pc,ms){ return new Promise(res=>{ if(pc.iceGatheringState==='complete') return res(); const f=()=>{ if(pc.iceGatheringState==='complete'){ pc.removeEventListener('icegatheringstatechange',f); res(); } }; pc.addEventListener('icegatheringstatechange',f); setTimeout(res,ms); }); }
@@ -5589,7 +5616,7 @@ function openNotifPage(){
     bd.append(
       h('div',{class:'sec'}, h('h3',{},'Messages'),
         prefRow('Show notifications','Turn off to silence message sounds and call alerts on this device.','nall'),
-        prefRow('Message sounds','Play a sound for new messages while the app is open.','nsnd'),
+        prefRow('Message sounds','Play a sound when you send a message and when new messages arrive while the app is open. Silent mode keeps it quiet.','nsnd'),
         prefRow('Message previews','Show the latest message text in your chat list.','npv',()=>renderList())),
       h('div',{class:'sec'}, h('h3',{},'Calls'),
         prefRow('Call ringtone','Play a ringtone for incoming calls.','ncall')),
@@ -6141,8 +6168,8 @@ const MRX_TIERS=[
     hl:[['pin','Pin 6 chats','Keep your most important chats on top.'],['clock','Stories for 5 days','Your story stays up for 5 days.'],['coin','Coins back','Get 60 MRX back on every activation.']]},
   {id:'max',name:'Max',price:799,bonus:150,tag:'Everything, with the most room.',g:['#e8f4ff','#5ac8fa','#1d6fe0'],
     hl:[['pin','Pin 10 chats','The most room for your favourite chats.'],['clock','Stories for 7 days','A full week for every story.'],['coin','Coins back','Get 150 MRX back on every activation.']]}];
-const MX_ICO={font:'<path d="M4 19 10 5l6 14M6.5 14h7"/><path d="M18 11v8M16 15h4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',spot:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',sticker:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.4 2.2 2 3.5 2s2.500-.6 3.500-2"/><circle cx="9" cy="10" r=".8"/><circle cx="15" cy="10" r=".8"/>',gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13.500h16M12 9c-1.500-4-5-3-4.200-.6C8.400 10 12 9 12 9Zm0 0c1.500-4 5-3 4.200-.6C15.600 10 12 9 12 9Z"/>',coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',pin:'<path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="m9 6 6 6-6 6"/>'};
-const mxIc=(n,s,c)=>{ const e=document.createElement('span'); e.style.cssText='display:inline-flex;flex:none;width:'+s+'px;height:'+s+'px;color:'+(c||'currentColor'); e.innerHTML='<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(MX_ICO[n]||'')+'</svg>'; return e; };
+const MXP_ICO={font:'<path d="M4 19 10 5l6 14M6.5 14h7"/><path d="M18 11v8M16 15h4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',spot:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',sticker:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.2c1 1.4 2.2 2 3.5 2s2.500-.6 3.500-2"/><circle cx="9" cy="10" r=".8"/><circle cx="15" cy="10" r=".8"/>',gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13.500h16M12 9c-1.500-4-5-3-4.200-.6C8.400 10 12 9 12 9Zm0 0c1.500-4 5-3 4.200-.6C15.600 10 12 9 12 9Z"/>',coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',pin:'<path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3z"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="m9 6 6 6-6 6"/>'};
+const mxpIc=(n,s,c)=>{ const e=document.createElement('span'); e.style.cssText='display:inline-flex;flex:none;width:'+s+'px;height:'+s+'px;color:'+(c||'currentColor'); e.innerHTML='<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(MXP_ICO[n]||'')+'</svg>'; return e; };
 const mxLifeOf=n=>{ const x=mxPerk('ex',n)/36e5; return x/24; };
 const mxGroups=t=>[ // t = tier number 1..4
   ['Show your story',[['font','Premium story fonts','Six extra fonts in the text story editor.',1],['clock','Stories last '+mxLifeOf(t)+' days','Your stories stay up for '+mxLifeOf(t)+' days instead of 1.',1],['search','Search story viewers','Search your viewers list by name.',1],['spot','Spotlight your story','Your story appears first in friends’ story lists.',2]]],
@@ -6198,17 +6225,17 @@ function openMrxPlus(startTier){
   const days=t=>Math.max(1,Math.ceil((t-Date.now())/864e5));
   const load=async()=>{ try{ const d=await xpCall('/wallet'); bal=d.balance; plus=d.plus||0; cur=d.tier||0; MX_TIER={n:cur,until:plus,t:Date.now()}; }catch(_){} paintAll(); };
   const pick=i=>{ ts=i; conf=false; rid=crypto.randomUUID(); paintAll(); sc.scrollTop=0; };
-  const bar=()=>h('div',{class:'mxu-bar'},h('button',{class:'mxu-x','aria-label':'Close',onclick:close},mxIc('x',22)),
+  const bar=()=>h('div',{class:'mxu-bar'},h('button',{class:'mxu-x','aria-label':'Close',onclick:close},mxpIc('x',22)),
     h('div',{class:'mxu-seg',role:'tablist'},...MRX_TIERS.map((x,i)=>h('button',{role:'tab','aria-selected':String(ts===i),class:ts===i?'on':'',onclick:()=>pick(i)},x.name))));
   const paintBody=()=>{ const T=MRX_TIERS[ts], t=ts+1, yr=pl==='year', price=yr?T.price*10:T.price;
     const groups=mxGroups(t), prev=ts>0?MRX_TIERS[ts-1].name:null;
-    const item=([ic,l,d])=>{ const it=h('div',{class:'mxu-it'}); it.append(h('button',{class:'mxu-row','aria-expanded':'false',onclick:()=>{ const o=it.classList.toggle('open'); it.firstChild.setAttribute('aria-expanded',String(o)); }},mxIc(ic,28),h('span',{},l),h('span',{class:'ch'},mxIc('chev',22))),h('div',{class:'mxu-d'},d)); return it; };
+    const item=([ic,l,d])=>{ const it=h('div',{class:'mxu-it'}); it.append(h('button',{class:'mxu-row','aria-expanded':'false',onclick:()=>{ const o=it.classList.toggle('open'); it.firstChild.setAttribute('aria-expanded',String(o)); }},mxpIc(ic,28),h('span',{},l),h('span',{class:'ch'},mxpIc('chev',22))),h('div',{class:'mxu-d'},d)); return it; };
     body.replaceChildren(
       h('div',{class:'mxu-t'},'MRX Plus ',h('span',{},T.name)),
       h('div',{class:'mxu-tag'},T.tag),
       h('div',{class:'mxu-price'},price.toLocaleString()+' MRX / '+(yr?'year':'30 days')+' · no auto-renew'),
       h('button',{class:'mxu-bill',onclick:()=>{ pl=yr?'month':'year'; conf=false; rid=crypto.randomUUID(); paintAll(); }},yr?'Switch to monthly':'Switch to yearly · 2 months free'),
-      ...T.hl.map(([ic,a,b])=>h('div',{class:'mxu-hl'},mxIc(ic,46,'#2f80ff'),h('div',{},h('b',{},a),h('p',{},b)))),
+      ...T.hl.map(([ic,a,b])=>h('div',{class:'mxu-hl'},mxpIc(ic,46,'#2f80ff'),h('div',{},h('b',{},a),h('p',{},b)))),
       h('div',{class:'mxu-h2'},'Explore all benefits'),
       ...groups.flatMap(([n,its])=>[h('div',{class:'mxu-gt'},n),h('div',{class:'mxu-card'},...its.map(i=>item(i)))]),
       prev?h('div',{class:'mxu-also'},h('b',{},'Also included in this plan'),h('p',{},'Everything in '+prev+'.')):null); };
