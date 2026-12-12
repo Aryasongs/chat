@@ -6003,7 +6003,7 @@ function renderSettings(body){
     h('div',{class:'uidbox'}, h('div',{}, h('small',{},'Your UID number'), h('b',{}, p.uidNum||'…')),
       h('button',{class:'icon-btn',onclick:()=>{ navigator.clipboard&&navigator.clipboard.writeText(String(p.uidNum)); toast('UID copied'); }}, svg('copy'))),
     h('div',{class:'sec'},
-      (r=>{ r.firstChild.replaceWith(mrxCoin(24)); return r; })(navRow('user','MRX Coins','Buy coins and send gifts',openXPoints)),
+      (r=>{ r.firstChild.replaceWith(mrxCoin(24)); return r; })(navRow('user','Wallet','Coins, stickers and gifts',openXPoints)),
       navRow('user','Accounts','Security notifications, email, two-step verification',openAccountsPage),
       navRow('lock','Privacy','Read receipts, typing, blocked contacts',openPrivacyPage),
       navRow('bell','Notifications','Sounds, previews, calls',openNotifPage),
@@ -6086,41 +6086,117 @@ const MRX_GIFTS=[['rose','Rose',10],['chai','Chai',20],['choco','Chocolate',50],
 const mrxFaces=(k,m)=>m.split(' ').map(x=>k+'-'+x);
 const MRX_PACKS=[['smile','Smileys',49,mrxFaces('face','smile laugh wink cool wow sleep cry star')],['love','Love',49,[...mrxFaces('face','love kiss'),...mrxFaces('cat','love kiss'),...mrxFaces('bunny','love kiss'),...mrxFaces('bear','love wink')]],
   ['party','Party',99,[...mrxFaces('face','party star'),...mrxFaces('red','angry wow'),...mrxFaces('frog','party laugh'),...mrxFaces('pig','party cool')]],['animals','Animals',99,['cat','dog','panda','frog','pig','bear','bunny'].map((k,i)=>k+'-'+['smile','wink','sleep','wow','laugh','cool','cry'][i])]];
-function openMrxStore(uid){
-  const chat=uid&&!isKai(uid), friend=chat&&!isGroup(uid), body=h('div',{},'Loading…'), bal=h('b',{},'…'); let busy=false, own=[];
+/* ---------- MRX wallet + store: minimal / premium ---------- */
+const MRX_PLUS=199;
+const mxContacts=()=>Object.values(contacts).filter(c=>c&&!c.isGroup&&!c.bot&&!isKai(c.uid));
+const mxDate=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+function mxStyle(){ if(document.getElementById('mxs')) return; const s=document.createElement('style'); s.id='mxs'; s.textContent=`
+.mxp{padding:4px 18px 32px}
+.mxcard{border-radius:26px;padding:22px;background:linear-gradient(150deg,#171B36,#2D2A5E);color:#fff}
+.mxcard small{font:500 11px var(--body);letter-spacing:1px;text-transform:uppercase;opacity:.6}
+.mxbal{display:flex;align-items:center;gap:10px;font:600 42px/1.1 var(--head);margin:10px 0 18px;letter-spacing:-.5px}
+.mxplus{display:inline-block;font:600 11px var(--head);letter-spacing:.9px;padding:4px 11px;border-radius:20px;border:1px solid #E7C873;color:#E7C873}
+.mxacts{display:flex;gap:10px}
+.mxb{flex:1;height:46px;border-radius:14px;border:0;font:600 15px var(--head);background:#fff;color:#2D2A5E}
+.mxb.g{background:rgba(255,255,255,.14);color:#fff}
+.mxsec{font:600 11px var(--head);letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:28px 4px 6px}
+.mxrow{display:flex;align-items:center;gap:12px;width:100%;padding:15px 4px;border-bottom:1px solid var(--line);text-align:left;color:var(--navy)}
+.mxrow b{display:block;font:600 16px var(--head)}
+.mxrow span{font:400 13px var(--body);color:var(--muted)}
+.mxrow i{margin-left:auto;color:var(--muted);font-style:normal;font-size:20px}
+.mxin{width:100%;height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;margin:6px 0;background:var(--soft);color:var(--ink);font-size:16px}
+.mxchips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mxchip{height:66px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--navy);font:600 18px var(--head)}
+.mxchip small{display:block;font:400 12px var(--body);color:var(--muted);margin-top:2px}
+.mxtabs{display:flex;background:var(--soft);border-radius:14px;padding:3px;margin:4px 0 12px}
+.mxtabs button{flex:1;height:36px;border-radius:11px;font:600 14px var(--head);color:var(--muted)}
+.mxtabs button.on{background:var(--card);color:var(--navy);box-shadow:0 1px 6px rgba(45,42,94,.12)}
+.mxpack{padding:16px 0;border-bottom:1px solid var(--line)}
+.mxhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mxhd b{display:block;font:600 16px var(--head);color:var(--navy)}
+.mxstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mxstrip button{border-radius:14px;background:var(--soft);padding:4px}
+.mxpill{height:34px;padding:0 16px;border-radius:17px;background:var(--navy);color:var(--card);font:600 13px var(--head)}
+.mxpill.o{background:transparent;color:var(--navy);border:1px solid var(--line)}
+.mxfull .mxpill{width:100%;height:48px;border-radius:14px;font-size:15px}
+.mxlink{font:500 13px var(--body);color:var(--muted);padding:6px 4px}
+.mxgift{text-align:center;padding:10px 2px}
+.mxhist{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);font:400 14px var(--body);color:var(--ink)}
+.mxhist em{font-style:normal;color:var(--muted);font-size:12px;display:block;margin-top:2px}
+.mxplc{border-radius:24px;padding:24px 22px;border:1px solid #E7C873;background:linear-gradient(160deg,rgba(231,200,115,.16),transparent)}
+`; document.head.append(s); }
+function openMrxStore(uid,tab){
+  mxStyle();
+  let target=uid; const chat=()=>target&&!isKai(target), friend=()=>chat()&&!isGroup(target), body=h('div',{}), bal=h('span',{},'…'); let busy=false, own=[], plus=0, tv=tab||'stickers';
   const art=id=>h('img',{src:mrxData(id),alt:id,style:'width:100%;aspect-ratio:1/1;display:block'});
-  const btn=(label,fn,confirm)=>{ let sure=!confirm, rid=crypto.randomUUID(); const b=h('button',{class:'btn ghost',style:'height:auto;min-height:36px;padding:6px;margin:4px 0;font-size:13px',onclick:async()=>{ if(busy) return; if(!sure){ sure=true; b.textContent='Confirm '+confirm+' MRX'; return; } busy=true; b.disabled=true; try{ await fn(rid); }catch(e){ toast(e.message); } busy=false; b.disabled=false; }},label); return b; };
-  const use=async id=>{ closeModal(); try{ await sendPayload(uid,{t:'img',xs:1},mrxData(id)); }catch(_){ toast('Could not send sticker'); } };
-  const grid=(n,cells)=>h('div',{style:'display:grid;grid-template-columns:repeat('+n+',1fr);gap:8px;text-align:center'},...cells);
+  const pill=(label,fn,price,cls)=>{ let sure=!price, rid=crypto.randomUUID(); const b=h('button',{class:'mxpill'+(cls?' '+cls:''),onclick:async()=>{ if(busy) return; if(!sure){ sure=true; b.textContent='Confirm · '+price; return; } busy=true; b.disabled=true; try{ await fn(rid); }catch(e){ toast(e.message); } busy=false; b.disabled=false; }},label); return b; };
+  const use=async id=>{ closeModal(); try{ await sendPayload(target,{t:'img',xs:1},mrxData(id)); }catch(_){ toast('Could not send sticker'); } };
+  const stickers=()=>MRX_PACKS.map(([id,name,price,list])=>{ const has=own.includes(id);
+    return h('div',{class:'mxpack'},
+      h('div',{class:'mxhd'},h('div',{},h('b',{},name),h('span',{class:'mxlink',style:'padding:0'},has?'Unlocked':price+' MRX')),
+        h('div',{style:'display:flex;gap:8px'},friend()?pill('Gift',async()=>{ await xpCall('/buy',{pack:id,to:target}); toast('Pack gifted'); await load(); },price,'o'):null,
+          has?null:pill('Get',async()=>{ await xpCall('/buy',{pack:id}); await load(); },price))),
+      h('div',{class:'mxstrip'},...(has?list:list.slice(0,4)).map(s=>h('button',{'aria-label':s,onclick:()=>{ if(!has) return toast('Unlock this pack first'); if(!chat()) return toast('Pick a friend to send it'); use(s); }},art(s)))));
+  });
+  const gifts=()=>h('div',{style:'display:grid;grid-template-columns:repeat(3,1fr);gap:10px'},...MRX_GIFTS.map(([id,name,price])=>{ const has=own.includes('g_'+id);
+    return h('div',{class:'mxgift'},art(id),h('div',{style:'font:600 14px var(--head);color:var(--navy);margin-top:4px'},name),h('div',{class:'mxlink',style:'padding:0 0 8px'},price+' MRX'),
+      has?(chat()?pill('Use',async()=>use(id)):h('div',{class:'mxlink'},'Owned')):pill('Get',async()=>{ await xpCall('/buy',{pack:'g_'+id}); await load(); },price,'o'),
+      friend()?h('div',{style:'margin-top:6px'},pill('Send',async rid=>{ await xpCall('/send',{to:target,amount:price,reqId:rid}); await use(id); },price)):null); }));
+  const picker=()=>uid?null:h('select',{class:'mxin',onchange:e=>{ target=e.target.value||null; draw(); }},h('option',{value:''},'Choose a friend to send to'),...mxContacts().map(c=>h('option',{value:c.uid,selected:c.uid===target},c.name)));
+  const plusView=()=>h('div',{class:'mxplc'},
+    h('span',{class:'mxplus'},'MRX PLUS'),
+    h('div',{style:'font:600 32px/1.2 var(--head);color:var(--navy);margin:14px 0 2px'},MRX_PLUS+' MRX'),
+    h('div',{class:'mxlink',style:'padding:0 0 14px'},'30 days · no auto-renew'),
+    ...['Every sticker pack unlocked','Gold Plus mark on your wallet'].map(t=>h('div',{style:'padding:12px 0;border-top:1px solid var(--line);font:400 15px var(--body);color:var(--ink)'},t)),
+    h('div',{class:'mxfull',style:'margin-top:16px'},pill(plus?'Extend 30 days':'Get Plus',async rid=>{ await xpCall('/plus',{reqId:rid}); toast('MRX Plus active'); await load(); },MRX_PLUS)),
+    plus?h('div',{class:'mxlink',style:'margin-top:8px;text-align:center'},'Active until '+mxDate(plus)):null);
   const draw=()=>body.replaceChildren(
-    ...MRX_PACKS.flatMap(([id,name,price,list])=>{ const has=own.includes(id);
-      return [h('h3',{},name+(has?' · Yours':' · '+price+' MRX')), grid(4,list.map(s=>h('button',{'aria-label':s,onclick:()=>{ if(!has) return toast('Buy this pack first'); if(!chat) return toast('Open a chat to send it'); use(s); }},art(s)))),
-        grid(2,[has?h('span',{}):btn('Buy for me',async()=>{ await xpCall('/buy',{pack:id}); await load(); },price), friend?btn('Gift to friend',async()=>{ await xpCall('/buy',{pack:id,to:uid}); toast('Pack gifted'); await load(); },price):h('span',{})])]; }),
-    h('h3',{},'Gifts'), grid(3,MRX_GIFTS.map(([id,name,price])=>{ const has=own.includes('g_'+id);
-      return h('div',{},art(id),h('div',{},name+' · '+price),
-        has?(chat?btn('Use',async()=>use(id)):h('div',{},'Yours')):btn('Buy for me',async()=>{ await xpCall('/buy',{pack:'g_'+id}); await load(); },price),
-        friend?btn('Gift',async rid=>{ await xpCall('/send',{to:uid,amount:price,reqId:rid}); await use(id); },price):null); })));
-  const load=async()=>{ try{ const d=await xpCall('/wallet'); own=d.own||[]; bal.textContent=d.balance+' MRX'; draw(); }catch(_){ body.textContent='Could not load'; } };
-  modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'MRX Store'),h('button',{class:'btn ghost',onclick:()=>{ closeModal(); openXPoints(); }},'Coins')),h('p',{},mrxCoin(22),' ',bal),body));
+    h('div',{class:'mxtabs'},...[['stickers','Stickers'],['gifts','Gifts'],['plus','Plus']].map(([k,l])=>h('button',{class:tv===k?'on':'',onclick:()=>{ tv=k; draw(); }},l))),
+    tv==='plus'?plusView():h('div',{},picker(),tv==='stickers'?h('div',{},...stickers()):gifts()));
+  const load=async()=>{ try{ const d=await xpCall('/wallet'); own=d.own||[]; plus=d.plus||0; bal.textContent=d.balance+' MRX'; draw(); }catch(_){ body.textContent='Could not load'; } };
+  modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'Store'),h('button',{class:'btn ghost',onclick:()=>{ closeModal(); openXPoints(); }},'Wallet')),
+    h('div',{class:'mxp'},h('div',{style:'display:flex;align-items:center;gap:8px;margin:2px 4px 14px;font:600 15px var(--head);color:var(--navy)'},mrxCoin(22),bal),body)));
   load();
 }
 function openXPoints(){
-  const bal=h('h2',{style:'text-align:center;margin:8px 0'},'…'), hist=h('div',{});
-  const inp=(ph,mode)=>h('input',{placeholder:ph,inputmode:mode,style:'width:100%;height:44px;border:0;border-radius:14px;padding:0 14px;margin:6px 0;background:var(--soft);color:var(--ink);font-size:16px'});
-  const phone=inp('Mobile number (10 digits)','numeric'), amt=inp('MRX coins to send','numeric');
-  const to=h('select',{style:'width:100%;height:44px;border-radius:14px;background:var(--soft);color:var(--ink);font-size:16px'}, ...Object.values(contacts).filter(c=>c&&!c.isGroup&&!c.bot&&!isKai(c.uid)).map(c=>h('option',{value:c.uid},c.name)));
-  const load=async()=>{ try{ const d=await xpCall('/wallet'); bal.replaceChildren(mrxCoin(40),' '+d.balance+' MRX'); hist.replaceChildren(...d.history.map(t=>h('p',{style:'font-size:14px;margin:8px 0'},(t.out?'−':'+')+t.amt+' · '+(t.pack?(t.out?'Bought ':'Gift from ')+t.pack.replace('g_','')+' ':t.out?'Sent to ':t.peer?'From ':'Purchased')+(t.peer?((contacts[t.peer]||{}).name||'user'):'')+' · '+new Date(t.ts).toLocaleDateString()))); }catch(e){ bal.textContent='Could not load'; } };
-  const buy=async pts=>{ const ph=phone.value.trim(); if(!/^[6-9]\d{9}$/.test(ph)) return toast('Enter a valid mobile number'); try{ await xpSdk(); const o=await xpCall('/order',{points:pts,phone:ph}); await window.Cashfree({mode:o.mode}).checkout({paymentSessionId:o.session,redirectTarget:'_modal'}); await load(); }catch(e){ toast(e.message); } };
-  let rid=null; const newId=()=>{ rid=null; }; amt.oninput=newId; to.onchange=newId;
-  const send=h('button',{class:'btn',onclick:async()=>{ const n=Number(amt.value); if(!to.value||!Number.isInteger(n)||n<1) return toast('Choose a contact and amount'); send.disabled=true; rid=rid||crypto.randomUUID(); try{ await xpCall('/send',{to:to.value,amount:n,reqId:rid}); rid=null; amt.value=''; toast('Sent '+n+' MRX'); await load(); }catch(e){ toast(e.message.replace('X Points','MRX coins')); } send.disabled=false; }},'🎁 Send gift');
-  modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'MRX Coins'),h('span',{})),
-    bal, h('h2',{style:'margin:14px 0 4px'},'Coins खरीदें'), h('p',{style:'margin:0'},'1. अपना mobile number डालें'), phone, h('p',{style:'margin:6px 0'},'2. Pack दबाएँ और pay करें'),
-    h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px'},...[50,100,500,1000].map(p=>h('button',{class:'btn',style:'width:100%;margin:0;height:56px',onclick:()=>buy(p)},p+' MRX · ₹'+p))),
-    h('button',{class:'btn ghost',style:'margin-top:14px',onclick:()=>{ closeModal(); openMrxStore(null); }},'MRX Store खोलें'),
-    h('details',{style:'margin:14px 0'},h('summary',{style:'padding:10px 0;font-weight:700'},'Contact को coins gift करें'),to,amt,send),
-    h('p',{},h('b',{},'History')), hist,
-    h('button',{class:'btn ghost',style:'height:auto;padding:10px;font-size:12px;word-break:break-all',onclick:()=>{ navigator.clipboard.writeText(auth.currentUser.uid); toast('UID copied'); }},'Wallet UID (tap to copy): '+auth.currentUser.uid)));
-  load();
+  mxStyle();
+  let view='home', flt='all', plus=0, d=null, rid=null, busy=false;
+  const root=h('div',{class:'mxp'});
+  const phone=h('input',{class:'mxin',placeholder:'Mobile number',inputmode:'numeric',maxlength:10});
+  const amt=h('input',{class:'mxin',placeholder:'Amount',inputmode:'numeric'});
+  const to=h('select',{class:'mxin'},...mxContacts().map(c=>h('option',{value:c.uid},c.name)));
+  amt.oninput=()=>{ rid=null; }; to.onchange=()=>{ rid=null; };
+  const nm=p=>(contacts[p]||{}).name||'user';
+  const label=t=>{ const pk=t.pack&&t.pack.replace('g_','').replace(/^./,c=>c.toUpperCase());
+    if(t.pack==='plus') return 'MRX Plus';
+    if(t.pack) return t.out?(t.peer?'Gifted '+pk+' to '+nm(t.peer):'Bought '+pk):pk+' from '+nm(t.peer);
+    return t.out?'Sent to '+nm(t.peer):t.peer?'From '+nm(t.peer):'Added coins'; };
+  const load=async()=>{ try{ d=await xpCall('/wallet'); plus=d.plus||0; render(); }catch(e){ root.textContent='Could not load'; } };
+  const buy=async pts=>{ const ph=phone.value.trim(); if(!/^[6-9]\d{9}$/.test(ph)) return toast('Enter a valid mobile number'); try{ await xpSdk(); const o=await xpCall('/order',{points:pts,phone:ph}); await window.Cashfree({mode:o.mode}).checkout({paymentSessionId:o.session,redirectTarget:'_modal'}); view='home'; await load(); }catch(e){ toast(e.message); } };
+  const send=async()=>{ const n=Number(amt.value); if(!to.value||!Number.isInteger(n)||n<1) return toast('Choose a contact and amount'); if(busy) return; busy=true; rid=rid||crypto.randomUUID(); try{ await xpCall('/send',{to:to.value,amount:n,reqId:rid}); rid=null; amt.value=''; toast('Sent '+n+' MRX'); view='home'; await load(); }catch(e){ toast(e.message.replace('X Points','MRX coins')); } busy=false; };
+  const go=v=>()=>{ view=v; render(); };
+  const store=t=>()=>{ closeModal(); openMrxStore(null,t); };
+  const row=(t,s,fn)=>h('button',{class:'mxrow',onclick:fn},h('div',{},h('b',{},t),h('span',{},s)),h('i',{},'›'));
+  const back=t=>h('div',{},h('button',{class:'mxlink',onclick:go('home')},'‹ Wallet'),h('div',{style:'font:600 24px var(--head);color:var(--navy);margin:6px 4px 12px'},t));
+  const render=()=>{
+    if(view==='add') return root.replaceChildren(back('Add coins'),h('div',{class:'mxlink'},'1 MRX = ₹1 · needed only for the payment'),phone,h('div',{class:'mxchips'},...[50,100,500,1000].map(p=>h('button',{class:'mxchip',onclick:()=>buy(p)},p+' MRX',h('small',{},'₹'+p)))));
+    if(view==='send') return root.replaceChildren(back('Send coins'),h('div',{class:'mxlink'},'Available · '+(d?d.balance:'…')+' MRX'),to,amt,h('div',{style:'display:flex;gap:8px;margin:4px 0'},...[10,50,100,500].map(v=>h('button',{class:'mxpill o',onclick:()=>{ amt.value=v; rid=null; }},String(v)))),h('div',{class:'mxfull',style:'margin-top:10px'},h('button',{class:'mxpill',onclick:send},'Send')));
+    root.replaceChildren(
+      h('div',{class:'mxcard'},h('small',{},'Balance'),h('div',{class:'mxbal'},mrxCoin(36),String(d?d.balance:'…')),
+        plus?h('span',{class:'mxplus'},'PLUS · until '+mxDate(plus)):null,
+        h('div',{class:'mxacts',style:'margin-top:'+(plus?16:0)+'px'},h('button',{class:'mxb',onclick:go('add')},'Add coins'),h('button',{class:'mxb g',onclick:go('send')},'Send'))),
+      h('div',{class:'mxsec'},'Use coins'),
+      row('Stickers','Packs from 49 MRX, for any chat',store('stickers')),
+      row('Gifts','Rose, Cake, Diamond and more',store('gifts')),
+      row('Send to a friend','Any amount, instant',go('send')),
+      row('MRX Plus',plus?'Active':'All packs unlocked · '+MRX_PLUS+' MRX',store('plus')),
+      h('div',{class:'mxsec'},'Activity'),
+      h('div',{class:'mxtabs'},...[['all','All'],['in','Received'],['out','Spent']].map(([k,l])=>h('button',{class:flt===k?'on':'',onclick:()=>{ flt=k; render(); }},l))),
+      ...(d&&d.history.filter(t=>flt==='all'||(flt==='out')===!!t.out).length?d.history.filter(t=>flt==='all'||(flt==='out')===!!t.out).map(t=>h('div',{class:'mxhist'},h('div',{},label(t),h('em',{},new Date(t.ts).toLocaleDateString())),h('b',{style:'font-weight:600;color:'+(t.out?'var(--ink)':'#1FA463')},(t.out?'−':'+')+t.amt))):[h('div',{class:'mxlink'},d?'Nothing here yet':'…')]),
+      h('button',{class:'mxlink',style:'margin-top:18px',onclick:()=>{ navigator.clipboard.writeText(auth.currentUser.uid); toast('Wallet ID copied'); }},'Copy wallet ID'));
+  };
+  modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'Wallet'),h('span',{})),root));
+  render(); load();
 }
 function modal(content){ const m=h('div',{class:'modal',onclick:e=>{ if(e.target===m) closeModal(); }}, content); $('#modalRoot').append(m); return m; }
 function closeModal(){ $('#modalRoot').innerHTML=''; }
@@ -6474,7 +6550,7 @@ function renderChat(){
         MX_STK.forEach(([k,name,act])=>{ if(f&&!(name+' '+(act||k)).toLowerCase().includes(f)) return;
           const pic=h('img',{src:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',alt:name}), cell=h('div',{class:'gi xsi','aria-label':name,onclick:async()=>{ box.remove(); try{ await sendPayload(uid,{t:'img',xs:1,...rqx()},await mxStickerPng(mxStickerSvg(av,k))); }catch(e){ toast('Could not send sticker'); } }},pic,h('small',{},name));
           made.set(pic,{toString:()=>mxStickerSvg(av,k)}); list.append(cell); io.observe(pic); }); };
-      q.style.display=''; q.value=''; q.placeholder='Search stickers: chai, love, सो…'; q.oninput=draw; draw();
+      q.style.display=''; q.value=''; q.placeholder='Search stickers: chai, love, sleep…'; q.oninput=draw; draw();
     };
     tX.onclick=showX;
     const setKind=k=>{ by.textContent='Powered by GIPHY'; grid.classList.remove('xg'); if(fxr) fxr.style.display=''; q.style.display=''; q.placeholder='Search GIFs'; q.value=''; q.oninput=gifInput; tX.classList.remove('on'); kind=k; tG.classList.toggle('on',k==='gifs'); tS.classList.toggle('on',k==='stickers'); load(q.value.trim()); };
