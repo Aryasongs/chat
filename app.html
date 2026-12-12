@@ -116,13 +116,9 @@
 <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48-v2.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192-v2.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon-v2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1251,6 +1247,10 @@ body.stopen{overflow:hidden}
 .stpen{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff}
 .stpen.on{background:#fff;color:#111;transform:translateY(-8px)}
 .stpen svg{width:23px;height:23px}
+/* XEmoji stickers */
+.m.xstk .bub{background:none!important;padding:0;box-shadow:none!important;border:0!important}
+.gi.xsi{text-align:center;cursor:pointer;background:none;height:auto;aspect-ratio:auto}
+.gi.xsi svg{width:100%;height:auto;display:block}
 /* sticker sheet */
 .stback{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
 .stsheet{width:100%;height:64%;background:#1b1b1f;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:stup .2s ease-out}
@@ -6367,11 +6367,18 @@ function renderChat(){
   function openGifPicker(term,k0){
     comp.querySelector('.emoji')?.remove(); comp.querySelector('.gifp')?.remove(); term=term||'';
     const box=h('div',{class:'gifp'}), q=h('input',{class:'gs',placeholder:'Search GIFs',autocomplete:'off'}), grid=h('div',{class:'gg'});
-    let kind=k0==='stickers'?'stickers':'gifs'; const tG=h('button',{class:kind==='gifs'?'on':''},'GIFs'), tS=h('button',{class:kind==='stickers'?'on':''},'Stickers'), tE=h('button',{},'Emoji'), tabs=h('div',{class:'wpseg',style:'margin:0 0 10px'},tS,tG,tE);
+    let kind=k0==='stickers'?'stickers':'gifs'; const tG=h('button',{class:kind==='gifs'?'on':''},'GIFs'), tS=h('button',{class:kind==='stickers'?'on':''},'Stickers'), tE=h('button',{},'Emoji'), tX=h('button',{},'XEmoji'), tabs=h('div',{class:'wpseg',style:'margin:0 0 10px'},tX,tS,tG,tE);
     tE.onclick=()=>{ box.remove(); emBtn.onclick(); };
     if(term) q.value=term;
     const fxr=term&&!isGroup(uid)?h('div',{class:'gfx'},h('button',{type:'button',class:'gfxc gift',onclick:()=>{ box.remove(); openGiftComposer(uid,input); }},'🎁 '+term.slice(0,16)),h('button',{type:'button',class:'gfxc fire',onclick:()=>{ box.remove(); openGiftComposer(uid,input,'fire'); }},'🔥 '+term.slice(0,16))):null;
-    const setKind=k=>{ kind=k; tG.classList.toggle('on',k==='gifs'); tS.classList.toggle('on',k==='stickers'); load(q.value.trim()); };
+    const showX=()=>{ seq++; clearTimeout(t); q.style.display='none'; tX.classList.add('on'); tS.classList.remove('on'); tG.classList.remove('on'); grid.innerHTML='';
+      const av=mxLS.g('avatar',null);
+      if(!av){ grid.append(h('button',{class:'btn',style:'grid-column:1/-1',onclick:()=>{ box.remove(); mxOpenAvatar(); }},'Make your XEmoji')); return; }
+      MX_STK.forEach(([k,name])=>{ const svg=mxStickerSvg(av,k), pic=h('div',{}); pic.innerHTML=svg;
+        grid.append(h('div',{class:'gi xsi','aria-label':name,onclick:async()=>{ box.remove(); try{ await sendPayload(uid,{t:'img',xs:1,...rqx()},await mxStickerPng(svg)); }catch(e){ toast('Could not send sticker'); } }},pic,h('small',{},name))); });
+    };
+    tX.onclick=showX;
+    const setKind=k=>{ q.style.display=''; tX.classList.remove('on'); kind=k; tG.classList.toggle('on',k==='gifs'); tS.classList.toggle('on',k==='stickers'); load(q.value.trim()); };
     tG.onclick=()=>setKind('gifs'); tS.onclick=()=>setKind('stickers');
     box.append(tabs,q,fxr,grid,h('div',{class:'gp'},'Powered by GIPHY')); comp.append(box);
     let seq=0, t=null;
@@ -6384,7 +6391,7 @@ function renderChat(){
       }catch(e){ if(my!==seq) return; grid.innerHTML=''; grid.append(h('div',{class:'ge'},'Could not load GIFs. Check your connection.')); }
     };
     q.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>load(q.value.trim()),350); };
-    load(term); setTimeout(()=>q.focus(),100);
+    if(k0==='stickers'&&!term) showX(); else{ load(term); setTimeout(()=>q.focus(),100); }
     setTimeout(()=>{ const off=ev=>{ if(!box.isConnected){ document.removeEventListener('pointerdown',off,true); return; } if(!box.contains(ev.target)){ box.remove(); document.removeEventListener('pointerdown',off,true); } }; document.addEventListener('pointerdown',off,true); },0);
   }
   fileIn.onchange=async e=>{
@@ -7667,6 +7674,9 @@ function appendMsg(it){
     if(el.classList.contains('sticker')) bub.append(animEmoji(p.text.trim(),104)); else { const tx=h('span',{class:'mtx'}); textNodes(p).forEach(n=>tx.append(n)); bub.append(tx); const card=lpCard(p.lp); if(card) bub.append(card); if(mnHas(it)) el.classList.add('mnme'); }
   } else if(p.t==='img' && p.vo){
     el.classList.add('vo'); bub.append(voView(uid,it));
+  } else if(p.t==='img' && p.xs){
+    el.classList.add('img','gstk','xstk'); const im=h('img',{alt:'XEmoji sticker',style:'width:150px;height:150px;display:block'}); bub.append(im);
+    getMedia(uid,it).then(u=>{ im.src=u; if(near) box.scrollTop=box.scrollHeight; }).catch(()=>{ bub.textContent='Sticker unavailable'; });
   } else if(p.t==='img'){
     el.classList.add('img'); const isDw=!!p.dw; if(isDw) el.classList.add('dwm'); const im=h('img',{alt:'Photo',class:'mxph'+(isDw?' dwsq':''),style:isDw?'background:#f4f4f5;aspect-ratio:1/1;width:min(250px,64vw);height:min(250px,64vw)':'min-width:160px;min-height:120px;background:rgba(127,127,127,.15)'}); bub.append(im); if(p.hd&&!isDw){ bub.style.position='relative'; bub.append(h('span',{class:'hdtag'},'HD')); }
     getMedia(uid,it).then(async u=>{ if(isDw){ try{ u=await dwSquare(u); }catch(_){} } im.src=u; im.style.minWidth=im.style.minHeight=''; im.onclick=()=>mxPhotoViewer(im); if(near) box.scrollTop=box.scrollHeight; }).catch(()=>{ bub.replaceChildren(svg('camf','ei'),' Photo unavailable'); });
@@ -9574,14 +9584,62 @@ function mxAvatarSvg(c){
   const eyes=({dot:`${E(86)}${E(114)}`,
     happy:`<path d="M80 94q6-9 12 0M108 94q6-9 12 0" stroke="#1b1b1b" stroke-width="3.2" fill="none" ${ln}/>`,
     wink:`${E(86)}<path d="M108 94q6-9 12 0" stroke="#1b1b1b" stroke-width="3.2" fill="none" ${ln}/>`,
-    sleepy:`<path d="M80 92h12M108 92h12" stroke="#1b1b1b" stroke-width="3.2" ${ln}/>`})[c.eyes];
-  const mouth=({smile:`<path d="M88 110q12 12 24 0" stroke="#7a2e2e" stroke-width="3.2" fill="none" ${ln}/>`,grin:`<path d="M86 108h28q0 16-14 16t-14-16z" fill="#7a2e2e"/><path d="M89 109h22v5H89z" fill="#fff"/>`,open:`<ellipse cx="100" cy="115" rx="7" ry="8" fill="#7a2e2e"/>`,flat:`<path d="M90 115h20" stroke="#7a2e2e" stroke-width="3.2" ${ln}/>`})[c.mouth];
+    sleepy:`<path d="M80 92h12M108 92h12" stroke="#1b1b1b" stroke-width="3.2" ${ln}/>`})[c.eyes]||'';
+  const mouth=({smile:`<path d="M88 110q12 12 24 0" stroke="#7a2e2e" stroke-width="3.2" fill="none" ${ln}/>`,grin:`<path d="M86 108h28q0 16-14 16t-14-16z" fill="#7a2e2e"/><path d="M89 109h22v5H89z" fill="#fff"/>`,open:`<ellipse cx="100" cy="115" rx="7" ry="8" fill="#7a2e2e"/>`,flat:`<path d="M90 115h20" stroke="#7a2e2e" stroke-width="3.2" ${ln}/>`})[c.mouth]||'';
   const acc=({none:'',glasses:`<g fill="none" stroke="#222" stroke-width="3"><circle cx="86" cy="92" r="12"/><circle cx="114" cy="92" r="12"/><path d="M98 92h4"/></g>`,
     shades:`<rect x="72" y="84" width="26" height="17" rx="6" fill="#111"/><rect x="102" y="84" width="26" height="17" rx="6" fill="#111"/><path d="M98 90h4" stroke="#111" stroke-width="3"/>`,
     cap:`<path d="M64 80C64 44 136 44 136 80z" fill="${tc}"/><path d="M58 80h92q0 9-14 9H64z" fill="${tc}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`,
     headphones:`<path d="M62 92C58 38 142 38 138 92" stroke="#222" stroke-width="6" fill="none"/><rect x="53" y="84" width="15" height="28" rx="7" fill="#222"/><rect x="132" y="84" width="15" height="28" rx="7" fill="#222"/>`,
     bucket:`<path d="M66 62C62 24 138 24 134 62z" fill="#161616" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/><path d="M44 64q56 20 112 0q-4 13-56 13T44 64z" fill="#161616" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/><rect x="86" y="36" width="28" height="14" rx="2" fill="#f2efe6" stroke="#111" stroke-width="1.6"/><path d="M90 41h20M90 45h14" stroke="#111" stroke-width="1.6"/>`,crown:`<path d="M70 56l6-18 12 10 12-16 12 16 12-10 6 18z" fill="#FFC83D" stroke="#E0A800" stroke-width="2"/>`})[c.acc];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${defs}<rect width="200" height="200" fill="${bgF}"/><rect width="200" height="200" fill="url(#${u}v)"/>${hairBack}${torso}<rect x="88" y="116" width="24" height="30" fill="${sk}"/><path d="M88 134q12 8 24 0v-6H88z" fill="rgba(0,0,0,.12)"/>${arms}${scarf}${bl}<circle cx="66" cy="94" r="7" fill="${sk}" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/><circle cx="134" cy="94" r="7" fill="${sk}" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/><path d="M66 86C66 56 82 50 100 50s34 6 34 36c0 20-6 32-16 40-8 6-12 8-18 8s-10-2-18-8c-10-8-16-20-16-40z" fill="url(#${u}f)" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="88" cy="70" rx="15" ry="8" fill="#fff" opacity=".15"/>${fh}${fk}${ear}${pier}${hairFront}<path d="M78 79q8-5 16-1M106 78q8-4 16 1" stroke="${hc}" stroke-width="4" fill="none" ${ln}/>${eyes}<path d="M100 98q-4 8 0 9" stroke="rgba(0,0,0,.28)" stroke-width="2.4" fill="none" ${ln}/><circle cx="76" cy="106" r="5" fill="rgba(255,90,90,.22)"/><circle cx="124" cy="106" r="5" fill="rgba(255,90,90,.22)"/>${mouth}${acc}</svg>`;
+}
+/* XEmoji stickers: the user's own avatar with expressions, on a transparent background */
+function mxStickerSvg(base,k){
+  const L=(d,col='#1b1b1b',w=3.4)=>`<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const P=(d,f)=>`<path d="${d}" fill="${f}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`;
+  const T=(t,x,y,n=28,f='#111')=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${n}" font-weight="900" fill="${f}" stroke="#fff" stroke-width="6" paint-order="stroke">${t}</text>`;
+  const H=(x,y,z)=>`<path transform="translate(${x} ${y}) scale(${z})" d="M0 9C-14-1-10-12-4-10q3 1 4 4 1-3 4-4c6-2 10 9-4 19z" fill="#FF2D55" stroke="#fff" stroke-width="${1.6/z}"/>`;
+  const star=(x,y,z=1)=>`<path transform="translate(${x} ${y}) scale(${z})" d="M0-11l3 8h8l-6 5 2 9-7-5-7 5 2-9-6-5h8z" fill="#FFC83D" stroke="#fff" stroke-width="1.5"/>`;
+  const tear=(x,y)=>P(`M${x} ${y}q-9 13 0 17q9-4 0-17z`,'#4FC3F7');
+  const frown=L('M89 118q11-11 22 0','#7a2e2e'), flat=L('M90 115h20','#7a2e2e'), sadB=L('M78 80l15-6M122 80l-15-6'), madB=L('M78 73l17 9M122 73l-17 9','#111',4.5);
+  const shut=L('M80 92q6 7 12 0M108 92q6 7 12 0'), squint=L('M80 87l11 5-11 5M120 87l-11 5 11 5');
+  const tongue=P('M91 112q9 26 18 0z','#FF6B8A'), kiss=L('M97 108q12 4 0 7q12 3 0 7','#c2305a'), blush='<g fill="#ff5c7a" opacity=".45"><ellipse cx="77" cy="106" rx="8" ry="5"/><ellipse cx="123" cy="106" rx="8" ry="5"/></g>';
+  const happy={eyes:'happy',mouth:'grin'}, dot=o=>({eyes:'dot',...o}), none={eyes:'x',mouth:'x'};
+  const E={
+    laugh:[happy,tear(70,90)+tear(130,90),'Haha'], greet:[{...happy,pose:'wave'},'','Hi!'],
+    cry:[{eyes:'sleepy',mouth:'x'},frown+sadB+tear(84,96)+tear(116,96)+tear(82,118)+tear(118,118)],
+    happy:[{...happy,pose:'cheer'},'','Yay!'], sad:[dot({mouth:'x'}),frown+sadB],
+    love:[{eyes:'x',mouth:'smile'},H(86,91,1.1)+H(114,91,1.1)+H(40,60,1.2)+H(164,44,1)],
+    heart:[{eyes:'wink',mouth:'smile'},H(100,166,3.3)],
+    morning:[{...happy,pose:'wave'},`<circle cx="36" cy="66" r="16" fill="#FFC83D"/>`,'Good morning'],
+    night:[{eyes:'sleepy',mouth:'smile'},P('M40 46a20 20 0 1 0 18 30a16 16 0 0 1-18-30z','#FFD95A')+star(160,56,.8),'Good night'],
+    sleep:[{eyes:'sleepy',mouth:'open'},T('z',140,60,20)+T('Z',158,44,28)+T('Z',180,28,36)],
+    ok:[{eyes:'wink',mouth:'grin',pose:'thumbs'},'','OK!'], peace:[{eyes:'wink',mouth:'smile',pose:'peace'},'','Peace'],
+    bye:[dot({mouth:'smile',pose:'wave'}),'','Bye!'], thanks:[{eyes:'happy',mouth:'smile'},blush+H(160,70,1.4),'Thank you'],
+    sorry:[dot({mouth:'x'}),frown+sadB+blush,'Sorry'], miss:[dot({mouth:'x'}),frown+sadB+H(100,172,2.4),'Miss you'],
+    angry:[dot({mouth:'x'}),madB+frown+L('M146 52l9 9M155 52l-9 9','#FF3B30',5),'Grr!'],
+    wow:[dot({mouth:'open'}),L('M78 72q8-7 16-2M106 70q8-5 16 2'),'WOW'],
+    shy:[{eyes:'happy',mouth:'smile'},blush], kiss:[{eyes:'wink',mouth:'x'},kiss+H(142,112,1.2)+H(165,90,.8)],
+    tongue:[{eyes:'wink',mouth:'grin'},tongue], silly:[{eyes:'x',mouth:'grin'},squint+tongue,'LOL'],
+    cool:[{mouth:'smile',acc:'shades',pose:'thumbs'},star(40,70)+star(170,46,.7),'Cool'],
+    think:[dot({mouth:'x'}),flat+L('M106 75q8-7 17-1'),'Hmm?'],
+    bored:[{eyes:'sleepy',mouth:'flat'},'','Meh'], sick:[{eyes:'x',mouth:'x'},shut+frown+P('M94 112l34 14-3 7-34-14z','#e8eef5'),'Sick'],
+    pray:[{eyes:'x',mouth:'smile'},shut+P('M100 146q-18 14-16 38h15zM100 146q18 14 16 38h-15z',base.skin||MXA_SK[1]),'Please'],
+    party:[{...happy,pose:'cheer'},P('M80 56L100 14l20 42z','#BF5AF2')+star(40,54)+star(164,42,.8),''],
+    birthday:[{...happy},P('M62 168h76v30H62z','#FF8FB1')+L('M100 168v-18','#3B82F6',6)+P('M100 134q-9 11 0 14q9-3 0-14z','#FFB300'),'HBD!'],
+    chai:[{eyes:'happy',mouth:'smile'},P('M124 154h34l-5 38h-24z','#C68642')+L('M158 164q16 6-4 18','#C68642',5)+L('M134 146q-7-9 0-17M148 146q-7-9 0-17','#aaa'),'Chai?'],
+    win:[{...happy,acc:'crown',pose:'cheer'},star(36,52)+star(166,54),'Winner'], call:[dot({mouth:'open',acc:'headphones'}),'','Call me']
+  }[k];
+  const c={skin:MXA_SK[1],hairC:MXA_HC[0],topC:MXA_TC[0],hairS:'short',topS:'tee',acc:'none',face:'none',bling:'none',...base,pose:'idle',...E[0],bg:'#000'};
+  if(!E[0].acc&&['glasses','shades'].includes(c.acc)) c.acc='none';
+  if(k==='party') c.acc='none';
+  return mxAvatarSvg(c).replace(/<rect width="200" height="200"[^>]*\/>/g,'').replace('</svg>',(E[1]||'')+(E[2]?T(E[2],100,26,E[2].length>8?22:28):'')+'</svg>');
+}
+const MX_STK=[['laugh','Laugh'],['greet','Greet'],['cry','Cry'],['happy','Happy'],['sad','Sad'],['love','Love'],['heart','Heart'],['morning','Good morning'],['night','Good night'],['sleep','Sleepy'],['ok','OK'],['peace','Peace'],['bye','Bye'],['thanks','Thank you'],['sorry','Sorry'],['miss','Miss you'],['angry','Angry'],['wow','Wow'],['shy','Shy'],['kiss','Kiss'],['tongue','Tongue out'],['silly','LOL'],['cool','Cool'],['think','Thinking'],['bored','Bored'],['sick','Sick'],['pray','Please'],['party','Party'],['birthday','Birthday'],['chai','Chai'],['win','Winner'],['call','Call me']];
+async function mxStickerPng(svg){
+  const cv=document.createElement('canvas'); cv.width=cv.height=320;
+  cv.getContext('2d').drawImage(await mxLoadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)),0,0,320,320);
+  return cv.toDataURL('image/png');
 }
 /* XEmoji packs: drop transparent WebP/PNG layers in /xemoji and list them in xemoji/manifest.json (see manifest.example.json) */
 let mxPackP=null;
