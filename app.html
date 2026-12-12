@@ -4784,7 +4784,7 @@ async function toggleSpeaker(){
 
 /* ---------------- GIFs (GIPHY) ---------------- */
 const GIPHY_API_KEY = 'UoGUQWJ5m26IyW6d3dFs2ocG519hn0oa';
-function safeGifUrl(u){ try{ const x=new URL(u); return x.protocol==='https:' && /(^|\.)giphy\.com$/i.test(x.hostname) ? x.href : null; }catch(_){ return null; } }
+function safeGifUrl(u){ try{ const x=new URL(u); return x.protocol==='https:' && (/(^|\.)giphy\.com$/i.test(x.hostname) || (x.hostname==='fonts.gstatic.com'&&x.pathname.startsWith('/s/e/notoemoji/latest/'))) ? x.href : null; }catch(_){ return null; } }
 async function fetchGifs(q,kind='gifs'){
   const url = q
     ? `https://api.giphy.com/v1/${kind}/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13`
@@ -6003,7 +6003,7 @@ function renderSettings(body){
     h('div',{class:'uidbox'}, h('div',{}, h('small',{},'Your UID number'), h('b',{}, p.uidNum||'…')),
       h('button',{class:'icon-btn',onclick:()=>{ navigator.clipboard&&navigator.clipboard.writeText(String(p.uidNum)); toast('UID copied'); }}, svg('copy'))),
     h('div',{class:'sec'},
-      navRow('user','X Points','Buy points and send gifts',openXPoints),
+      (r=>{ r.firstChild.replaceWith(mrxCoin(24)); return r; })(navRow('user','MRX Coins','Buy coins and send gifts',openXPoints)),
       navRow('user','Accounts','Security notifications, email, two-step verification',openAccountsPage),
       navRow('lock','Privacy','Read receipts, typing, blocked contacts',openPrivacyPage),
       navRow('bell','Notifications','Sounds, previews, calls',openNotifPage),
@@ -6045,17 +6045,43 @@ function renderSettings(body){
 const XP_API='https://marsx-points.sgursharn076.workers.dev';
 async function xpCall(path,body){ const t=await auth.currentUser.getIdToken(); const r=await fetch(XP_API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:body&&JSON.stringify(body)}); const d=await r.json(); if(!r.ok) throw new Error(d.error||'Failed'); return d; }
 const xpSdk=()=>window.Cashfree?Promise.resolve():new Promise((ok,no)=>{ const e=document.createElement('script'); e.src='https://sdk.cashfree.com/js/v3/cashfree.js'; e.onload=ok; e.onerror=()=>{ e.remove(); no(new Error('Could not load payment page')); }; document.head.append(e); });
+const MRX_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="mxa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6C2"/><stop offset=".35" stop-color="#FFCB2F"/><stop offset=".7" stop-color="#D98E00"/><stop offset="1" stop-color="#FFD96A"/></linearGradient><linearGradient id="mxb" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE58A"/><stop offset=".5" stop-color="#F2AE0C"/><stop offset="1" stop-color="#A86500"/></linearGradient></defs><circle cx="60" cy="64" r="54" fill="#8A5200"/><circle cx="60" cy="58" r="55" fill="url(#mxa)"/><circle cx="60" cy="58" r="49" fill="none" stroke="#9A5E00" stroke-width="5" stroke-dasharray="2.5 4.6" opacity=".6"/><circle cx="60" cy="58" r="42" fill="url(#mxb)" stroke="#FFF1B0" stroke-width="2"/><path d="M36 80V36h11l13 22 13-22h11v44H73V57L60 77 47 57v23z" fill="#7A4700"/><path d="M36 77V33h11l13 22 13-22h11v44H73V54L60 74 47 54v23z" fill="#FFF4C0"/><path d="M20 46C28 20 56 8 82 17C54 20 34 30 20 46z" fill="#fff" opacity=".65"/><path d="M95 20q2 9 11 11q-9 2-11 11q-2-9-11-11q9-2 11-11z" fill="#fff"/></svg>';
+const mrxCoin=n=>{ const e=h('span',{style:'display:inline-block;width:'+n+'px;height:'+n+'px;vertical-align:middle;flex:none'}); e.innerHTML=MRX_SVG.replace('<svg ','<svg width="'+n+'" height="'+n+'" '); return e; };
+const MRX_GIFTS=[['🌹','Rose',10],['☕','Chai',20],['🍫','Chocolate',50],['🎂','Cake',100],['💎','Diamond',500],['👑','Crown',1000]];
+function openMrxGift(uid){
+  let busy=false, pick=null; const bal=h('b',{},'…'), ok=h('button',{class:'btn',style:'display:none'});
+  const items=MRX_GIFTS.map(g=>h('button',{class:'btn ghost',style:'height:auto;padding:10px 4px',onclick:()=>{ if(busy) return; pick={g,rid:crypto.randomUUID()}; ok.style.display=''; ok.textContent='Send '+g[1]+' for '+g[2]+' MRX'; }},h('div',{style:'font-size:34px'},g[0]),h('div',{},g[1]),h('div',{},mrxCoin(18),' '+g[2])));
+  ok.onclick=async()=>{ if(busy||!pick) return; busy=true; ok.disabled=true; const [em,name,n]=pick.g;
+    try{ await xpCall('/send',{to:uid,amount:n,reqId:pick.rid}); }catch(e){ toast(e.message.replace('X Points','MRX coins')); busy=false; ok.disabled=false; return; }
+    closeModal();
+    try{ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><text x="100" y="115" font-size="100" text-anchor="middle">'+em+'</text><rect x="25" y="145" width="150" height="40" rx="20" fill="#F7B500"/><text x="100" y="172" font-family="system-ui,sans-serif" font-size="21" font-weight="900" fill="#4a2b00" text-anchor="middle">'+n+' MRX</text></svg>';
+      await sendPayload(uid,{t:'img',xs:1},await mxStickerPng(svg)); }catch(_){ toast('Coins sent, but the gift picture could not be sent'); } };
+  modal(h('div',{class:'sheet'},h('h2',{},'MRX Gift'),h('p',{},mrxCoin(22),' ',bal,h('button',{class:'btn ghost',style:'margin-left:10px',onclick:()=>{ closeModal(); openXPoints(); }},'Buy coins')),h('div',{style:'display:grid;grid-template-columns:repeat(3,1fr);gap:8px'},items),ok));
+  xpCall('/wallet').then(d=>bal.textContent=d.balance+' MRX').catch(()=>bal.textContent='Could not load');
+}
+/* premium animated stickers: Noto Emoji Animation by Google, CC BY 4.0 */
+const NOTO='https://fonts.gstatic.com/s/e/notoemoji/latest/';
+const MRX_PACKS=[['smile','Smileys',49,'1f602 1f923 1f60d 1f929 1f60e 1f92f 1f631 1f62d 1f621 1f914 1f634 1f971'],['love','Love',49,'2764_fe0f 1f496 1f495 1f49e 1f498 1f618 1f970 1f48b 1f339 1f917 1f494 1f48c'],['party','Party',99,'1f973 1f389 1f38a 1f388 1f382 1f525 2728 1f31f 1f4af 1f680 1f3c6 1f4a5'],['animals','Animals',99,'1f984 1f98b 1f419 1f41d 1f422 1f40d 1f433 1f42c 1f996 1f413 1f414 1f438']];
+function openMrxStickers(uid){
+  const body=h('div',{},'Loading…'); let busy=false;
+  const draw=own=>body.replaceChildren(...MRX_PACKS.map(([id,name,price,codes])=>{ const has=own.includes(id); let sure=false;
+    const buy=has?h('span',{},'Unlocked'):h('button',{class:'btn ghost',onclick:async()=>{ if(busy) return; if(!sure){ sure=true; buy.textContent='Tap again to pay '+price+' MRX'; return; } busy=true; try{ await xpCall('/buy',{pack:id}); own.push(id); draw(own); }catch(e){ toast(e.message); } busy=false; }},mrxCoin(18),' Unlock '+price);
+    return h('div',{},h('p',{style:'display:flex;justify-content:space-between;align-items:center'},h('b',{},name),buy),
+      h('div',{style:'display:grid;grid-template-columns:repeat(4,1fr);gap:10px;opacity:'+(has?1:.55)},...codes.split(' ').map(c=>{ const url=NOTO+c+'/512.webp', cell=h('button',{'aria-label':name+' sticker',onclick:async()=>{ if(!has) return toast('Unlock this pack first'); closeModal(); try{ await sendGif(uid,{full:url,w:512,h:512},true); }catch(e){ toast('Could not send sticker'); } }}), im=h('img',{src:url,alt:'',loading:'lazy',style:'width:100%;aspect-ratio:1/1;display:block'}); im.onerror=()=>cell.remove(); cell.append(im); return cell; }))); }));
+  modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'Premium'),h('button',{class:'btn ghost',onclick:()=>{ closeModal(); openXPoints(); }},'Coins')),body,h('p',{style:'font-size:11px;color:var(--muted)'},'Animated emoji by Google Noto, CC BY 4.0')));
+  xpCall('/wallet').then(d=>draw(d.own||[])).catch(()=>{ body.textContent='Could not load'; });
+}
 function openXPoints(){
   const bal=h('h2',{style:'text-align:center;margin:8px 0'},'…'), hist=h('div',{});
   const inp=(ph,mode)=>h('input',{placeholder:ph,inputmode:mode,style:'width:100%;height:44px;border:0;border-radius:14px;padding:0 14px;margin:6px 0;background:var(--soft);color:var(--ink);font-size:16px'});
-  const phone=inp('Mobile number (10 digits)','numeric'), amt=inp('Points to send','numeric');
+  const phone=inp('Mobile number (10 digits)','numeric'), amt=inp('MRX coins to send','numeric');
   const to=h('select',{style:'width:100%;height:44px;border-radius:14px;background:var(--soft);color:var(--ink);font-size:16px'}, ...Object.values(contacts).filter(c=>c&&!c.isGroup&&!c.bot&&!isKai(c.uid)).map(c=>h('option',{value:c.uid},c.name)));
-  const load=async()=>{ try{ const d=await xpCall('/wallet'); bal.textContent='⭐ '+d.balance+' X Points'; hist.replaceChildren(...d.history.map(t=>h('p',{style:'font-size:14px;margin:8px 0'},(t.out?'−':'+')+t.amt+' · '+(t.out?'Sent to ':t.peer?'From ':'Purchased')+(t.peer?((contacts[t.peer]||{}).name||'user'):'')+' · '+new Date(t.ts).toLocaleDateString()))); }catch(e){ bal.textContent='Could not load'; } };
+  const load=async()=>{ try{ const d=await xpCall('/wallet'); bal.replaceChildren(mrxCoin(40),' '+d.balance+' MRX'); hist.replaceChildren(...d.history.map(t=>h('p',{style:'font-size:14px;margin:8px 0'},(t.out?'−':'+')+t.amt+' · '+(t.pack?'Sticker pack':t.out?'Sent to ':t.peer?'From ':'Purchased')+(t.peer?((contacts[t.peer]||{}).name||'user'):'')+' · '+new Date(t.ts).toLocaleDateString()))); }catch(e){ bal.textContent='Could not load'; } };
   const buy=async pts=>{ const ph=phone.value.trim(); if(!/^[6-9]\d{9}$/.test(ph)) return toast('Enter a valid mobile number'); try{ await xpSdk(); const o=await xpCall('/order',{points:pts,phone:ph}); await window.Cashfree({mode:o.mode}).checkout({paymentSessionId:o.session,redirectTarget:'_modal'}); await load(); }catch(e){ toast(e.message); } };
   let rid=null; const newId=()=>{ rid=null; }; amt.oninput=newId; to.onchange=newId;
-  const send=h('button',{class:'btn',onclick:async()=>{ const n=Number(amt.value); if(!to.value||!Number.isInteger(n)||n<1) return toast('Choose a contact and amount'); send.disabled=true; rid=rid||crypto.randomUUID(); try{ await xpCall('/send',{to:to.value,amount:n,reqId:rid}); rid=null; amt.value=''; toast('Sent '+n+' X Points'); await load(); }catch(e){ toast(e.message); } send.disabled=false; }},'🎁 Send gift');
-  modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'X Points'),h('span',{})),
-    bal, h('b',{},'Buy points (1 point = ₹1)'), phone, h('div',{style:'display:flex;gap:8px'},...[50,100,500,1000].map(p=>h('button',{class:'btn ghost',onclick:()=>buy(p)},'₹'+p))),
+  const send=h('button',{class:'btn',onclick:async()=>{ const n=Number(amt.value); if(!to.value||!Number.isInteger(n)||n<1) return toast('Choose a contact and amount'); send.disabled=true; rid=rid||crypto.randomUUID(); try{ await xpCall('/send',{to:to.value,amount:n,reqId:rid}); rid=null; amt.value=''; toast('Sent '+n+' MRX'); await load(); }catch(e){ toast(e.message.replace('X Points','MRX coins')); } send.disabled=false; }},'🎁 Send gift');
+  modal(h('div',{class:'sheet fullpg'},h('div',{class:'pghead'},h('button',{class:'btn ghost',onclick:closeModal},'Back'),h('b',{},'MRX Coins'),h('span',{})),
+    bal, h('b',{},'Buy coins (1 MRX = ₹1)'), phone, h('div',{style:'display:flex;gap:8px'},...[50,100,500,1000].map(p=>h('button',{class:'btn ghost',onclick:()=>buy(p)},'₹'+p))),
     h('p',{},h('b',{},'Send to a contact')), to, amt, send, h('p',{},h('b',{},'History')), hist));
   load();
 }
@@ -6380,6 +6406,8 @@ function renderChat(){
       ['GIF','#3B82F6',()=>h('span',{style:'font:800 13px var(--head);border:2px solid currentColor;border-radius:7px;padding:2px 5px'},'GIF'),()=>openGifPicker()],
       ['Voice','#F59E0B',()=>svg('mic'),()=>startRecording()],
       ['Poll','#EAB308',()=>svg('poll'),()=>openPollCreator(uid)],
+      bot||grpc?null:['MRX Gift','#F7A600',()=>mrxCoin(28),()=>openMrxGift(uid)],
+      bot?null:['Premium','#7C5CFF',()=>mrxCoin(28),()=>openMrxStickers(uid)],
       bot?null:['Gift','#C73BB8',()=>svg('gift'),()=>openGiftComposer(uid,input)],
       bot?null:['Fire','#FF6A00',()=>svg('flame'),()=>openGiftComposer(uid,input,'fire')],
       ['Effect','#AF52DE',()=>svg('sparkles'),()=>fxSend()],
