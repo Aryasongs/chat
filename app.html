@@ -1971,6 +1971,21 @@ html :is(.setv,.spb) .item .chev{opacity:.35}
 .evh,.evl,.evp{display:flex;align-items:center;justify-content:space-between;gap:10px}.evp span:nth-child(2){flex:1}.evl{padding:4px}
 .evsw{width:22px;height:22px;accent-color:#16A34A}.evr{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}.evr.on{border:6px solid #16A34A}
 </style>
+<style>
+.evc{overflow:hidden}.evc svg,.evx svg[viewBox="0 0 320 180"]{display:block}
+.evx{flex-wrap:wrap;overflow:visible}.evs .evx.hidden{display:none}.evs .evx button{width:calc(50% - 4px);height:auto;aspect-ratio:16/9;padding:0;overflow:hidden;cursor:pointer}
+.sheet.evf{width:min(480px,100%);padding:16px;gap:14px}
+.evtop{position:sticky;top:-16px;z-index:2;background:var(--card);padding:8px 0;display:flex;align-items:center;justify-content:space-between}
+.evpill,.eved{border:0;border-radius:99px;min-width:44px;height:44px;padding:0 16px;background:var(--soft);color:var(--ink);font-weight:600}
+.evpv{position:relative}.eved{position:absolute;top:8px;right:8px;background:#0009;color:#fff;height:34px}
+.evk{background:var(--soft);border-radius:22px;padding:2px 14px}.evk>*+*{border-top:1px solid var(--line)}
+.evf .evk .in{background:transparent;border-radius:0;border-width:0;box-shadow:none;margin:0;padding-left:0}.evf .evk .in+.in{border-top:1px solid var(--line)}
+.evk .evl{min-height:50px;padding:0}.evk .evl .in{width:auto;max-width:65%}.evk select{border:0;background:transparent;color:var(--ink);font:inherit}
+.evn{padding:0 14px;opacity:.6}
+input.evsw{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:99px;background:#8886;position:relative;margin:0}
+input.evsw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+input.evsw:checked{background:#16A34A}input.evsw:checked::after{left:23px}
+</style>
 </head>
 <body>
 <noscript><main style="font-family:system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;line-height:1.6">
@@ -4232,12 +4247,19 @@ function showVoters(key,it){
   modal(h('div',{class:'sheet'}, h('h2',{},'Votes'), h('p',{},String(it.p.q||'')), rows, h('button',{class:'btn ghost',style:'margin-top:14px',onclick:closeModal},'Close')));
 }
 /* ---------------- events ---------------- */
-const EV_COV=[['💌','#F7F2E9'],['🎂','#FCE9A6'],['🎉','#F9C9BD'],['☕','#EFE3D5'],['⚽','#CDEFD2'],['🎸','#DDD3FB'],['💻','#E6F6DC']];
+const EV_COV=[['#F4F0FF','<g stroke="#1d1d1f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="100" y="32" width="120" height="116" rx="12" fill="#fff" /><path d="M122 64h76M132 82h56" fill="none"/><path d="M160 126c-30-18-18-40 0-24 18-16 30 6 0 24z" fill="#FF8FA3"/><path d="M60 46l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#FFD84D"/><path d="M264 98l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#7FD8BE"/></g>'],
+['#FFE9A8','<g stroke="#1d1d1f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="92" y="96" width="136" height="54" rx="10" fill="#FF9EB5" /><rect x="112" y="66" width="96" height="30" rx="8" fill="#fff" /><path d="M92 112q17 18 34 0t34 0t34 0t34 0" fill="none"/><rect x="155" y="42" width="10" height="24" rx="3" fill="#7FB2FF" /><path d="M160 20q12 14 0 20q-12-6 0-20z" fill="#FF8A3D"/><path d="M70 150h180" fill="none"/></g>'],
+['#FFD6CC','<g stroke="#1d1d1f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M112 98q10 30 40 62M170 82q-12 40-16 78M216 104q-30 24-62 56" fill="none"/><ellipse cx="108" cy="66" rx="28" ry="34" fill="#7FB2FF"/><ellipse cx="172" cy="48" rx="28" ry="34" fill="#FFD84D"/><ellipse cx="220" cy="72" rx="28" ry="34" fill="#7FD8BE"/><path d="M52 40l14 6M262 140l12-10M60 126l10-12" fill="none"/></g>'],
+['#EFE3D5','<g stroke="#1d1d1f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M108 74h88v44a34 34 0 0 1-34 34h-20a34 34 0 0 1-34-34z" fill="#fff"/><path d="M196 86h10a18 18 0 0 1 0 36h-12" fill="none"/><ellipse cx="152" cy="74" rx="44" ry="9" fill="#9A6A4B"/><path d="M132 54q-10-12 0-24M156 54q-10-12 0-24M180 54q-10-12 0-24" fill="none"/><path d="M82 154h140" fill="none"/></g>'],
+['#CDEFD2','<g stroke="#1d1d1f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="150" cy="92" r="50" fill="#fff"/><path d="M150 72l19 14-7 22h-24l-7-22z" fill="#1d1d1f"/><path d="M150 72V43M169 86l29-9M162 108l17 25M138 108l-17 25M131 86l-29-9" fill="none"/><path d="M44 74h38M34 96h46M52 118h32" fill="none"/><path d="M252 44l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#FFD84D"/></g>'],
+['#DDD3FB','<g stroke="#1d1d1f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M130 128V52l80-18v78" fill="none"/><path d="M130 68l80-18" fill="none"/><circle cx="112" cy="128" r="19" fill="#FF9EB5"/><circle cx="192" cy="112" r="19" fill="#FFD84D"/><path d="M58 66q-14 24 0 48M262 58q14 24 0 48" fill="none"/></g>'],
+['#D9ECFF','<g stroke="#1d1d1f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="70" y="42" width="140" height="100" rx="14" fill="#fff" /><path d="M210 78l44-24v76l-44-24z" fill="#7FB2FF"/><circle cx="140" cy="80" r="18" fill="#FFD84D"/><path d="M106 130a34 26 0 0 1 68 0z" fill="#7FD8BE"/></g>']];
+const evArt=c=>'<svg viewBox="0 0 320 180" width="100%" height="100%" aria-hidden="true">'+c[1]+'</svg>';
 const EV_RS=['Going','Maybe','Not going'], EV_REM=[[0,'None'],[15,'15 minutes before'],[60,'1 hour before'],[1440,'1 day before']];
 const evWhen=ms=>new Date(ms).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 function evCover(p){
   if(typeof p.ph==='string'&&p.ph.startsWith('data:image/')) return h('img',{class:'evc',src:p.ph,alt:''});
-  const c=EV_COV[p.cv]; return c?h('div',{class:'evc',style:'background:'+c[1]},c[0]):null;
+  const c=EV_COV[p.cv]; return c?h('div',{class:'evc',style:'background:'+c[0],html:evArt(c)}):null;
 }
 const evVotes=(key,it)=>((threads[key]&&threads[key].votes)||{})[it.key]||{};
 async function evRespond(key,it,c,plus){
@@ -4308,29 +4330,34 @@ function openEventCreator(key){
   const at=inp('','','datetime-local'), end=inp('','','datetime-local'); at.value=local(next); end.value=local(next+3600000); end.classList.add('hidden');
   const sw=fn=>h('input',{type:'checkbox',class:'evsw',onchange:e=>fn&&fn(e.target.checked)});
   const hasEnd=sw(on=>end.classList.toggle('hidden',!on)), call=sw(), plus=sw();
-  const rem=h('select',{class:'in'},EV_REM.map(([v,l])=>h('option',{value:v},l))); rem.value='1440';
-  const prev=h('div',{}), err=h('div',{class:'err'});
-  const show=()=>{ prev.innerHTML=''; const c=evCover({cv,ph}); if(c) prev.append(c); };
-  const file=h('input',{type:'file',accept:'image/*',class:'hidden',onchange:async()=>{ if(!file.files[0]) return; try{ ph=await resizeImage(file.files[0],480,.65); show(); }catch(_){ toast('Could not read photo'); } }});
-  const covers=h('div',{class:'evx'},
-    h('button',{type:'button',onclick:()=>{ cv=-1; ph=null; show(); }},'None'),
-    h('button',{type:'button','aria-label':'Choose or take photo',onclick:()=>file.click()},svg('image')),
-    EV_COV.map((c,i)=>h('button',{type:'button',style:'background:'+c[1],onclick:()=>{ cv=i; ph=null; show(); }},c[0])));
-  const go=h('button',{class:'btn',onclick:async()=>{
+  const rem=h('select',{},EV_REM.map(([v,l])=>h('option',{value:v},l))); rem.value='1440';
+  const prev=h('div',{class:'evpv'}), err=h('div',{class:'err'});
+  const tile=(label,fn,attrs,kid)=>h('button',{type:'button','aria-label':label,...attrs,onclick:()=>{ fn(); }},kid);
+  const file=h('input',{type:'file',accept:'image/*',class:'hidden',onchange:async()=>{ if(!file.files[0]) return; try{ ph=await resizeImage(file.files[0],480,.65); picker.classList.add('hidden'); show(); }catch(_){ toast('Could not read photo'); } }});
+  const pick=i=>{ cv=i; ph=null; picker.classList.add('hidden'); show(); };
+  const picker=h('div',{class:'evx hidden'},
+    tile('No cover',()=>pick(-1),{},'None'), tile('Choose or take photo',()=>file.click(),{},svg('image')),
+    EV_COV.map((c,i)=>tile('Cover '+(i+1),()=>pick(i),{style:'background:'+c[0],html:evArt(c)})));
+  const show=()=>{ prev.innerHTML=''; prev.append(evCover({cv,ph})||h('div',{class:'evc evg'},'No cover'), h('button',{type:'button',class:'eved',onclick:()=>picker.classList.toggle('hidden')},'✎ Edit')); };
+  const go=h('button',{type:'button',class:'evpill',onclick:async()=>{
     const n=name.value.trim(), a=new Date(at.value).getTime(), b=hasEnd.checked?new Date(end.value).getTime():0; err.textContent='';
-    if(!n){ err.textContent='Write an event name.'; return; }
-    if(!(a>Date.now())){ err.textContent='Pick a future date and time.'; return; }
-    if(hasEnd.checked&&!(b>a)){ err.textContent='End must be after start.'; return; }
+    const bad=!n?'Write an event name.':!(a>Date.now())?'Pick a future date and time.':hasEnd.checked&&!(b>a)?'End must be after start.':'';
+    if(bad){ toast(bad); err.textContent=bad; return; }
     go.disabled=true;
     try{ await sendPayload(key,{t:'event',n,d:desc.value.trim(),at:a,end:b,loc:loc.value.trim(),cv,...(ph?{ph}:{}),rem:+rem.value,call:call.checked?1:0,plus:plus.checked?1:0}); closeModal(); }
     catch(e){ err.textContent='Could not send the event.'; go.disabled=false; }
-  }},'Send event');
-  const row=(l,el)=>h('label',{class:'evl'},l,el);
+  }},'Send');
+  const row=(l,el)=>h('label',{class:'evl'},l,el), card=(...k)=>h('div',{class:'evk'},k), note=t=>h('small',{class:'evn'},t);
   show();
-  modal(h('div',{class:'sheet evs'}, h('h2',{},'Create event'), prev, covers, file, name, desc,
-    h('label',{class:'evl'},'Starts'), at, row('Include end time',hasEnd), end, loc,
-    isGroup(key)?null:row('Voice call link',call), h('label',{class:'evl'},'Reminder'), rem, row('Guests can bring another person',plus),
-    err, go, h('button',{class:'btn ghost',onclick:closeModal},'Cancel')));
+  modal(h('div',{class:'sheet evs evf'},
+    h('div',{class:'evtop'},h('button',{type:'button',class:'evpill','aria-label':'Close',onclick:closeModal},'✕'),h('b',{},'Create event'),go),
+    err, prev, picker, file, card(name,desc),
+    card(row('Starts',at), row('Include end time',hasEnd), end),
+    card(loc, isGroup(key)?null:row('Voice call link',call)),
+    card(row('Reminder',rem)), note('Reminder alerts show while the app is open.'),
+    card(h('div',{class:'evl'},'Host',h('span',{},profOf(me.uid).name||'You'))),
+    card(row('Guests can bring another person',plus)),
+    note('Event details are visible to people in this chat.')));
 }
 function openEventPicker(){
   const list=Object.entries(contacts).filter(([u,c])=>c&&!c.bot&&!c.ghost&&!isKai(u)&&!isBiz(u)&&!isMonte(u));
