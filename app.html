@@ -1962,6 +1962,15 @@ html :is(.setv,.spb) .item .chev{opacity:.35}
 .mxlgrid button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1;display:grid;place-items:center}
 .mxlspd{display:flex;gap:6px;margin-top:6px}.mxlspd button{flex:1;height:38px;border-radius:19px;background:var(--soft);color:var(--navy);font:600 13px var(--body)}.mxlspd button.on{background:var(--blue);color:#fff}
 </style>
+<style>
+.evc{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;border-radius:18px;font-size:56px;object-fit:cover;flex:none}
+.evb{display:flex;flex-direction:column;gap:4px;width:230px;max-width:100%}.evb .evc{margin-bottom:4px}
+.evs{display:flex;flex-direction:column;gap:10px}.evs>*{flex:none;margin:0}.evs .in{width:100%;box-sizing:border-box}
+.evx{display:flex;gap:8px;overflow-x:auto}.evx button{flex:none;width:62px;height:44px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-size:20px}.evx button:first-child{font-size:12px}
+.evg{display:block;background:var(--soft);border-radius:18px;color:var(--ink);text-decoration:none}.evt,.evh,.evp{padding:12px 14px}
+.evh,.evl,.evp{display:flex;align-items:center;justify-content:space-between;gap:10px}.evp span:nth-child(2){flex:1}.evl{padding:4px}
+.evsw{width:22px;height:22px;accent-color:#16A34A}.evr{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}.evr.on{border:6px solid #16A34A}
+</style>
 </head>
 <body>
 <noscript><main style="font-family:system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;line-height:1.6">
@@ -3029,6 +3038,7 @@ function previewOf(it,key){
   if(p.t==='calllog') return callLogText(it);
   const who = it.from===me.uid ? 'You: ' : (key&&isGroup(key) ? firstName(it.from)+': ' : '');
   if(p.t==='poll') return who+'📊 '+p.q;
+  if(p.t==='event') return who+'📅 '+String(p.n||'Event').slice(0,100);
   if(p.t==='gift') return who+'🎁 Gift message';
   if(p.t==='img') return who+(p.vo?'📷 View once photo':'📷 Photo');
   if(p.t==='gif') return who+'GIF';
@@ -4037,6 +4047,7 @@ function openNewMenu(){
   modal(h('div',{class:'sheet'}, h('h2',{},'New'),
     h('button',{class:'item',onclick:()=>{ closeModal(); openAddContact(); }}, svg('user2'), h('span',{},'New contact',h('span',{class:'sub'},'By email, phone number or UID'))),
     h('button',{class:'item',onclick:()=>{ closeModal(); openNewGroup(); }}, svg('users'), h('span',{},'New group',h('span',{class:'sub'},'Chat with several people, with polls'))),
+    h('button',{class:'item',onclick:()=>{ closeModal(); openEventPicker(); }}, svg('users'), h('span',{},'New event',h('span',{class:'sub'},'Invite a chat and collect replies'))),
     h('button',{class:'btn ghost',style:'margin-top:14px',onclick:closeModal},'Cancel')));
 }
 function openNewGroup(){
@@ -4219,6 +4230,113 @@ function showVoters(key,it){
     rows.append(h('div',{class:'ci-row'},h('small',{},String(o)+' · '+who.length),h('span',{},who.length?who.join(', '):'No votes')));
   });
   modal(h('div',{class:'sheet'}, h('h2',{},'Votes'), h('p',{},String(it.p.q||'')), rows, h('button',{class:'btn ghost',style:'margin-top:14px',onclick:closeModal},'Close')));
+}
+/* ---------------- events ---------------- */
+const EV_COV=[['💌','#F7F2E9'],['🎂','#FCE9A6'],['🎉','#F9C9BD'],['☕','#EFE3D5'],['⚽','#CDEFD2'],['🎸','#DDD3FB'],['💻','#E6F6DC']];
+const EV_RS=['Going','Maybe','Not going'], EV_REM=[[0,'None'],[15,'15 minutes before'],[60,'1 hour before'],[1440,'1 day before']];
+const evWhen=ms=>new Date(ms).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+function evCover(p){
+  if(typeof p.ph==='string'&&p.ph.startsWith('data:image/')) return h('img',{class:'evc',src:p.ph,alt:''});
+  const c=EV_COV[p.cv]; return c?h('div',{class:'evc',style:'background:'+c[1]},c[0]):null;
+}
+const evVotes=(key,it)=>((threads[key]&&threads[key].votes)||{})[it.key]||{};
+async function evRespond(key,it,c,plus){
+  try{ await sendPayload(key,{t:'vote',ref:it.key,sel:plus?[c,3]:[c]}); closeModal(); openEvent(key,it); }catch(e){ toast('Could not send your response'); }
+}
+function evRespondSheet(key,it){
+  const cur=(evVotes(key,it)[me.uid]||{}).sel||[], plus=h('input',{type:'checkbox',class:'evsw'}); plus.checked=cur.includes(3);
+  modal(h('div',{class:'sheet'}, h('h2',{},'Respond'), h('p',{},'Your name and response are visible to people in this chat.'),
+    EV_RS.map((r,i)=>h('button',{class:'item',type:'button',onclick:()=>evRespond(key,it,i,i===0&&plus.checked)},h('span',{class:'evr'+(cur[0]===i?' on':'')}),h('span',{},r))),
+    it.p.plus?h('label',{class:'evl'},'Bring another person',plus):null,
+    h('button',{class:'btn ghost',style:'margin-top:14px',onclick:closeModal},'Close')));
+}
+function evIcs(it){
+  const p=it.p, d=ms=>new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,''), x=v=>String(v||'').replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,'\\n');
+  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//marsX//EN','BEGIN:VEVENT','UID:'+it.key+'@marsx','DTSTAMP:'+d(Date.now()),'DTSTART:'+d(p.at),'DTEND:'+d(p.end||p.at+3600000),'SUMMARY:'+x(p.n),'DESCRIPTION:'+x(p.d),'LOCATION:'+x(p.loc)];
+  if(p.rem) t.push('BEGIN:VALARM','TRIGGER:-PT'+(+p.rem||0)+'M','ACTION:DISPLAY','DESCRIPTION:'+x(p.n),'END:VALARM');
+  t.push('END:VEVENT','END:VCALENDAR');
+  const a=h('a',{href:URL.createObjectURL(new Blob([t.join('\r\n')],{type:'text/calendar'})),download:'event.ics'}); document.body.append(a); a.click(); a.remove();
+}
+function evShare(p){
+  const text=[p.n,evWhen(p.at),p.loc,p.d].filter(Boolean).join('\n');
+  if(navigator.share) navigator.share({text}).catch(()=>{}); else navigator.clipboard.writeText(text).then(()=>toast('Event copied','ok')).catch(()=>toast('Could not copy'));
+}
+function evDetail(key,it,box){
+  const p=it.p, v=evVotes(key,it); box.innerHTML='';
+  const groups=EV_RS.map((r,i)=>{
+    const who=Object.entries(v).filter(([u,x])=>x.sel[0]===i&&u!==it.from);
+    const rows=who.map(([u,x])=>[u,(u===me.uid?'You':(profOf(u).name||'Member'))+(x.sel.includes(3)?' +1':'')]);
+    if(i===0) rows.unshift([it.from,it.from===me.uid?'You':(profOf(it.from).name||'Member')]);
+    if(!rows.length) return null;
+    const n=rows.length+who.filter(([,x])=>x.sel.includes(3)).length;
+    return h('div',{class:'evg'},h('div',{class:'evh'},h('b',{},r),h('small',{},n+(n===1?' person':' people'))),
+      rows.map(([u,nm])=>h('div',{class:'evp'},avatar(profOf(u),34),h('span',{},nm),h('small',{},u===it.from?'Host':''))));
+  });
+  box.append(...[evCover(p), h('h2',{},String(p.n)), p.d?h('div',{class:'evg evt'},String(p.d)):null,
+    h('div',{class:'evg evt evh'},h('span',{},evWhen(p.at)+(p.end?' – '+evWhen(p.end):'')),h('button',{class:'link',type:'button',onclick:()=>evIcs(it)},'Add to calendar')),
+    p.loc?h('a',{class:'evg evt',href:'https://maps.google.com/?q='+encodeURIComponent(p.loc),target:'_blank',rel:'noopener noreferrer'},'📍 '+p.loc):null,
+    p.call&&!isGroup(key)?h('button',{class:'btn ghost',onclick:()=>{ closeModal(); startCall(key,false); }},'Join voice call'):null,
+    ...groups,
+    it.from!==me.uid?h('button',{class:'btn',onclick:()=>{ closeModal(); evRespondSheet(key,it); }},'Respond'):null,
+    h('button',{class:'btn ghost',onclick:()=>evShare(p)},'Share'),
+    h('button',{class:'btn ghost',onclick:closeModal},'Close')].filter(Boolean));
+}
+let evOpen=null;
+function openEvent(key,it){ const box=h('div',{class:'sheet evs'}); evOpen={id:it.key,box}; evDetail(key,it,box); modal(box); }
+function eventView(key,it){
+  const p=it.p, wrap=h('div',{class:'evb'});
+  const draw=()=>{
+    const n=1+Object.entries(evVotes(key,it)).filter(([u,x])=>u!==it.from&&x.sel[0]===0).length;
+    wrap.innerHTML='';
+    wrap.append(...[evCover(p),h('b',{},String(p.n)),h('small',{},evWhen(p.at)),h('small',{},n+' going'),h('button',{class:'link',type:'button',onclick:e=>{ e.stopPropagation(); openEvent(key,it); }},'View event')].filter(Boolean));
+    if(evOpen&&evOpen.id===it.key&&evOpen.box.isConnected) evDetail(key,it,evOpen.box);
+  };
+  pollEls.set(it.key,draw); draw(); evRemind(it); return wrap;
+}
+const evTimers=new Set();
+function evRemind(it){
+  const p=it.p;
+  [p.rem?p.at-p.rem*60000:0,p.at].forEach(at=>{ const w=at-Date.now(), id=it.key+':'+at;
+    if(!at||w<=0||w>2e9||evTimers.has(id)) return; evTimers.add(id); setTimeout(()=>{ if(!it.unsent) toast('📅 '+p.n+' · '+evWhen(p.at),'ok'); },w); });
+}
+function openEventCreator(key){
+  let cv=0, ph=null;
+  const inp=(ph_,max,type)=>h('input',{class:'in',placeholder:ph_,maxlength:max,type:type||'text'});
+  const name=inp('Event name','100'), desc=inp('Description (optional)','500'), loc=inp('Location (optional)','150');
+  const local=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*60000).toISOString().slice(0,16);
+  const next=Math.ceil((Date.now()+60000)/3600000)*3600000;
+  const at=inp('','','datetime-local'), end=inp('','','datetime-local'); at.value=local(next); end.value=local(next+3600000); end.classList.add('hidden');
+  const sw=fn=>h('input',{type:'checkbox',class:'evsw',onchange:e=>fn&&fn(e.target.checked)});
+  const hasEnd=sw(on=>end.classList.toggle('hidden',!on)), call=sw(), plus=sw();
+  const rem=h('select',{class:'in'},EV_REM.map(([v,l])=>h('option',{value:v},l))); rem.value='1440';
+  const prev=h('div',{}), err=h('div',{class:'err'});
+  const show=()=>{ prev.innerHTML=''; const c=evCover({cv,ph}); if(c) prev.append(c); };
+  const file=h('input',{type:'file',accept:'image/*',class:'hidden',onchange:async()=>{ if(!file.files[0]) return; try{ ph=await resizeImage(file.files[0],480,.65); show(); }catch(_){ toast('Could not read photo'); } }});
+  const covers=h('div',{class:'evx'},
+    h('button',{type:'button',onclick:()=>{ cv=-1; ph=null; show(); }},'None'),
+    h('button',{type:'button','aria-label':'Choose or take photo',onclick:()=>file.click()},svg('image')),
+    EV_COV.map((c,i)=>h('button',{type:'button',style:'background:'+c[1],onclick:()=>{ cv=i; ph=null; show(); }},c[0])));
+  const go=h('button',{class:'btn',onclick:async()=>{
+    const n=name.value.trim(), a=new Date(at.value).getTime(), b=hasEnd.checked?new Date(end.value).getTime():0; err.textContent='';
+    if(!n){ err.textContent='Write an event name.'; return; }
+    if(!(a>Date.now())){ err.textContent='Pick a future date and time.'; return; }
+    if(hasEnd.checked&&!(b>a)){ err.textContent='End must be after start.'; return; }
+    go.disabled=true;
+    try{ await sendPayload(key,{t:'event',n,d:desc.value.trim(),at:a,end:b,loc:loc.value.trim(),cv,...(ph?{ph}:{}),rem:+rem.value,call:call.checked?1:0,plus:plus.checked?1:0}); closeModal(); }
+    catch(e){ err.textContent='Could not send the event.'; go.disabled=false; }
+  }},'Send event');
+  const row=(l,el)=>h('label',{class:'evl'},l,el);
+  show();
+  modal(h('div',{class:'sheet evs'}, h('h2',{},'Create event'), prev, covers, file, name, desc,
+    h('label',{class:'evl'},'Starts'), at, row('Include end time',hasEnd), end, loc,
+    isGroup(key)?null:row('Voice call link',call), h('label',{class:'evl'},'Reminder'), rem, row('Guests can bring another person',plus),
+    err, go, h('button',{class:'btn ghost',onclick:closeModal},'Cancel')));
+}
+function openEventPicker(){
+  const list=Object.entries(contacts).filter(([u,c])=>c&&!c.bot&&!c.ghost&&!isKai(u)&&!isBiz(u)&&!isMonte(u));
+  modal(h('div',{class:'sheet'}, h('h2',{},'Send event to'),
+    list.length?list.map(([u,c])=>h('button',{class:'item',type:'button',onclick:()=>{ closeModal(); openEventCreator(u); }},avatar(c,40),h('span',{},c.name||'Member'))):h('p',{},'Add a contact first.'),
+    h('button',{class:'btn ghost',style:'margin-top:14px',onclick:closeModal},'Cancel')));
 }
 function openPollCreator(key){
   const q=h('input',{class:'in',placeholder:'Ask a question',maxlength:'200'}), list=h('div',{}), inputs=[], err=h('div',{class:'err'}); let multi=false;
@@ -4890,7 +5008,7 @@ function beep(kind){ const a=acx(); if(!a) return; const m=a.createGain(); m.gai
 
 /* ---- iMessage-style chat sounds (Web Audio only, so the iPhone silent switch mutes them) ---- */
 try{ if(navigator.audioSession) navigator.audioSession.type='ambient'; }catch(_){}   // ambient = respects the silent switch, mixes with other audio
-const MX_SEND_T=['text','img','gif','gift','loc','pdf','poll','vid','voice','contact'];
+const MX_SEND_T=['event','text','img','gif','gift','loc','pdf','poll','vid','voice','contact'];
 function mxSoundOn(){ return PREF.get('nall')&&PREF.get('nsnd'); }
 let mxNoiseBuf=null;
 const MX_SND=[['classic','Classic'],['crystal','Crystal'],['bubble','Bubble'],['pop','Pop']];
@@ -7349,6 +7467,7 @@ function renderChat(){
       ['GIF','#3B82F6',()=>h('span',{style:'font:800 13px var(--head);border:2px solid currentColor;border-radius:7px;padding:2px 5px'},'GIF'),()=>openGifPicker()],
       ['Voice','#F59E0B',()=>svg('mic'),()=>startRecording()],
       ['Poll','#EAB308',()=>svg('poll'),()=>openPollCreator(uid)],
+      bot?null:['Event','#16A34A',()=>h('span',{},'📅'),()=>openEventCreator(uid)],
       bot?null:['MRX Store','#F7A600',()=>mrxCoin(28),()=>openMrxStore(uid)],
       bot?null:['Gift','#C73BB8',()=>svg('gift'),()=>openGiftComposer(uid,input)],
       bot?null:['Fire','#FF6A00',()=>svg('flame'),()=>openGiftComposer(uid,input,'fire')],
@@ -8244,7 +8363,7 @@ function msgPreviewText(it){
   const p=it.p; if(!p||it.unsent) return 'Message unsent';
   if(p.t==='text') return String(p.text==null?'':p.text).slice(0,120);
   if(p.t==='img') return '📷 Photo'; if(p.t==='gif') return 'GIF';
-  if(p.t==='voice') return '🎤 Voice message'; if(p.t==='vid') return '📹 Video'; if(p.t==='contact') return 'Contact: '+String(p.cn||'').slice(0,40); if(p.t==='pdf') return '📄 '+String(p.name||'PDF').slice(0,50); if(p.t==='loc') return '📍 Location'; if(p.t==='poll') return '📊 '+String(p.q||'').slice(0,100); if(p.t==='gift') return '🎁 Gift message';
+  if(p.t==='voice') return '🎤 Voice message'; if(p.t==='vid') return '📹 Video'; if(p.t==='contact') return 'Contact: '+String(p.cn||'').slice(0,40); if(p.t==='pdf') return '📄 '+String(p.name||'PDF').slice(0,50); if(p.t==='loc') return '📍 Location'; if(p.t==='event') return '📅 '+String(p.n||'Event').slice(0,100); if(p.t==='poll') return '📊 '+String(p.q||'').slice(0,100); if(p.t==='gift') return '🎁 Gift message';
   return 'Message';
 }
 function setReply(uid,it){
@@ -8728,6 +8847,8 @@ function appendMsg(it){
     else bub.textContent='GIF unavailable';
   } else if(p.t==='gift'){
     el.classList.add('giftm'); bub.append(giftView(uid,it,mine));
+  } else if(p.t==='event'){
+    el.classList.add('pollb'); bub.append(eventView(uid,it));
   } else if(p.t==='poll'){
     el.classList.add('pollb'); bub.append(pollView(uid,it));
   } else if(p.t==='pdf'){
@@ -10019,7 +10140,7 @@ function fxSnip(it){
   const p=it&&it.p; if(!p) return 'Message';
   if(p.t==='text') return String(p.text||'').slice(0,120);
   if(p.t==='img') return '📷 Photo'; if(p.t==='gif') return 'GIF'; if(p.t==='voice') return '🎤 Voice message'; if(p.t==='vid') return '📹 Video'; if(p.t==='contact') return 'Contact: '+String(p.cn||'').slice(0,40); if(p.t==='pdf') return '📄 '+String(p.name||'PDF').slice(0,50);
-  if(p.t==='loc') return '📍 Location'; if(p.t==='poll') return '📊 '+String(p.q||'Poll').slice(0,100); if(p.t==='gift') return '🎁 Gift message';
+  if(p.t==='loc') return '📍 Location'; if(p.t==='event') return '📅 '+String(p.n||'Event').slice(0,100); if(p.t==='poll') return '📊 '+String(p.q||'Poll').slice(0,100); if(p.t==='gift') return '🎁 Gift message';
   return 'Message';
 }
 const fxText=it=>{ const p=it&&it.p; if(!p||it.locked||it.unsent) return ''; if(p.t==='text') return String(p.text||''); if(p.t==='poll') return String(p.q||''); return ''; };
