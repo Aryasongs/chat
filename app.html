@@ -1904,6 +1904,64 @@ html :is(.setv,.spb) .item .chev{opacity:.35}
   .nav{height:64px}
 }
 </style>
+<style id="mxBond">
+.mxbd{display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:2px 8px 2px 6px;border-radius:999px;background:var(--soft);color:var(--blue);font:700 12px var(--body);vertical-align:middle;position:relative;cursor:pointer;flex:none}
+.mxbd i{position:absolute;top:-1px;right:-1px;width:7px;height:7px;border-radius:50%;background:var(--blue);border:1.5px solid var(--card)}
+.mxbond{text-align:center}
+.mxbond .ring{display:grid;place-items:center;margin:2px auto 6px}
+.mxbond h3{margin:0;font:600 22px var(--head);color:var(--navy);letter-spacing:-.3px}
+.mxbond .sub{color:var(--muted);font-size:14px;margin-top:4px}
+.mxbond .stat{display:flex;justify-content:center;gap:16px;margin:14px 0 4px;color:var(--ink);font-size:14px}
+.mxbond .dq{background:var(--soft);border-radius:24px;padding:18px;margin:16px 0 12px;text-align:left}
+.mxbond .dq small{color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.8px;text-transform:uppercase}
+.mxbond .dq p{margin:8px 0 12px;font:600 17px/1.35 var(--head);color:var(--navy)}
+.mxbond textarea{width:100%;min-height:68px;border:0;border-radius:16px;background:var(--card);padding:12px 14px;resize:none;outline:0;color:var(--ink);font-size:16px}
+.mxbond .btn{height:48px;font-size:16px;margin-top:10px;box-shadow:none}
+.mxbond .note{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+</style>
+<style id="mxChat">
+.chh{display:flex;gap:14px;align-items:center}
+.chav{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--blue);font:600 22px var(--head);flex:none}
+.chrow{display:flex;gap:8px;margin-top:12px}
+.chrow button{flex:1;height:40px;border-radius:20px;background:var(--soft);color:var(--navy);font:600 14px var(--body)}
+.chfeed{min-height:34vh;padding:0 2px}
+.chpin{position:sticky;top:0;z-index:3;display:flex;gap:10px;align-items:center;padding:9px 14px;background:var(--card);border-bottom:1px solid var(--line);font-size:13px;color:var(--ink);cursor:pointer}
+.chpin>span:first-child{color:var(--blue)}
+.chday{text-align:center;margin:14px 0 6px}.chday span{display:inline-block;background:var(--soft);color:var(--muted);font:600 12px var(--body);padding:4px 12px;border-radius:999px}
+.chp{max-width:min(540px,94%);background:var(--card);border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:10px 12px 8px;margin:6px 0;color:var(--ink);font:400 15.5px/1.45 var(--body);word-break:break-word}
+.chp.hl{animation:chhl 1.2s ease}@keyframes chhl{0%,60%{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 40%,transparent)}100%{box-shadow:none}}
+.chp .chm{display:block;width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-bottom:8px;background:var(--soft);min-height:120px}
+.chp .tx{white-space:pre-wrap}
+.chp .mt{display:flex;align-items:center;gap:6px;margin-top:6px;color:var(--muted);font:400 11.5px var(--body)}
+.chp .mt .sp{flex:1}.chp .mt button{color:var(--muted);display:inline-flex;margin-left:2px}
+.chrx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chrx button{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:14px;background:var(--soft);color:var(--ink);font:600 13px var(--body);border:1px solid transparent}
+.chrx button.on{border-color:var(--blue);color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.chpk{display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;margin-top:8px;flex-wrap:wrap}
+.chpk button{width:38px;height:38px;border-radius:50%;font-size:21px;display:grid;place-items:center}.chpk button.lk{opacity:.35}
+.chpl{margin-top:8px;display:grid;gap:6px}
+.chpl button{position:relative;overflow:hidden;text-align:left;padding:9px 12px;border-radius:12px;background:var(--soft);color:var(--ink);font:500 14px var(--body);display:flex;justify-content:space-between;gap:10px}
+.chpl button i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--blue) 16%,transparent);transition:width .3s}
+.chpl button span{position:relative}
+.chbar{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;align-items:flex-end;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.chbar textarea{flex:1;min-width:0;min-height:44px;max-height:120px;border:1px solid var(--line);border-radius:22px;padding:11px 16px;background:var(--card);color:var(--ink);font:400 16px/1.35 var(--body);resize:none;outline:0}
+.chbar button{width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--navy);display:grid;place-items:center;flex:none}
+.chbar button.go{background:var(--blue);color:#fff}
+.chnote{text-align:center;color:var(--muted);font-size:13px;padding:14px 8px calc(14px + env(safe-area-inset-bottom,0px))}
+</style>
+<style id="mxLucy">
+.bub.tb.lucy{padding:8px;gap:8px;border-radius:26px;border-bottom-left-radius:8px;align-items:flex-end}
+.mxlhi{font:600 13px var(--body);background:var(--card);color:var(--ink);padding:5px 11px;border-radius:14px;box-shadow:0 1px 6px rgba(0,0,0,.14);animation:mxlhi 2.6s ease both;margin-bottom:8px}
+@keyframes mxlhi{0%{opacity:0;transform:translateY(6px) scale(.8)}12%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+.mxpaws{display:flex;gap:6px;font-size:18px;padding:2px 6px}.mxpaws span{opacity:.25;animation:mxpaw 1.2s infinite}.mxpaws span:nth-child(2){animation-delay:.2s}.mxpaws span:nth-child(3){animation-delay:.4s}
+@keyframes mxpaw{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.mxlprev{display:grid;justify-items:center;padding:20px 0 8px}
+.mxlgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.mxlgrid>div{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--soft)}
+.mxlgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.mxlgrid button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1;display:grid;place-items:center}
+.mxlspd{display:flex;gap:6px;margin-top:6px}.mxlspd button{flex:1;height:38px;border-radius:19px;background:var(--soft);color:var(--navy);font:600 13px var(--body)}.mxlspd button.on{background:var(--blue);color:#fff}
+</style>
 </head>
 <body>
 <noscript><main style="font-family:system-ui,sans-serif;max-width:640px;margin:48px auto;padding:0 20px;line-height:1.6">
@@ -3880,7 +3938,8 @@ function pushNotify(uid,payload){
     to=to.filter(u=>{ const p=presence[u]; return !(p&&p.online&&p.vis===true); });   // already looking at the app: no push needed
     if(!to.length) return;
     const kind=t==='call'?(payload.v?'videocall':'call'):(t==='gift'?'text':t);
-    const body={to,name:String((myProf&&myProf.name)||'Someone'),kind};
+    const body={to,name:String((myProf&&myProf.name)||'Someone'),kind,from:me.uid};
+    { const ph=myProf&&myProf.photo; if(typeof ph==='string'&&ph.slice(0,8)==='https://') body.icon=ph; }   // data: photos are too big for a push payload: server builds the icon URL from `from`
     if(isGroup(uid)){ body.group=String((contacts[uid]&&contacts[uid].name)||'Group'); body.chat=uid; }
     const mnU=(t==='text'&&isGroup(uid))?cleanMn(payload.mn).map(m=>m.u):[], mt=to.filter(u=>mnU.includes(u)), rest=to.filter(u=>!mnU.includes(u));
     if(rest.length) pushCall('/notify',{...body,to:rest}).catch(()=>{});
@@ -4793,6 +4852,8 @@ async function getIce(){
 }
 let call=null, incoming=null, callUI={}, tone=null, AC=null, wakeL=null;
 const callName=u=>(contacts[u]&&contacts[u].name)||'Unknown';
+/* profile photo for notifications (data: or https image; falls back to the app icon when none) */
+const notifIcon=u=>{ const ph=contacts[u]&&contacts[u].photo; return (typeof ph==='string'&&/^(data:image\/|https:)/.test(ph))?ph:'icon-192.png'; };
 const fmtDur=s=>{ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
 
 /* ---- sound: synthesized (no audio files) ---- */
@@ -4916,7 +4977,7 @@ async function startCall(uid,v){
 function onIncoming(uid,p,ts){
   incoming={id:p.id,uid,v:!!p.v,sdp:p.sdp,ts};
   playTone('ring'); showBanner();
-  try{ if(PREF.get('nall')&&document.hidden&&'Notification' in window&&Notification.permission==='granted'){ incoming.notif=new Notification(callName(uid),{body:'Incoming '+(p.v?'video':'voice')+' call',tag:'marsx-call',requireInteraction:true}); incoming.notif.onclick=()=>{ try{ window.focus(); }catch(_){} }; } }catch(_){}
+  try{ if(PREF.get('nall')&&document.hidden&&'Notification' in window&&Notification.permission==='granted'){ incoming.notif=new Notification(callName(uid),{body:'Incoming '+(p.v?'video':'voice')+' call',tag:'marsx-call',requireInteraction:true,icon:notifIcon(uid),badge:'icon-192.png'}); incoming.notif.onclick=()=>{ try{ window.focus(); }catch(_){} }; } }catch(_){}
   const id=p.id; incoming.tm=setTimeout(()=>{ if(incoming&&incoming.id===id) stopIncoming(); },45000);
 }
 function stopIncoming(){
@@ -6473,6 +6534,7 @@ function renderSettings(body){
       h('button',{class:'icon-btn',onclick:()=>{ navigator.clipboard&&navigator.clipboard.writeText(String(p.uidNum)); toast('UID copied'); }}, svg('copy'))),
     h('div',{class:'sec'},
       (r=>{ r.firstChild.replaceWith(mrxCoin(24)); return r; })(navRow('user','Wallet','Coins, stickers and gifts',openXPoints)),
+      navRow('image','Lucy','Your dog types in your chats',openLucy),
       navRow('bell','Channels','Create or follow update channels',openChannels),
       navRow('image','App theme','Change the colour of every part of the app',openThemeStudio),
       navRow('user','Enhanced profile','Status, vibe tags, card style',openEnhancedProfile),
@@ -6517,7 +6579,7 @@ function renderSettings(body){
 const XP_API='https://marsx-points.sgursharn076.workers.dev';
 async function xpCall(path,body){ const t=await auth.currentUser.getIdToken(); const r=await fetch(XP_API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:body&&JSON.stringify(body)}); const d=await r.json(); if(!r.ok) throw new Error(d.error||'Failed'); return d; }
 const xpSdk=()=>window.Cashfree?Promise.resolve():new Promise((ok,no)=>{ const e=document.createElement('script'); e.src='https://sdk.cashfree.com/js/v3/cashfree.js'; e.onload=ok; e.onerror=()=>{ e.remove(); no(new Error('Could not load payment page')); }; document.head.append(e); });
-const MRX_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="mxa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6C2"/><stop offset=".35" stop-color="#FFCB2F"/><stop offset=".7" stop-color="#D98E00"/><stop offset="1" stop-color="#FFD96A"/></linearGradient><linearGradient id="mxb" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFE58A"/><stop offset=".5" stop-color="#F2AE0C"/><stop offset="1" stop-color="#A86500"/></linearGradient></defs><circle cx="60" cy="64" r="54" fill="#8A5200"/><circle cx="60" cy="58" r="55" fill="url(#mxa)"/><circle cx="60" cy="58" r="49" fill="none" stroke="#9A5E00" stroke-width="5" stroke-dasharray="2.5 4.6" opacity=".6"/><circle cx="60" cy="58" r="42" fill="url(#mxb)" stroke="#FFF1B0" stroke-width="2"/><path d="M36 80V36h11l13 22 13-22h11v44H73V57L60 77 47 57v23z" fill="#7A4700"/><path d="M36 77V33h11l13 22 13-22h11v44H73V54L60 74 47 54v23z" fill="#FFF4C0"/><path d="M20 46C28 20 56 8 82 17C54 20 34 30 20 46z" fill="#fff" opacity=".65"/><path d="M95 20q2 9 11 11q-9 2-11 11q-2-9-11-11q9-2 11-11z" fill="#fff"/></svg>';
+const MRX_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="mxa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8DC7E"/><stop offset="1" stop-color="#D4A12A"/></linearGradient></defs><circle cx="60" cy="60" r="56" fill="url(#mxa)"/><circle cx="60" cy="60" r="47" fill="none" stroke="#FFF3C4" stroke-opacity=".75" stroke-width="2.5"/><path d="M38 80V41h9.5L60 61l12.5-20H82v39h-8.5V57L60 77 46.5 57v23z" fill="#7A5600"/></svg>';
 const mrxCoin=n=>{ const e=h('span',{style:'display:inline-block;width:'+n+'px;height:'+n+'px;vertical-align:middle;flex:none'}); e.innerHTML=MRX_SVG.replace('<svg ','<svg width="'+n+'" height="'+n+'" '); return e; };
 /* MRX store: all art is our own SVG, animated */
 const mrxWrap=(body,anim)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="320" height="320"><style>.a{transform-origin:100px 110px;animation:${anim||'bob'} 1.4s ease-in-out infinite}.p{animation:pop 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bob{50%{transform:translateY(-9px)}}@keyframes wig{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}@keyframes beat{50%{transform:scale(1.09)}}@keyframes pop{50%{transform:scale(1.35);opacity:.6}}</style><ellipse cx="100" cy="186" rx="52" ry="7" opacity=".22"/><g class="a">${body}</g></svg>`;
@@ -6560,7 +6622,7 @@ const MRX_PACKS=[['smile','Smileys',49,mrxFaces('face','smile laugh wink cool wo
   ['party','Party',99,[...mrxFaces('face','party star'),...mrxFaces('red','angry wow'),...mrxFaces('frog','party laugh'),...mrxFaces('pig','party cool')]],['animals','Animals',99,['cat','dog','panda','frog','pig','bear','bunny'].map((k,i)=>k+'-'+['smile','wink','sleep','wow','laugh','cool','cry'][i])]];
 /* ---------- MRX wallet + store: minimal / premium ---------- */
 let MX_TIER={n:0,until:0,t:0};
-const mxPerk=(k,n)=>{ n=n==null?MX_TIER.n:n; return k==='font'||k==='search'?n>=1:k==='spot'?n>=2:k==='theme'||k==='snd'||k==='acc'||k==='ep'||k==='thm'||k==='ch'?n>=1:k==='accx'?n>=3:k==='ex'?[864e5,1728e5,2592e5,432e6,6048e5][n]:k==='pins'?[3,3,3,6,10][n]:0; };
+const mxPerk=(k,n)=>{ n=n==null?MX_TIER.n:n; return k==='font'||k==='search'?n>=1:k==='spot'?n>=2:k==='theme'||k==='snd'||k==='acc'||k==='ep'||k==='thm'||k==='ch'||k==='rx'?n>=1:k==='accx'?n>=3:k==='ex'?[864e5,1728e5,2592e5,432e6,6048e5][n]:k==='pins'?[3,3,3,6,10][n]:0; };
 const MX_THM=[['blue','Accent','--blue'],['bg','Background','--bg'],['card','Cards','--card'],['soft','Surfaces','--soft'],['navy','Headings','--navy'],['ink','Text','--ink'],['muted','Secondary text','--muted'],['line','Lines','--line']];
 const MX_THM_DEF={blue:'#3B82F6',bg:'#E6EEFA',card:'#FFFFFF',soft:'#F3F4FC',navy:'#2D2A5E',ink:'#3A3860',muted:'#8C90A8',line:'#EDEFF7'};
 const MX_PRESETS=[['Midnight',{blue:'#7C8CFF',bg:'#0B0B0F',card:'#16161C',soft:'#1E1E26',navy:'#F4F4F8',ink:'#D8D8E0',muted:'#8A8A96',line:'#2A2A33'}],
@@ -6647,22 +6709,93 @@ function chCreate(done){ mxVipStyle(); mxPage('New channel',(bd,pg)=>{
   const go=h('button',{class:'mxepb',style:'width:100%;margin:12px 0 0',onclick:async()=>{ const n=epTxt(nm.value); if(n.length<2) return toast('Give your channel a name'); go.disabled=true;
     try{ const lim=MX_CH_LIM(MX_TIER.n); const code=await chCode(); await R('channels/'+code+'/meta').set({n,d:epTxt(ds.value).slice(0,160),o:me.uid,cap:lim[1],ts:TS}); await R('userChannels/'+me.uid+'/'+code).set(TS); pg.remove(); if(done) done(); openChannel(code,done); }catch(e){ chErr(e); go.disabled=false; } }},'Create channel');
   bd.append(h('div',{class:'mxepf'},h('small',{},'Name'),nm,h('small',{},'Description'),ds,go,h('div',{class:'sub',style:'color:var(--muted);font-size:13px;line-height:1.5;padding-top:12px'},'You post updates, followers read them. Share the channel code so people can join.'))); }); }
+/* ---------- channel feed: chat-style posts, reactions, polls, photos, pins, views ----------
+   Data under channels/<id>/: posts/<k> {t,ts,o?,m?,ed?} · media/<k> (photo) · rc/<k>/<emojiIdx> (counts) · ru/<uid>/<k> (my reaction)
+   · vw/<k> (views) · pc/<k>/<i> (poll counts) · pv/<uid>/<k> (my vote) · pin/<k> */
+const CH_RX=['👍','❤️','😂','😮','😢','🙏'], CH_RX2=['🔥','👏','🎉','💯','🤩','🥹'];
+const chPins=n=>[0,1,2,3,5][n]||0;
+const chTx=v=>String(v==null?'':v).replace(/[\u0000-\u0009\u000b-\u001f<>]/g,'').trim();
+const chDayLbl=ts=>{ const d=new Date(ts), k=mxDay(d); return k===mxDay()?'Today':k===mxYest()?'Yesterday':d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'}); };
+const CH_IC={send:'<path d="M5 12h14M13 6l6 6-6 6"/>',photo:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>',poll:'<path d="M5 20V11M12 20V5M19 20v-6"/>',eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>',pin:'<path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/>',more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',smile:'<circle cx="12" cy="12" r="8.5"/><path d="M9 14c.9 1.1 1.8 1.6 3 1.6s2.1-.5 3-1.6M9 9.8h.01M15 9.8h.01"/>'};
+const chIc=(n,w)=>{ w=w||18; const e=document.createElement('span'); e.style.cssText='display:inline-flex;width:'+w+'px;height:'+w+'px;flex:none'; e.innerHTML='<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+CH_IC[n]+'</svg>'; return e; };
+function chImg(file){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('img')); };
+  im.onload=()=>{ URL.revokeObjectURL(u); const k=Math.min(1,960/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    let q=.72, d=c.toDataURL('image/jpeg',q); while(d.length>150000&&q>.42){ q-=.1; d=c.toDataURL('image/jpeg',q); } d.length>200000?rej(new Error('big')):res(d); }; im.src=u; }); }
 function openChannel(cid,done){ mxVipStyle(); mxPage('Channel',async(bd,pg)=>{
   let m=null; try{ const s=await R('channels/'+cid+'/meta').once('value'); m=s.exists()?chMeta(s.val()):null; }catch(e){ chErr(e); }
   if(!m){ bd.append(h('div',{class:'mxepf'},h('small',{},'This channel is no longer available.'))); R('userChannels/'+me.uid+'/'+cid).remove().catch(()=>{}); return; }
-  pg.querySelector('h2').textContent=m.n; const own=m.o===me.uid, feed=h('div',{}), cnt=h('small',{},'');
-  const refresh=()=>R('channels/'+cid+'/subs').once('value').then(s=>{ cnt.textContent=s.numChildren().toLocaleString()+' follower'+(s.numChildren()===1?'':'s'); }).catch(()=>{}); refresh();
-  const pr=R('channels/'+cid+'/posts').limitToLast(60); const rm=pg.remove.bind(pg); pg.remove=()=>{ try{ pr.off(); }catch(_){} rm(); if(done) done(); };
-  pr.on('child_added',s=>{ const v=s.val(); if(!v||typeof v.t!=='string') return; const el=h('div',{class:'mxcp','data-k':s.key},own?h('button',{type:'button',onclick:()=>R('channels/'+cid+'/posts/'+s.key).remove().catch(chErr)},'Delete'):null,epTxt(v.t).slice(0,1000),h('small',{},relTime(+v.ts)||'now')); feed.prepend(el); },chErr);
-  pr.on('child_removed',s=>{ const e=feed.querySelector('[data-k="'+s.key+'"]'); if(e) e.remove(); });
-  const code=h('div',{class:'item'},h('span',{style:'flex:1'},'Channel code',h('span',{class:'sub'},cid)),h('button',{class:'mxpill o',onclick:()=>{ const t='Join my channel “'+m.n+'” on marsX. Code: '+cid; if(navigator.share) navigator.share({text:t}).catch(()=>{}); else { navigator.clipboard&&navigator.clipboard.writeText(t); toast('Copied'); } }},'Share'));
-  bd.append(h('div',{class:'mxepf'},h('b',{style:'display:block;font:600 22px var(--head);color:var(--navy)'},m.n),m.d?h('div',{style:'color:var(--ink);margin-top:6px;line-height:1.45'},m.d):null,cnt));
-  if(own){ const ta=h('textarea',{class:'mxcta',maxlength:'1000',placeholder:'Share an update…'});
-    const post=h('button',{class:'mxepb',style:'width:100%;margin:8px 0 0',onclick:async()=>{ const t=epTxt(ta.value); if(!t) return; if(!mxPerk('ch')) { toast('Posting needs an active MRX Plus plan'); openMrxPlus(); return; } post.disabled=true; try{ await R('channels/'+cid+'/posts').push({t,ts:TS}); ta.value=''; }catch(e){ chErr(e); } post.disabled=false; }},'Post');
-    bd.append(h('div',{class:'sec'},code),h('div',{class:'mxepf'},ta,post)); }
-  bd.append(feed);
-  bd.append(h('div',{class:'sec',style:'margin-top:24px'},h('button',{class:'item',style:'color:var(--danger)',onclick:async()=>{ if(!confirm(own?'Delete this channel for everyone?':'Leave this channel?')) return;
-    try{ if(own) await R('channels/'+cid).remove(); else await R('channels/'+cid+'/subs/'+me.uid).remove(); await R('userChannels/'+me.uid+'/'+cid).remove(); pg.remove(); }catch(e){ chErr(e); } }},h('span',{},own?'Delete channel':'Leave channel')))); }); }
+  pg.querySelector('h2').textContent=m.n; const own=m.o===me.uid, B='channels/'+cid+'/';
+  const P={},RC={},RU={},VW={},PC={},PV={},PIN={},MED={}; let raf=0, first=true, openPk=null, pi=0;
+  const feed=h('div',{class:'chfeed'}), pinBar=h('div',{class:'chpin',style:'display:none'}), cnt=h('small',{},''), subs=[];
+  const listen=(q,ev,fn)=>{ q.on(ev,fn,()=>{}); subs.push([q,ev,fn]); };
+  const rm=pg.remove.bind(pg); pg.remove=()=>{ if(raf) cancelAnimationFrame(raf); try{ io.disconnect(); }catch(_){} subs.forEach(([q,ev,fn])=>{ try{ q.off(ev,fn); }catch(_){} }); rm(); if(done) done(); };
+  const sched=()=>{ if(!raf) raf=requestAnimationFrame(()=>{ raf=0; render(); }); };
+  R(B+'subs').once('value').then(s=>{ cnt.textContent=s.numChildren().toLocaleString()+' follower'+(s.numChildren()===1?'':'s'); }).catch(()=>{});
+  const guard=()=>{ if(!mxPerk('ch')){ toast('Posting needs an active MRX Plus plan'); openMrxPlus(); return false; } return true; };
+  const allRx=[...CH_RX,...CH_RX2];
+  const adj=(k,i,d)=>R(B+'rc/'+k+'/'+i).transaction(v=>{ const n=(+v||0)+d; return n>0?n:null; });
+  async function react(k,i){ const prev=RU[k], rc=RC[k]=RC[k]||{}, bump=(x,d)=>{ rc[x]=Math.max(0,(+rc[x]||0)+d); };
+    try{ if(prev===i){ delete RU[k]; bump(i,-1); sched(); await adj(k,i,-1); await R(B+'ru/'+me.uid+'/'+k).remove(); }
+      else{ if(prev!=null){ bump(prev,-1); await adj(k,prev,-1); } RU[k]=i; bump(i,1); sched(); await adj(k,i,1); await R(B+'ru/'+me.uid+'/'+k).set(i); } }catch(e){ chErr(e); } }
+  async function vote(k,i){ if(PV[k]!=null) return; PV[k]=i; (PC[k]=PC[k]||{})[i]=(+PC[k][i]||0)+1; sched();
+    try{ await R(B+'pc/'+k+'/'+i).transaction(v=>(+v||0)+1); await R(B+'pv/'+me.uid+'/'+k).set(i); }catch(e){ chErr(e); } }
+  const io=new IntersectionObserver(es=>es.forEach(en=>{ if(!en.isIntersecting) return; const k=en.target.dataset.k; io.unobserve(en.target); if(own) return;
+    const seen=mxLS.g('chv:'+cid,[]); if(seen.includes(k)) return; seen.push(k); mxLS.s('chv:'+cid,seen.slice(-300)); R(B+'vw/'+k).transaction(v=>(+v||0)+1).catch(()=>{}); }),{threshold:.6});
+  function loadMed(k){ if(MED[k]!==undefined) return; MED[k]=null; R(B+'media/'+k).once('value').then(s=>{ const v=s.val(); MED[k]=(typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v))?v:''; sched(); }).catch(()=>{ MED[k]=''; }); }
+  function bubble(k,v){ const poll=Array.isArray(v.o), el=h('div',{class:'chp'+(PIN[k]?' pn':''),'data-k':k});
+    if(v.m){ const im=h('img',{class:'chm',alt:''}); if(MED[k]) im.src=MED[k]; else loadMed(k); el.append(im); }
+    if(chTx(v.t)) el.append(h('div',{class:'tx'},chTx(v.t).slice(0,1000)));
+    if(poll){ const pc=PC[k]||{}, tot=v.o.reduce((a,_,i)=>a+(+pc[i]||0),0), mine=PV[k], pl=h('div',{class:'chpl'});
+      v.o.slice(0,4).forEach((o,i)=>{ const n=+pc[i]||0, pr=tot?Math.round(n/tot*100):0;
+        pl.append(h('button',{type:'button',onclick:()=>vote(k,i)},h('i',{style:'width:'+(mine!=null?pr:0)+'%'}),h('span',{},(mine===i?'✓ ':'')+chTx(o).slice(0,60)),h('span',{},mine!=null?pr+'%':''))); });
+      el.append(pl,h('div',{class:'mt',style:'margin-top:6px'},tot.toLocaleString()+' vote'+(tot===1?'':'s'))); }
+    const rc=RC[k]||{}, mineR=RU[k], rx=h('div',{class:'chrx'});
+    Object.keys(rc).map(Number).filter(i=>allRx[i]&&rc[i]>0).sort((a,b)=>rc[b]-rc[a]).forEach(i=>rx.append(h('button',{type:'button',class:mineR===i?'on':'',onclick:()=>react(k,i)},allRx[i],String(rc[i]))));
+    rx.append(h('button',{type:'button','aria-label':'React',onclick:()=>{ openPk=openPk===k?null:k; sched(); }},chIc('smile',16))); el.append(rx);
+    if(openPk===k){ const pk=h('div',{class:'chpk'}); allRx.forEach((e,i)=>{ const lock=i>=CH_RX.length&&!mxPerk('rx'); pk.append(h('button',{type:'button',class:lock?'lk':'',onclick:()=>{ if(lock){ toast('More reactions come with MRX Plus'); return; } openPk=null; react(k,i); }},e)); }); el.append(pk); }
+    const t=new Date(+v.ts||Date.now()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    el.append(h('div',{class:'mt'},chIc('eye',14),(+VW[k]||0).toLocaleString(),PIN[k]?chIc('pin',13):null,h('span',{class:'sp'}),v.ed?h('span',{},'edited'):null,h('span',{},t),h('button',{type:'button','aria-label':'More',onclick:()=>postMenu(k)},chIc('more',16))));
+    return el; }
+  function drawPin(){ const ps=Object.keys(PIN).filter(k=>P[k]).sort((a,b)=>(+PIN[b]||0)-(+PIN[a]||0)); if(!ps.length){ pinBar.style.display='none'; return; }
+    pi=pi%ps.length; const k=ps[pi], v=P[k]; pinBar.style.display='flex';
+    pinBar.replaceChildren(chIc('pin',15),h('span',{style:'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},Array.isArray(v.o)?'Poll: '+chTx(v.t):(chTx(v.t)||'Photo')),ps.length>1?h('small',{style:'color:var(--muted)'},(pi+1)+'/'+ps.length):null);
+    pinBar.onclick=()=>{ const e=feed.querySelector('[data-k="'+k+'"]'); if(e){ e.scrollIntoView({block:'center',behavior:'smooth'}); e.classList.add('hl'); setTimeout(()=>e.classList.remove('hl'),1300); } pi++; drawPin(); }; }
+  function render(){ const keys=Object.keys(P).sort((a,b)=>(+P[a].ts||0)-(+P[b].ts||0)||(a<b?-1:1)), near=pg.scrollHeight-pg.scrollTop-pg.clientHeight<160, out=[]; let last=''; io.disconnect();
+    keys.forEach(k=>{ const v=P[k], d=chDayLbl(+v.ts||Date.now()); if(d!==last){ out.push(h('div',{class:'chday'},h('span',{},d))); last=d; } const el=bubble(k,v); out.push(el); io.observe(el); });
+    if(!keys.length) out.push(h('div',{class:'chnote'},own?'Your channel is ready. Post your first update below.':'No posts yet.'));
+    feed.replaceChildren(...out); const hd=pg.querySelector('.sph'); pinBar.style.top=(hd?hd.offsetHeight:58)+'px'; drawPin(); if(keys.length&&(first||near)){ pg.scrollTop=pg.scrollHeight; first=false; } }
+  function postMenu(k){ const v=P[k]; if(!v) return; const box=h('div',{class:'sheet',style:'padding:14px'}); modal(box);
+    const it=(l,fn,bad)=>h('button',{class:'item',style:bad?'color:var(--danger)':'',onclick:()=>{ closeModal(); fn(); }},h('span',{},l)), txt=chTx(v.t);
+    box.append(it('Share',()=>{ const s=(txt?txt+'\n\n':'')+'— '+m.n+' on marsX · code '+cid; if(navigator.share) navigator.share({text:s}).catch(()=>{}); else{ navigator.clipboard&&navigator.clipboard.writeText(s); toast('Copied'); } }));
+    if(txt) box.append(it('Copy text',()=>{ navigator.clipboard&&navigator.clipboard.writeText(txt); toast('Copied'); }));
+    if(own){ if(!Array.isArray(v.o)) box.append(it('Edit',()=>editPost(k))); box.append(it(PIN[k]?'Unpin':'Pin to top',()=>pinPost(k)),it('Delete',()=>delPost(k),true)); } }
+  function editPost(k){ const v=P[k], box=h('div',{class:'sheet mxepf',style:'text-align:left'}); modal(box); const ta=h('textarea',{class:'mxcta',maxlength:'1000'}); ta.value=chTx(v.t);
+    box.append(h('b',{style:'font:600 20px var(--head);color:var(--navy)'},'Edit post'),ta,h('button',{class:'mxepb',style:'width:100%;margin:12px 0 0',onclick:async()=>{ const t=chTx(ta.value); if(!t&&!v.m) return; try{ await R(B+'posts/'+k).update({t,ed:1}); closeModal(); }catch(e){ chErr(e); } }},'Save')); }
+  async function pinPost(k){ try{ if(PIN[k]){ await R(B+'pin/'+k).remove(); return; } const lim=chPins(MX_TIER.n);
+    if(Object.keys(PIN).length>=lim){ toast('Your plan pins '+lim+' post'+(lim>1?'s':'')+'. Unpin one'+(MX_TIER.n<4?' or upgrade':'')+'.'); return; } await R(B+'pin/'+k).set(TS); }catch(e){ chErr(e); } }
+  async function delPost(k){ if(!confirm('Delete this post for everyone?')) return; try{ await R('').update({[B+'posts/'+k]:null,[B+'media/'+k]:null,[B+'rc/'+k]:null,[B+'pc/'+k]:null,[B+'vw/'+k]:null,[B+'pin/'+k]:null}); }catch(e){ chErr(e); } }
+  const okPost=v=>v&&typeof v==='object'&&(typeof v.t==='string'||v.m||Array.isArray(v.o));
+  const pr=R(B+'posts').limitToLast(60);
+  listen(pr,'child_added',s=>{ const v=s.val(); if(okPost(v)){ P[s.key]=v; sched(); } });
+  listen(pr,'child_changed',s=>{ const v=s.val(); if(okPost(v)){ P[s.key]=v; sched(); } });
+  listen(pr,'child_removed',s=>{ delete P[s.key]; sched(); });
+  const mirror=(o,path,fn)=>listen(R(B+path),'value',s=>{ Object.keys(o).forEach(x=>delete o[x]); Object.assign(o,s.val()||{}); if(fn) fn(); sched(); });
+  mirror(RC,'rc'); mirror(VW,'vw'); mirror(PC,'pc'); mirror(PIN,'pin'); mirror(RU,'ru/'+me.uid); mirror(PV,'pv/'+me.uid);
+  const share=()=>{ const t='Join my channel “'+m.n+'” on marsX. Code: '+cid; if(navigator.share) navigator.share({text:t}).catch(()=>{}); else{ navigator.clipboard&&navigator.clipboard.writeText(t); toast('Copied'); } };
+  const leave=async()=>{ if(!confirm(own?'Delete this channel for everyone?':'Leave this channel?')) return;
+    try{ if(own) await R('channels/'+cid).remove(); else await R('channels/'+cid+'/subs/'+me.uid).remove(); await R('userChannels/'+me.uid+'/'+cid).remove(); pg.remove(); }catch(e){ chErr(e); } };
+  bd.append(h('div',{class:'mxepf'},h('div',{class:'chh'},h('div',{class:'chav'},(m.n[0]||'C').toUpperCase()),h('div',{style:'min-width:0'},h('b',{style:'display:block;font:600 21px var(--head);color:var(--navy)'},m.n),cnt)),
+    m.d?h('div',{style:'color:var(--ink);margin-top:10px;line-height:1.45'},m.d):null,
+    h('div',{class:'chrow'},h('button',{type:'button',onclick:share},'Share · '+cid),h('button',{type:'button',style:'color:var(--danger)',onclick:leave},own?'Delete':'Leave'))),pinBar,feed);
+  if(own){ const ta=h('textarea',{rows:'1',maxlength:'1000',placeholder:'Broadcast to your followers…'}), file=h('input',{type:'file',accept:'image/*',style:'display:none'});
+    ta.addEventListener('input',()=>{ ta.style.height='auto'; ta.style.height=Math.min(120,ta.scrollHeight)+'px'; });
+    const go=h('button',{type:'button',class:'go','aria-label':'Post',onclick:async()=>{ const t=chTx(ta.value); if(!t||!guard()) return; go.disabled=true; try{ await R(B+'posts').push({t,ts:TS}); ta.value=''; ta.style.height='auto'; }catch(e){ chErr(e); } go.disabled=false; }},chIc('send',20));
+    file.onchange=async()=>{ const f=file.files[0]; file.value=''; if(!f||!guard()) return; try{ const d=await chImg(f), r=R(B+'posts').push(); await R(B+'media/'+r.key).set(d); await r.set({t:chTx(ta.value).slice(0,1000),m:1,ts:TS}); ta.value=''; ta.style.height='auto'; }catch(e){ if(e&&(e.message==='big'||e.message==='img')) toast(e.message==='big'?'Photo is too large':'Could not read that photo'); else chErr(e); } };
+    const pollSheet=()=>{ if(!guard()) return; const box=h('div',{class:'sheet mxepf',style:'text-align:left'}); modal(box); const q=h('input',{maxlength:'120',placeholder:'Ask a question'}), os=[0,1,2,3].map(i=>h('input',{maxlength:'40',placeholder:'Option '+(i+1)+(i>1?' (optional)':'')}));
+      const send=h('button',{class:'mxepb',style:'width:100%;margin:12px 0 0',onclick:async()=>{ const t=chTx(q.value), o=os.map(x=>chTx(x.value)).filter(Boolean); if(!t||o.length<2) return toast('Add a question and at least 2 options'); send.disabled=true; try{ await R(B+'posts').push({t,o,ts:TS}); closeModal(); }catch(e){ chErr(e); send.disabled=false; } }},'Send poll');
+      box.append(h('b',{style:'font:600 20px var(--head);color:var(--navy)'},'New poll'),q,...os,send); };
+    bd.append(h('div',{class:'chbar'},file,h('button',{type:'button','aria-label':'Photo',onclick:()=>file.click()},chIc('photo',20)),h('button',{type:'button','aria-label':'Poll',onclick:pollSheet},chIc('poll',20)),ta,go)); }
+  else bd.append(h('div',{class:'chnote'},'Only the admin can post here. Tap the smiley under a post to react.')); }); }
 function openChannels(){ mxVipStyle(); mxPage('Channels',(bd,pg)=>{
   const draw=async()=>{ let mine=[],fol=[]; try{ const s=await R('userChannels/'+me.uid).once('value'); const ids=Object.keys(s.val()||{});
       const ms=await Promise.all(ids.map(id=>R('channels/'+id+'/meta').once('value').then(x=>({id,m:x.exists()?chMeta(x.val()):null})).catch(()=>({id,m:undefined}))));
@@ -6751,7 +6884,7 @@ const mxGroups=t=>[ // t = tier number 1..4
   ['Show your story',[['font','Premium story fonts','Six extra fonts in the text story editor.',1],['clock','Stories last '+mxLifeOf(t)+' days','Your stories stay up for '+mxLifeOf(t)+' days instead of 1.',1],['search','Search story viewers','Search your viewers list by name.',1],['spot','Spotlight your story','Your story appears first in friends’ story lists.',2]]],
   ['Save with coins',[['sticker','All sticker packs','Every sticker pack unlocked while your plan is active.',2],['gift','20% off every gift','Gifts cost 20% less in the store.',2],['coin',MRX_TIERS[t-1].bonus+' MRX back','Coins come back to your wallet on every activation.',2]]],
   ['Make it yours',[['theme','Premium chat themes','Blush, Noir, Ocean Glass, Moss, Penthouse, Dream Big, Stargazer, Pixel Earth and more, with bubbles that match.',1],['sound','Premium sound styles','Crystal, Bubble and Pop sounds for sending and receiving. Pick them in Settings.',1]]],
-  ['VIP touches',[['palette','Accent colours','Recolour the whole app. Expert and Max add Mint, Crimson and Indigo.',1],['palette','App theme studio','Recolour every part of the app: backgrounds, cards, text and lines, or start from a preset.',1],['channel','Your own channel','Broadcast updates to up to '+MX_CH_LIM(t)[1].toLocaleString()+' followers. Your plan allows '+MX_CH_LIM(t)[0]+' channel'+(MX_CH_LIM(t)[0]>1?'s':'')+'.',1],['profile','Enhanced profile','Add a status line, vibe tags and a card style that people see on your profile.',1],['crown','Plus badge','A grey ring around your photo that everyone sees, plus a tier badge in Settings.',1]]],
+  ['VIP touches',[['palette','Accent colours','Recolour the whole app. Expert and Max add Mint, Crimson and Indigo.',1],['palette','App theme studio','Recolour every part of the app: backgrounds, cards, text and lines, or start from a preset.',1],['channel','Your own channel','Broadcast updates to up to '+MX_CH_LIM(t)[1].toLocaleString()+' followers. Your plan allows '+MX_CH_LIM(t)[0]+' channel'+(MX_CH_LIM(t)[0]>1?'s':'')+'.',1],['channel','Channel polls, photos and pins','Post photos and polls in your channel and pin up to '+chPins(t)+' post'+(chPins(t)>1?'s':'')+' to the top.',1],['sticker','Extra reactions','Six more reactions on channel posts: fire, clap, party and more.',1],['profile','Enhanced profile','Add a status line, vibe tags and a card style that people see on your profile.',1],['crown','Plus badge','A grey ring around your photo that everyone sees, plus a tier badge in Settings.',1]]],
   ['Stay organised',[['pin','Pin up to '+mxPerk('pins',t)+' chats','Keep more chats at the top of your list.',3]]]
 ].map(([n,items])=>[n,items.filter(i=>i[4-1]<=t)]).filter(g=>g[1].length);
 function openMrxPlus(startTier){
@@ -7020,7 +7153,7 @@ function renderChatHeader(){
   const on=!!(presence[openUid]&&presence[openUid].online);
   box.className='mid pd'; box.innerHTML='';
   clearInterval(locTimer); locTimer=null;
-  const pt=h('div',{class:'pt'}, h('div',{class:'nm'},nameBadge(c)));
+  const pt=h('div',{class:'pt'}, h('div',{class:'nm'},nameBadge(c),(!isKai(openUid)&&!c.isGroup&&!isBlocked(openUid))?mxBondChip(openUid):null));
   if(isKai(openUid)) pt.append(h('div',{class:'gs'},isBiz(openUid)?('Verified business'+(contacts[openUid]&&contacts[openUid].uidNum?' · '+contacts[openUid].uidNum:'')):isMonte(openUid)?'Official account':'Official AI assistant'));
   else if(c.isGroup) pt.append(h('div',{class:'gs'},Object.keys(c.members||{}).length+' members'));
   else if(on) pt.append(h('div',{class:'gs',style:'color:var(--blue)'},'Online'));
@@ -7106,9 +7239,10 @@ function renderChat(){
     if(tbub){ tbub.remove(); tbub=null; }
     if(!names.length||!PREF.get('ty')) return;
     const near=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<140;
-    tbub=h('div',{class:'m them tbub',id:'tbub'}, isGroup(uid)?h('div',{class:'sn'},names.join(', ')+(names.length>1?' are typing':' is typing')):null, h('div',{class:'bub tb'},h('i'),h('i'),h('i')));
+    tbub=h('div',{class:'m them tbub',id:'tbub'}, isGroup(uid)?h('div',{class:'sn'},names.join(', ')+(names.length>1?' are typing':' is typing')):null, (()=>{ const lu=others.find(u=>typers[u]&&(mxLucyFor(u)||{}).on); return (lu&&mxLucyBubble(lu))||h('div',{class:'bub tb'},h('i'),h('i'),h('i')); })());
     msgs.append(tbub); if(near) msgs.scrollTop=msgs.scrollHeight;
   };
+  window.mxDrawTyping=drawTyping;
   const kc=isKai(uid);
   const tOff=kc?[]:others.map(u=>{ const r=R(`typing/${cid}/${u}`), f=r.on('value',x=>{ typers[u]=!!x.val(); drawTyping(); },()=>{}); return ()=>r.off('value',f); });
   const rr=kc?null:R('receipts/'+cid), rf=kc?null:rr.on('value',x=>{ rcvState=x.val()||{}; paintReceipt(); },()=>{});
@@ -10393,17 +10527,107 @@ const MX_FLAME='<path fill="#FF6A00" d="M12 1.5c.8 3.6 6 6.2 6 11.6a6 6 0 0 1-12
 const mxSt={}, mxSub={}, mxMine={};
 function mxStreakBump(uid){
   if(!uid||isGroup(uid)||!me) return; const cid=cidOf(me.uid,uid), t=mxDay(); if(mxMine[cid]===t) return; mxMine[cid]=t;
-  R('streaks/'+cid).transaction(v=>{ v=v||{}; v.last=v.last||{}; v.last[me.uid]=t;
-    if(v.last[uid]===t&&v.d!==t){ v.n=(v.d===mxYest())?(v.n||0)+1:1; v.d=t; } return v; },()=>{},false);
+  R('streaks/'+cid).transaction(v=>{ v=v||{}; v.last=v.last||{}; if(v.last[me.uid]!==t) v.xp=(v.xp||0)+2; v.last[me.uid]=t;
+    if(v.last[uid]===t&&v.d!==t){ v.n=(v.d===mxYest())?(v.n||0)+1:1; v.d=t; v.xp=(v.xp||0)+6+Math.min(v.n,10); } return v; },()=>{},false);
 }
 function mxStreakFor(uid){
   if(!uid||isGroup(uid)||!me) return null; const cid=cidOf(me.uid,uid);
-  if(!mxSub[cid]){ mxSub[cid]=1; try{ R('streaks/'+cid).on('value',s=>{ mxSt[cid]=s.val()||{}; renderListSoon(); },()=>{}); }catch(_){} }
+  if(!mxSub[cid]){ mxSub[cid]=1; try{ R('streaks/'+cid).on('value',s=>{ mxSt[cid]=s.val()||{}; renderListSoon(); mxBondSync(uid); },()=>{}); }catch(_){} }
   const v=mxSt[cid]; if(!v||!v.n) return null;
   if(v.d===mxDay()) return {n:v.n,done:true}; if(v.d===mxYest()) return {n:v.n,done:false}; return null;
 }
 function mxFlame(uid){ const s=mxStreakFor(uid); if(!s) return null;
   const e=h('span',{class:'mxfl'+(s.done?'':' dim'),title:s.done?'Streak: '+s.n+' days':'Message today to keep the '+s.n+'-day streak'}); e.append(mxFlameSvg(15,MX_FLAME),h('b',{},String(s.n))); return e; }
+
+/* ---------------- Lucy: a remembered dog types in place of the dots ----------------
+   You add Lucy's pictures once (Settings → Lucy). With "Lucy typing" on, friends who see you typing get Lucy
+   (the pictures blend into each other, forward and back) instead of the three dots, and she says Hi.
+   Stored at lucy/<uid> = {on, f:[pictures], ms, hi}. */
+const MX_LUCY_RX=/^data:image\/(jpeg|png|webp);base64,/;
+const mxLucyLocal=()=>Object.assign({on:false,f:[],ms:320,hi:true},mxLS.g('lucy',{}));
+const mxLucyMap={}, mxLucyHi={};
+function mxLucyFor(uid){ let e=mxLucyMap[uid]; if(e) return e.d; e=mxLucyMap[uid]={d:null};
+  try{ R('lucy/'+uid).on('value',s=>{ const v=s.val();
+    e.d=v&&typeof v==='object'?{on:v.on===true,f:(Array.isArray(v.f)?v.f:[]).filter(x=>typeof x==='string'&&x.length<90000&&MX_LUCY_RX.test(x)).slice(0,12),ms:Math.min(900,Math.max(120,+v.ms||320)),hi:v.hi!==false}:{on:false,f:[],ms:320,hi:true};
+    try{ if(window.mxDrawTyping) window.mxDrawTyping(); }catch(_){} },()=>{}); }catch(_){}
+  return null; }
+function mxLucyPaws(){ return h('div',{class:'mxpaws'},h('span',{},'🐾'),h('span',{},'🐾'),h('span',{},'🐾')); }
+/* flipbook with smooth blending between neighbouring pictures; plays 1→n→1 so the loop never jumps */
+function mxLucyPlayer(frames,ms,size){
+  const cv=document.createElement('canvas'), dpr=Math.min(2,window.devicePixelRatio||1); cv.width=cv.height=Math.round(size*dpr);
+  cv.style.cssText='width:'+size+'px;height:'+size+'px;border-radius:'+Math.round(size*.26)+'px;display:block;background:var(--soft);flex:none';
+  const cx=cv.getContext('2d'), imgs=frames.map(u=>{ const im=new Image(); im.src=u; return im; }), n=imgs.length, seq=[];
+  for(let i=0;i<n;i++) seq.push(i); for(let i=n-2;i>0;i--) seq.push(i);
+  const hold=ms*.35, per=ms, t0=performance.now(); let alive=true, raf=0;
+  const draw=(im,a,sc)=>{ if(!im.complete||!im.naturalWidth) return; const W=cv.width, k=Math.max(W/im.naturalWidth,W/im.naturalHeight)*sc, w=im.naturalWidth*k, hh=im.naturalHeight*k; cx.globalAlpha=a; cx.drawImage(im,(W-w)/2,(W-hh)/2,w,hh); };
+  const tick=now=>{ if(!alive) return; if(!cv.isConnected&&now-t0>600){ alive=false; return; }
+    const t=(now-t0)/per, i=Math.floor(t)%seq.length, f=t-Math.floor(t), a=imgs[seq[i]], b=imgs[seq[(i+1)%seq.length]];
+    let p=f<hold/per?0:(f-hold/per)/(1-hold/per); p=p*p*(3-2*p);
+    cx.clearRect(0,0,cv.width,cv.height); const br=n<2?1+.025*Math.sin(now/260):1; draw(a,1,br); if(n>1&&p>0) draw(b,p,1);
+    cx.globalAlpha=1; raf=requestAnimationFrame(tick); };
+  raf=requestAnimationFrame(tick); cv.stop=()=>{ alive=false; cancelAnimationFrame(raf); }; return cv; }
+function mxLucyBubble(u){ const d=mxLucyFor(u); if(!d||!d.on) return null;
+  const hi=d.hi&&Date.now()-(mxLucyHi[u]||0)>45000; if(hi) mxLucyHi[u]=Date.now();
+  const box=h('div',{class:'bub tb lucy'}, d.f.length?mxLucyPlayer(d.f,d.ms,76):mxLucyPaws()); if(hi) box.append(h('span',{class:'mxlhi'},'Hi 👋')); return box; }
+function mxLucyResize(file){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('img')); };
+  im.onload=()=>{ URL.revokeObjectURL(u); const k=Math.min(1,300/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    let q=.85, d=c.toDataURL('image/jpeg',q); while(d.length>60000&&q>.4){ q-=.1; d=c.toDataURL('image/jpeg',q); } res(d); }; im.src=u; }); }
+function openLucy(){ mxPage('Lucy',(bd,pg)=>{
+  const st=mxLucyLocal(); let tm=0;
+  const save=()=>{ mxLS.s('lucy',st); clearTimeout(tm); tm=setTimeout(async()=>{ try{ if(me) await R('lucy/'+me.uid).set({on:!!st.on,f:st.f.length?st.f:null,ms:st.ms,hi:!!st.hi}); }catch(_){ toast('Could not save Lucy'); } },700); };
+  const prev=h('div',{class:'mxlprev'}), grid=h('div',{class:'mxlgrid'}), file=h('input',{type:'file',accept:'image/*',multiple:'multiple',style:'display:none'});
+  const spd=h('div',{class:'mxlspd'}); const paint=()=>{
+    prev.replaceChildren(st.f.length?mxLucyPlayer(st.f,st.ms,132):mxLucyPaws(), h('div',{class:'sub',style:'color:var(--muted);margin-top:10px;font-size:13px;text-align:center'},st.f.length?'Lucy 🐾':'Add Lucy’s pictures to bring her here'));
+    grid.replaceChildren(...st.f.map((u,i)=>h('div',{},h('img',{src:u,alt:''}),h('button',{type:'button','aria-label':'Remove',onclick:()=>{ st.f.splice(i,1); save(); paint(); }},'×'))));
+    spd.replaceChildren(...[['Slow',520],['Normal',320],['Fast',200]].map(([l,v])=>h('button',{type:'button',class:st.ms===v?'on':'',onclick:()=>{ st.ms=v; save(); paint(); }},l))); };
+  file.onchange=async()=>{ const fs=[...file.files]; file.value=''; let bad=0;
+    for(const f of fs){ if(st.f.length>=12){ toast('Up to 12 pictures'); break; } try{ st.f.push(await mxLucyResize(f)); }catch(_){ bad++; } }
+    if(bad) toast('Some pictures could not be used'); save(); paint(); };
+  bd.append(h('div',{class:'sec'},prev),
+    h('div',{class:'sec'},
+      h('div',{class:'item'},h('span',{style:'flex:1'},'Lucy typing',h('span',{class:'sub'},'When you type, friends see Lucy instead of the dots. Needs Typing indicators on in Privacy.')),swEl(st.on,v=>{ st.on=v; save(); })),
+      h('div',{class:'item'},h('span',{style:'flex:1'},'Say Hi',h('span',{class:'sub'},'Lucy greets with a Hi when she shows up.')),swEl(st.hi,v=>{ st.hi=v; save(); }))),
+    h('div',{class:'sec'},h('h3',{},'Her pictures'),h('div',{class:'mxepf'},
+      h('div',{class:'sub',style:'color:var(--muted);font-size:13px;line-height:1.45'},'Add them in the order she should move. Lucy plays them forward and back, blending each picture into the next. Up to 12.'),
+      grid,file,h('button',{class:'mxepb',style:'width:100%;margin:12px 0 0',onclick:()=>file.click()},'Add pictures'),h('small',{style:'margin-top:14px'},'Speed'),spd)));
+  paint(); }); }
+
+/* ---------------- Bond: shared level + daily question for two ----------------
+   Stored in the existing streaks/<chatId> node: xp (number) and q/<day>/<uid>=1 (flags only).
+   The answers themselves are never stored: they are sent as normal encrypted chat messages once both people have answered. */
+const MX_BLV=[{n:'Hello',x:0},{n:'Friends',x:30},{n:'Close',x:90},{n:'Tight',x:220},{n:'Besties',x:500}];
+const MX_DQ=['What made you smile today?','One thing you are looking forward to?','Best meal you had this week?','A song you cannot stop playing?','What is a small win from today?','Where would you go right now?','Something new you want to learn?','Your favourite memory with me?','Coffee, tea or something else?','A place that feels like home?','What is making you tired lately?','Best advice you ever got?','A movie you could watch again?','What would your perfect Sunday be?','Something you are proud of?','Which season do you love most?','One word for today?','A habit you want to build?','What is the last thing that made you laugh?','If you had a free day, what would you do?','A skill you wish you had?','Your comfort food?','Morning person or night owl?','Something kind someone did for you?','A dream you have not told anyone?','What are you grateful for today?','Your favourite way to relax?','A book or show you recommend?','What is on your mind tonight?','Something you want us to do together?'];
+const MX_HEART='<path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2 0 3.5 1.1 5.4 3.2 1.9-2.1 3.4-3.2 5.4-3.2 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z"/>';
+function mxBond(uid){ const cid=cidOf(me.uid,uid), v=mxSt[cid]||{}, xp=Math.max(0,+v.xp||0); let i=0; MX_BLV.forEach((l,k)=>{ if(xp>=l.x) i=k; });
+  const cur=MX_BLV[i], nx=MX_BLV[i+1]; return {cid,xp,lvl:i+1,name:cur.n,next:nx?nx.x:null,pct:nx?Math.round((xp-cur.x)/(nx.x-cur.x)*100):100}; }
+function mxDQText(cid){ const k=mxDay()+cid; let s=0; for(let i=0;i<k.length;i++) s=(s*31+k.charCodeAt(i))>>>0; return MX_DQ[s%MX_DQ.length]; }
+function mxDQState(uid){ const cid=cidOf(me.uid,uid), q=((mxSt[cid]||{}).q||{})[mxDay()]||{}; return {cid,q:mxDQText(cid),mine:!!q[me.uid],theirs:!!q[uid]}; }
+function mxBondChip(uid){ if(!me||!uid||isGroup(uid)) return null; mxStreakFor(uid); const b=mxBond(uid), d=mxDQState(uid);
+  const e=h('span',{class:'mxbd',title:'Bond: '+b.name,onclick:ev=>{ ev.stopPropagation(); mxOpenBond(uid); }});
+  e.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13">'+MX_HEART+'</svg><b>'+b.lvl+'</b>'+(d.mine?'':'<i></i>'); return e; }
+/* when both have answered, each phone posts its own answer into the chat (end-to-end encrypted like any message) */
+function mxBondSync(uid){ try{
+  if(openUid===uid) renderChatHeader();
+  const cid=cidOf(me.uid,uid), v=mxSt[cid]||{}, day=mxDay(), L=mxLS.g('dqa:'+cid,null);
+  if(L&&L.d===day&&!L.sent&&v.q&&v.q[day]&&v.q[day][uid]){ L.sent=1; mxLS.s('dqa:'+cid,L); sendText(uid,'💭 '+L.q+'\n'+L.a).catch(()=>{ L.sent=0; mxLS.s('dqa:'+cid,L); }); }
+}catch(_){} }
+function mxAnswerDQ(uid,a){ a=String(a||'').trim().slice(0,140); if(!a) return; const cid=cidOf(me.uid,uid), day=mxDay();
+  mxLS.s('dqa:'+cid,{d:day,q:mxDQText(cid),a,sent:0});
+  R('streaks/'+cid).transaction(v=>{ v=v||{}; const o={}; o[day]=((v.q||{})[day])||{}; o[day][me.uid]=1; v.q=o;
+    if(o[day][uid]&&!o[day].x){ o[day].x=1; v.xp=(v.xp||0)+15; } return v; },()=>{},false);
+  mxBondSync(uid); }
+function mxOpenBond(uid){
+  const c=contacts[uid]||{}, nm=c.name||'your friend', box=h('div',{class:'sheet mxbond'}); modal(box);
+  const draw=()=>{ const b=mxBond(uid), d=mxDQState(uid), s=mxStreakFor(uid), C=2*Math.PI*44;
+    const ring=h('div',{class:'ring'}); ring.innerHTML='<svg viewBox="0 0 100 100" width="112" height="112"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="50" cy="50" r="44" fill="none" stroke="var(--blue)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-b.pct/100)).toFixed(1)+'" transform="rotate(-90 50 50)"/><g transform="translate(35 35) scale(1.25)" style="color:var(--blue)">'+MX_HEART+'</g></svg>';
+    const dq=h('div',{class:'dq'},h('small',{},'Daily question'),h('p',{},d.q));
+    if(!d.mine){ const ta=h('textarea',{maxlength:'140',placeholder:'Your answer…'}); dq.append(ta,h('button',{class:'btn',onclick:()=>{ if(!ta.value.trim()) return; mxAnswerDQ(uid,ta.value); draw(); }},'Share')); }
+    else dq.append(h('div',{class:'note',style:'margin:0'},d.theirs?'Both answered. Shared in your chat. +15 bond':'Answered. Waiting for '+nm+'. Both answers appear in the chat together.'));
+    box.replaceChildren(ring,h('h3',{},b.name),h('div',{class:'sub'},'Level '+b.lvl+(b.next!=null?'  ·  '+b.xp+' / '+b.next:'  ·  max level')),
+      h('div',{class:'stat'},h('span',{},(s?s.n:0)+'-day streak'),h('span',{},'with '+nm)),dq,
+      h('div',{class:'note'},'Talk daily, keep your streak and answer together to grow your bond.'),
+      h('button',{class:'btn ghost',style:'margin-top:14px',onclick:closeModal},'Done')); };
+  draw(); }
 
 /* your own daily-open streak */
 function mxOpenTick(){ const st=mxLS.g('streak',{n:0,last:''}), t=mxDay(); if(st.last===t) return st;
