@@ -17,7 +17,7 @@ self.addEventListener('push', e => {
     const soft = !!(d && d.kind === 'think');                                   // "thinking of you": gentle buzz
     const icon = (d && typeof d.icon === 'string' && d.icon.startsWith('https://')) ? d.icon : 'icon-192.png';
     await self.registration.showNotification((d && d.title) || 'marsX', {
-      body: (d && d.body) || 'You have a new message or call',
+      body: (d && d.body) || 'You have a new message 💬',
       tag: (d && d.tag) || 'marsx-msg',
       renotify: true,
       requireInteraction: isCall,                       // call notification stays until tapped
