@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MarsX audit</title><meta name="robots" content="noindex">
+<style>
+:root{--bg:#f6f7f9;--fg:#18202b;--card:#fff;--line:#d5dae2;--red:#b3261e;--ok:#146c43;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#10151d;--fg:#e6eaf0;--card:#19212c;--line:#303b4a;--red:#ff8a80;--ok:#6fd39b}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif}
+h1{font-size:22px;margin:0 0 8px}#state{border-left:4px solid var(--line);padding:8px 12px;background:var(--card)}
+button,input{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.wrap{overflow-x:auto;background:var(--card)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+</style></head><body>
+<h1>MarsX audit</h1><p id="state">Checking sign-in…</p>
+<div class="row" id="tabs"></div>
+<div class="row"><input id="q" placeholder="Search wallet ID, order, coins"><button id="csv">Download this table (CSV)</button><button id="all">Download full report (JSON)</button></div>
+<div class="row"><input id="note" placeholder="Describe a security incident"><button id="add">Save incident</button></div>
+<div class="wrap"><table id="t"></table></div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script>
+firebase.initializeApp({apiKey:'AIzaSyC30TcmMVhP_8HdFYS1WufRiZwSDYNMTF0',authDomain:'pulse2-92372.firebaseapp.com',projectId:'pulse2-92372'});
+const API='https://marsx-points.sgursharn076.workers.dev',$=i=>document.getElementById(i);
+let data,tab='Transactions',shown=[];
+async function call(path,body){const t=await firebase.auth().currentUser.getIdToken();const r=await fetch(API+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',Authorization:'Bearer '+t},body:body&&JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error);return d}
+const when=ts=>new Date(ts).toLocaleString();
+/* simple warning rules: they point to things to check, they do not prove fraud */
+function flags(){const out=[],by={};const add=(rule,wallet,detail)=>out.push({rule,wallet,detail});
+ const sends=data.transactions.filter(t=>t.why==='send').sort((a,b)=>a.ts-b.ts);
+ for(const t of sends){if(t.amt>=1000)add('Large transfer',t.from,t.amt+' MRX to '+t.to+', '+when(t.ts));
+  (by[t.from]=by[t.from]||[]).push(t.ts);const a=by[t.from];if(a.length>=5&&t.ts-a[a.length-5]<600000){add('5 transfers in 10 minutes',t.from,when(t.ts));by[t.from]=[]}}
+ const rec={};sends.forEach(t=>(rec[t.to]=rec[t.to]||new Set).add(t.from));
+ for(const w in rec)if(rec[w].size>=5)add('Money from many wallets',w,rec[w].size+' senders');
+ const un={};data.payments.filter(p=>p.status!=='paid').forEach(p=>un[p.uid]=(un[p.uid]||0)+1);
+ for(const w in un)if(un[w]>=5)add('Many unpaid orders',w,un[w]+' orders');return out}
+const views={Transactions:()=>[...data.transactions].sort((a,b)=>b.ts-a.ts),'Fraud flags':flags,Payments:()=>[...data.payments].sort((a,b)=>b.ts-a.ts),
+ 'Admin activity':()=>[...data.log.filter(l=>l.type==='admin'),...data.freezeLog.map(f=>({ts:f.ts,detail:(f.on?'Froze ':'Unfroze ')+f.id}))],Incidents:()=>data.log.filter(l=>l.type==='incident')};
+function draw(){const q=$('q').value.toLowerCase();shown=views[tab]().map(r=>r.ts?{...r,ts:when(r.ts)}:r).filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+ const cols=Object.keys(shown[0]||{}),tb=$('t');tb.textContent='';
+ if(!shown.length){tb.insertRow().insertCell().textContent='Nothing here yet';return}
+ [cols,...shown.slice(0,500).map(r=>cols.map(c=>r[c]))].forEach((row,i)=>{const tr=tb.insertRow();row.forEach(v=>{const c=document.createElement(i?'td':'th');c.textContent=v??'';tr.append(c)})});
+ [...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===tab))}
+function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()}
+/* cells starting with = + - @ are prefixed so spreadsheets do not run them */
+const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+async function load(){try{data=await call('/report');$('state').textContent=(data.sealOk?(data.sealed?'Ledger check passed.':'Ledger not sealed yet. Run /audit once.'):'Ledger check FAILED. Do not edit anything; investigate.')+' Frozen wallets: '+data.frozen.length;$('state').style.borderColor=data.sealOk?'var(--ok)':'var(--red)';draw()}catch(e){$('state').textContent=e.message}}
+Object.keys(views).forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{tab=n;if(data)draw()};$('tabs').append(b)});
+$('q').oninput=()=>data&&draw();
+$('csv').onclick=()=>{if(shown.length){const c=Object.keys(shown[0]);save('marsx-'+tab+'.csv',[c,...shown.map(r=>c.map(k=>r[k]))].map(r=>r.map(cell).join(',')).join('\n'))}};
+$('all').onclick=()=>data&&save('marsx-investigation.json',JSON.stringify({exported:new Date().toISOString(),...data,fraudFlags:flags()},null,1));
+$('add').onclick=async()=>{try{await call('/incident',{note:$('note').value});$('note').value='';await load()}catch(e){$('state').textContent=e.message}};
+firebase.auth().onAuthStateChanged(u=>u?load():$('state').textContent='Sign in to MarsX in this browser first, then reload this page.');
+</script></body></html>
