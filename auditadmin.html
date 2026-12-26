@@ -13,6 +13,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;bord
 <div class="row" id="tabs"></div>
 <div class="row"><input id="q" placeholder="Search wallet ID, order, coins"><button id="csv">Download this table (CSV)</button><button id="all">Download full report (JSON)</button></div>
 <div class="row"><input id="note" placeholder="Describe a security incident"><button id="add">Save incident</button></div>
+<div class="row"><input id="own" placeholder="Owner wallet ID"><input id="tx" placeholder="Stolen transaction IDs"><input id="cid" placeholder="Case ID or wallet ID"><input id="why" placeholder="Reason"></div>
+<div class="row"><button data-a="open">Freeze coins (open case)</button><button data-a="release">Release coins</button><button data-a="return">Return coins to owner</button><button data-a="on">Restrict wallet</button><button data-a="off">Unrestrict wallet</button></div>
 <div class="wrap"><table id="t"></table></div>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -32,7 +34,7 @@ function flags(){const out=[],by={};const add=(rule,wallet,detail)=>out.push({ru
  const un={};data.payments.filter(p=>p.status!=='paid').forEach(p=>un[p.uid]=(un[p.uid]||0)+1);
  for(const w in un)if(un[w]>=5)add('Many unpaid orders',w,un[w]+' orders');return out}
 const views={Transactions:()=>[...data.transactions].sort((a,b)=>b.ts-a.ts),'Fraud flags':flags,Payments:()=>[...data.payments].sort((a,b)=>b.ts-a.ts),
- 'Admin activity':()=>[...data.log.filter(l=>l.type==='admin'),...data.freezeLog.map(f=>({ts:f.ts,detail:(f.on?'Froze ':'Unfroze ')+f.id}))],Incidents:()=>data.log.filter(l=>l.type==='incident')};
+ 'Admin activity':()=>[...data.log.filter(l=>l.type==='admin'),...data.freezeLog.map(f=>({ts:f.ts,detail:(f.on?'Froze ':'Unfroze ')+f.id}))],Cases:()=>Object.entries(data.cases).map(([id,c])=>({id,status:c.status,owner:c.owner,coins:c.coins.map(r=>r.join('-')).join(' '),reason:c.note,appeals:Object.entries(c.appeals||{}).map(([w,a])=>w+': '+a.text).join(' | '),ts:c.ts})),Incidents:()=>data.log.filter(l=>l.type==='incident')};
 function draw(){const q=$('q').value.toLowerCase();shown=views[tab]().map(r=>r.ts?{...r,ts:when(r.ts)}:r).filter(r=>JSON.stringify(r).toLowerCase().includes(q));
  const cols=Object.keys(shown[0]||{}),tb=$('t');tb.textContent='';
  if(!shown.length){tb.insertRow().insertCell().textContent='Nothing here yet';return}
@@ -46,6 +48,9 @@ Object.keys(views).forEach(n=>{const b=document.createElement('button');b.textCo
 $('q').oninput=()=>data&&draw();
 $('csv').onclick=()=>{if(shown.length){const c=Object.keys(shown[0]);save('marsx-'+tab+'.csv',[c,...shown.map(r=>c.map(k=>r[k]))].map(r=>r.map(cell).join(',')).join('\n'))}};
 $('all').onclick=()=>data&&save('marsx-investigation.json',JSON.stringify({exported:new Date().toISOString(),...data,fraudFlags:flags()},null,1));
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.dataset.a,v=i=>$(i).value.trim();
+ if(!confirm(b.textContent+'?'))return;
+ try{if(a==='on'||a==='off')await call('/freeze',{id:v('cid'),on:a==='on'});else await call('/case/'+a,{owner:v('own'),txns:v('tx'),case:v('cid'),note:v('why')});await load()}catch(e){$('state').textContent=e.message}});
 $('add').onclick=async()=>{try{await call('/incident',{note:$('note').value});$('note').value='';await load()}catch(e){$('state').textContent=e.message}};
 firebase.auth().onAuthStateChanged(u=>u?load():$('state').textContent='Sign in to MarsX in this browser first, then reload this page.');
 </script></body></html>
