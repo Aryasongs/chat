@@ -3074,6 +3074,16 @@ ${F('fn','Your First Name')}${F('ln','Your Last Name','text',0)}${F('org','Name 
     onhashchange = route;
     auth.onAuthStateChanged(() => route());
   </script>
+<script>
+/* Back button only for people who came from the MarsX app (help.html?from=marsx) */
+if (new URLSearchParams(location.search).get('from') === 'marsx') {
+  const back = document.createElement('a');
+  back.href = '/app';
+  back.textContent = '‹ Back to MarsX';
+  back.style.cssText = 'display:block;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;font-weight:600;color:#0064e0;background:#fff;border-bottom:1px solid #ececef';
+  document.body.prepend(back);
+}
+</script>
 </body>
 
 </html>
