@@ -3118,20 +3118,41 @@ function track() {
       fraud:['Fraud / scam report','Report scams, fake accounts asking for money, or payment fraud. Include screenshots and transaction details if any.'],
       impersonation:['Impersonation report','Report an account pretending to be you or your business. Include both profile links.']
     };
-    function helpForm(kind){
+    /* per-report questions: [label, type (s=choose, t=text, u=link, d=date), options, required] */
+const YN=['Yes','No','Not sure'];
+const FIELDS={
+ privacy:[['What do you want?','s',['A copy of my data','Correct my data','Delete my data','Withdraw consent','Stop processing','Other privacy concern'],1],['Which data?','s',['Profile','Phone or email','Messages','ID document','Payments','All of it'],1]],
+ appeal:[['Which decision?','s',['Warning','Temporary suspension','Disabled account','Permanent ban','ID verification request','Coin hold'],1],['Why are you appealing?','s',['The decision was a mistake','My account was compromised','I did not break the policy','My identity was misunderstood','The content was misunderstood','Other'],1],['Case reference','t',0,0],['Date of the decision','d',0,0]],
+ business:[['Business type','s',['Individual seller','Company','Partnership or LLP','NGO','Other'],1],['What do you need?','s',['Verified tick','API access','Both'],1],['Legal business name','t',0,1],['Website','u',0,1],['Work email','t',0,1],['GST or Udyam number','t',0,1]],
+ government:[['Request type','s',['User information','Content removal','Data preservation','Emergency disclosure','Other'],1],['Your name and designation','t',0,1],['Agency or department','t',0,1],['Official email','t',0,1],['Case or FIR number','t',0,1],['Legal provision','t',0,1],['Account UID or link','t',0,1]],
+ copyright:[['Claim type','s',['Copyright','Trademark','Counterfeit','Other'],1],['Your relation','s',['I am the owner','I represent the owner'],1],['Link to the reported content','u',0,1],['Link to your original or registration','u',0,1],['Your legal name','t',0,1],['I confirm this claim is true and made in good faith','s',['Yes'],1]],
+ child:[['Concern','s',['Underage account','Grooming or unsafe contact','Sexual content involving a child','Bullying of a child','Child in immediate danger','Other'],1],['Reported account UID or link','t',0,1],['Where did it happen?','s',['Chat','Group','Channel','Updates','Call','Profile'],1],['Date noticed','d',0,0]],
+ fraud:[['Scam type','s',['Money or UPI request','Coin or MRX scam','Fake offer or job','Phishing link or OTP theft','Fake marsX staff','Investment or romance scam','Other'],1],['Did you lose anything?','s',['No','Money','MRX coins','Account access'],1],['Amount lost (if any)','t',0,0],['Transaction ID or UTR','t',0,0],['Scammer UID or phone','t',0,1],['Date it happened','d',0,0]],
+ impersonation:[['Who is being copied?','s',['Me','My business or brand','Someone I know','A public figure','marsX or its staff'],1],['Fake account UID or link','t',0,1],['Real profile link','u',0,1],['What is copied? ','s',['Name','Profile photo','Name and photo','Posts or content','Everything'],1],['Is it asking people for money?','s',YN,1]]
+};
+const WARN={child:'If a child is in danger now, call 112 or Childline 1098. Never copy, forward or upload abusive images; just describe what you saw.',fraud:'Lost money? Call 1930 or report at cybercrime.gov.in as soon as possible. Never share your OTP or PIN.'};
+function helpField([label,type,opts,req],i){
+  const r=req?'required':'';
+  const ctl=type==='s'?`<select id="x${i}" ${r}><option value="">Choose…</option>${opts.map(o=>`<option>${E(o)}</option>`).join('')}</select>`:`<input id="x${i}" type="${type==='d'?'date':type==='u'?'url':'text'}" maxlength="200" ${r}>`;
+  return `<label>${E(label)}${req?' *':''}${ctl}</label>`;
+}
+function helpForm(kind){
       const f=FORMS[kind]; if(!f) return articles();
       const u=auth.currentUser;
       if(!u) return login('Sign in to submit this form');
       document.title=f[0]+' · marsX Help Center';
-      v.innerHTML=topBar('Forms','#articles')+`<form class="pg" id="hf"><h1>${E(f[0])}</h1><p>${E(f[1])}</p>
+      const list=FIELDS[kind]||[];
+      v.innerHTML=topBar('Forms','#articles')+`<form class="pg" id="hf"><h1>${E(f[0])}</h1><p>${E(f[1])}</p>${WARN[kind]?`<p class="note"><b>${E(WARN[kind])}</b></p>`:''}
         <p class="note">Signed in as ${E(u.email||'')} · UID ${E(u.uid)}</p>
-        <label>Subject<input id="hs" required maxlength="140" placeholder="Short summary"></label>
-        <label>Details<textarea id="hd" required maxlength="4000" rows="7" placeholder="Explain clearly. Do not write your OTP, password or API key."></textarea></label>
-        <label>Priority<select id="hp"><option>Normal</option><option>High</option><option>Urgent</option></select></label>
+        ${list.map(helpField).join('')}
+        <label>Describe what happened *<textarea id="hd" required maxlength="2500" rows="6" placeholder="Explain clearly. Do not write your OTP, password or API key."></textarea></label>
+        <label>Priority<select id="hp"><option>Normal</option><option>High</option><option${kind==='child'?' selected':''}>Urgent</option></select></label>
         <p class="err" id="he"></p><button class="cta" type="submit">Submit form</button></form>`;
       $('hf').onsubmit=async e=>{ e.preventDefault(); const b=e.target.querySelector('button'); b.disabled=true; b.textContent='Submitting…';
         const id='MX-T'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
-        try{ await T(id).set({uid:u.uid,email:u.email,app:'MarsX',cat:f[0],pri:$('hp').value,subject:$('hs').value,text:$('hd').value,status:'NEW',ts:Date.now()}); location.hash='t/'+id; }
+        const answers=list.map((x,i)=>$('x'+i).value.trim()?x[0].trim()+': '+$('x'+i).value.trim():'').filter(Boolean);
+        const subject=(f[0]+(list.length?' · '+$('x0').value:'')).slice(0,140);
+        try{ await T(id).set({uid:u.uid,email:u.email,app:'MarsX',cat:f[0],pri:$('hp').value,subject,text:(answers.join('\n')+'\n\n'+$('hd').value).slice(0,4000),status:'NEW',ts:Date.now()}); location.hash='t/'+id; }
         catch(x){ b.disabled=false; b.textContent='Submit form'; $('he').textContent=x.message; } };
       scrollTo(0,0);
     }
