@@ -875,7 +875,7 @@ async function xpCall(path, body) {
   var t = await auth.currentUser.getIdToken();
   var r = await fetch(XP_API + path, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", Authorization: "Bearer " + t }, body: body ? JSON.stringify(body) : undefined });
   var d = await r.json().catch(function () { return {}; });
-  if (!r.ok) throw new Error(d.error || ("Request failed (" + r.status + ")"));
+  if (!r.ok) { var err = new Error(d.error || ("Request failed (" + r.status + ")")); err.status = r.status; throw err; }
   return d;
 }
 function loadCashfree() {
@@ -3630,6 +3630,11 @@ async function doSend(payee, amt, note) {
   if (sendInFlight) return;
   sendInFlight = true;
   var ids = genTxnIds();
+  /* An unconfirmed payment keeps its request ID, so paying the same person the same amount again cannot charge twice. */
+  var pendKey = payee.uid + "|" + amt, pend = lsGet("pendingSend", {});
+  if (pend[pendKey] && Date.now() - pend[pendKey].ts < 864e5) ids.txnId = pend[pendKey].id;
+  else { pend[pendKey] = { id: ids.txnId, ts: Date.now() }; lsSet("pendingSend", pend); }
+  function settled() { var p = lsGet("pendingSend", {}); delete p[pendKey]; lsSet("pendingSend", p); }
   var startedAt = Date.now();
   var body = openSheet("Processing payment",
     '<div style="text-align:center;padding:38px 0"><div class="spin" style="margin:0 auto;width:38px;height:38px;border-color:var(--line);border-top-color:var(--blue)"></div>' +
@@ -3656,6 +3661,7 @@ async function doSend(payee, amt, note) {
       if (/network|fetch|failed/i.test(e.message || "")) resp = await attempt();
       else throw e;
     }
+    settled();
     if (resp && (resp.id || resp.txnId || resp.txId || resp.ref)) {
       receipt.backendId = String(resp.id || resp.txnId || resp.txId || resp.ref);
     }
@@ -3692,11 +3698,14 @@ async function doSend(payee, amt, note) {
     showResultScreen(receipt, payee);
     renderPage();
   } catch (e) {
-    receipt.status = "failed";
-    receipt.reason = plainPayError(e);
+    /* No HTTP status or a server error: the money may or may not have moved. */
+    var unsure = !e.status || e.status >= 500;
+    if (!unsure) settled();
+    receipt.status = unsure ? "unconfirmed" : "failed";
+    receipt.reason = unsure ? "We could not confirm this payment. Check History. Retrying the same amount to the same person within 24 hours will not charge twice." : plainPayError(e);
     saveReceipt(receipt);
-    notifySelf("debit", "Payment failed",
-      "Payment of " + fmt(amt) + " MRX to " + payee.name + " failed — " + receipt.reason,
+    notifySelf("debit", unsure ? "Payment not confirmed" : "Payment failed",
+      "Payment of " + fmt(amt) + " MRX to " + payee.name + (unsure ? ": " : " failed — ") + receipt.reason,
       { txnId: receipt.txnId, peerUid: payee.uid || "" });
     try { if (navigator.vibrate) navigator.vibrate([90, 50, 90]); } catch (e2) {}
     showResultScreen(receipt, payee);
@@ -3729,7 +3738,7 @@ function showResultScreen(receipt, payee) {
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 6.5"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>') +
     "</div>" +
-    "<h2>" + (ok ? "Payment successful" : "Payment failed") + "</h2>" +
+    "<h2>" + (ok ? "Payment successful" : receipt.status === "unconfirmed" ? "Payment not confirmed" : "Payment failed") + "</h2>" +
     '<div class="result-amt">' + fmt(receipt.amount) + " <small>MRX</small></div>" +
     '<div class="result-when">' + esc(resultWhen(receipt.ts)) + "</div>" +
     '<div class="result-payee">' + avatarHtml(receipt.toName,
