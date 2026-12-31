@@ -81,8 +81,11 @@ img{max-width:100%}
 .topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 12px 8px 16px;background:var(--card);border-bottom:1px solid var(--line)}
 .wordmark{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17.5px;letter-spacing:-.4px;flex:1;min-width:0}
 .top-actions{display:flex;align-items:center;gap:2px}
-.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#3c5a99;color:#fff;display:grid;place-items:center;font-weight:600;font-size:16px;flex:none;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar{width:42px;height:42px;border-radius:50%;background:#3c5a99;color:#fff;display:grid;place-items:center;font-weight:600;font-size:16px;flex:none;overflow:hidden;position:relative}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.bal-card .avatar{width:40px;height:40px;font-size:15px;box-shadow:0 0 0 2px rgba(255,255,255,.45);margin-bottom:2px}
+.receipt-avatar{width:64px;height:64px;font-size:24px;margin:0 auto 12px}
+.show-more{display:block;width:100%;padding:14px 16px;min-height:50px;background:var(--card);color:var(--blue-ink);font-weight:600;font-size:14.5px;border-top:1px solid var(--line)}
 .avatar-btn{padding:4px;min-height:44px;border-radius:50%}
 .avatar-btn .avatar{width:34px;height:34px;font-size:13.5px}
 .icon-btn{width:42px;height:42px;border-radius:50%;background:transparent;display:grid;place-items:center;flex:none;color:var(--ink)}
@@ -284,6 +287,7 @@ select.inline{border:0;background:transparent;font-weight:550;color:var(--mut);t
 .qr-box canvas{width:min(248px,70vw);height:auto;image-rendering:pixelated}
 .qr-box b{display:block;font-size:16.5px;font-weight:650;margin-top:14px}
 .qr-box span{color:#5f6368;font-size:13px}
+.qr-box .avatar{width:60px;height:60px;font-size:22px;margin:16px auto 2px;box-shadow:0 0 0 3px #fff,0 2px 10px rgba(11,30,75,.25)}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .btn-row .btn{padding:13px 10px;font-size:15px}
 video.scan{width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;background:#000}
@@ -429,7 +433,7 @@ button.row{cursor:pointer}
 @media print{
   @page{size:A4;margin:13mm}
   body{background:#fff!important;padding:0!important}
-  .wrap,.overlay,.toast{display:none!important}
+  .wrap,.overlay,.toast,.credit-banner,.offline-banner,.result-screen,.pin-screen{display:none!important}
   #printRoot{display:block!important}
   #printRoot .stmt-doc{border:0;border-radius:0;margin:0;font-size:12px}
   #printRoot .stmt-head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -461,6 +465,37 @@ button.row{cursor:pointer}
 .result-actions{display:grid;gap:11px;margin-top:8px}
 .result-powered{text-align:center;color:var(--mut);font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;margin-top:38px}
 .result-powered .rp-brand{display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;letter-spacing:-.3px;text-transform:none;color:var(--ink);margin-top:7px}
+/* Live updates + credit received */
+.live-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#137333;background:#e6f4ea;border-radius:999px;padding:5px 9px;margin-right:2px;white-space:nowrap}
+.live-pill i{width:7px;height:7px;border-radius:50%;background:#1da31d;animation:livePulse 1.8s infinite;flex:none}
+.live-pill.warn{color:#b06000;background:#fef7e0}.live-pill.warn i{background:#f9ab00;animation:none}
+.live-pill.off{color:#a50e0e;background:#fce8e6}.live-pill.off i{background:#d93025;animation:none}
+[data-theme="dark"] .live-pill{background:#17301f;color:#81c995}
+[data-theme="dark"] .live-pill.warn{background:#33270a;color:#fdd663}
+[data-theme="dark"] .live-pill.off{background:#3a1d1b;color:#f28b82}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(29,163,29,.45)}70%{box-shadow:0 0 0 6px rgba(29,163,29,0)}100%{box-shadow:0 0 0 0 rgba(29,163,29,0)}}
+@media(max-width:390px){.live-pill span{display:none}.live-pill{padding:7px}}
+.credit-banner{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:95;width:min(452px,calc(100vw - 24px));display:flex;gap:12px;align-items:center;text-align:left;background:#137333;color:#fff;border-radius:16px;padding:13px 15px;box-shadow:0 10px 28px rgba(0,0,0,.28);animation:bannerIn .3s cubic-bezier(.2,.9,.3,1);min-height:64px}
+.credit-banner.kyc{background:#0b1e4b}
+.credit-banner .cb-ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.credit-banner .cb-ic svg{width:20px;height:20px}
+.credit-banner .cb-mid{flex:1;min-width:0}
+.credit-banner b{display:block;font-size:14.5px;line-height:1.35}
+.credit-banner span.sub{display:block;font-size:12.5px;opacity:.88;margin-top:1px;line-height:1.4}
+.credit-banner .cb-go{font-weight:700;font-size:13px;flex:none}
+@keyframes bannerIn{from{transform:translateX(-50%) translateY(-16px);opacity:0}to{transform:translateX(-50%);opacity:1}}
+.offline-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:94;width:min(452px,calc(100vw - 24px));background:#202124;color:#e8eaed;border-radius:14px;padding:12px 15px;font-size:13.5px;font-weight:550;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.result-icon.credit{background:#1da31d;animation:creditPop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes creditPop{0%{transform:scale(.55);opacity:0}100%{transform:scale(1);opacity:1}}
+.result-amt.credit{color:#137333}
+[data-theme="dark"] .result-amt.credit{color:#81c995}
+.result-block .id-row{display:flex;align-items:center;gap:4px}
+.result-block .id-row span{flex:1;min-width:0}
+.result-block .id-row button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--blue-ink);flex:none}
+.result-block .id-row button svg{width:17px;height:17px}
+.result-block .id-row button:active{background:var(--card2);opacity:1}
+.bal-amt .num.flash{animation:balFlash 1.1s ease}
+@keyframes balFlash{0%{color:#7ee2a0}100%{color:#fff}}
 /* UPI-style PIN full screen */
 .pin-screen{position:fixed;inset:0;z-index:85;background:var(--card);overflow-y:auto}
 .pin-inner{max-width:420px;margin:0 auto;padding:26px 24px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;min-height:100dvh}
@@ -542,12 +577,71 @@ var S = {
   settings: { hideBal: false, theme: "auto", daily: DEFAULT_DAILY, perTx: DEFAULT_PER_TX, appLock: false, accent: "blue", feedback: true },
   favs: [], blocked: [], peerNames: {}, loading: true, deepLink: null,
   account: null, accountError: "", accountBusy: false,
-  directory: null, directoryError: "", directoryBusy: false,
+  directory: null, directoryError: "", directoryBusy: false, directoryAt: 0,
   privacy: { showInDirectory: true }, histView: [],
   config: { announcement: "", maintenance: false, maintenanceMessage: "" },
   pinRec: null, pinLoaded: false, receipts: {}, admin: null, blockedByAdmin: false
 };
 function perTxLimit() { return Math.max(1, Math.floor(Number(S.settings.perTx) || DEFAULT_PER_TX)); }
+/* ---------------- Live updates state ----------------
+   Wallet balance/history come from the points worker (no socket),
+   so MRX Pay polls /wallet every 10s while visible and diffs the
+   history to detect new credits live — no manual refresh needed.
+   KYC / card / config / privacy / block changes arrive instantly
+   through RTDB .on("value") listeners on the user's own records. */
+var LIVE = {
+  started: false, uid: "", timer: null, pollInFlight: false, pollAgain: false,
+  fails: 0, pollCount: 0, lastOk: 0, lastPollStart: 0, state: "live",
+  seenCounts: null, queue: [], seq: 0, showingCredit: false,
+  listeners: [], listenerErrorShown: false, pendingRender: false,
+  eventsBound: false, adminBusy: false
+};
+function txKeyOf(h) {
+  if (!h) return "";
+  var raw = h.id || h.ref || h.reqId || h.txId || h.paymentId;
+  if (raw) return "id:" + String(raw);
+  return [h.out ? "out" : "in", h.peer || "", h.amt || 0, h.ts || 0, h.pack || "", h.coins || ""].join("|");
+}
+/* Multiset diff: identical entries (same peer/amount/time) are
+   counted, so a second identical credit still shows, while the
+   same history polled again shows nothing twice. First call
+   (seenCounts null) only seeds — old credits never pop up. */
+function diffHistory(seenCounts, history) {
+  var counts = {}, list = history || [];
+  list.forEach(function (h) { var k = txKeyOf(h); counts[k] = (counts[k] || 0) + 1; });
+  if (!seenCounts) return { newEntries: [], counts: counts, seeded: true };
+  var remaining = {};
+  Object.keys(counts).forEach(function (k) { remaining[k] = Math.max(0, counts[k] - (seenCounts[k] || 0)); });
+  var fresh = [];
+  list.forEach(function (h) {
+    var k = txKeyOf(h);
+    if (remaining[k] > 0) { remaining[k]--; fresh.push(h); }
+  });
+  return { newEntries: fresh, counts: counts, seeded: false };
+}
+function isCreditEntry(h) { return !!h && !h.out && Number(h.amt || 0) > 0; }
+function liveNextDelay(fails) {
+  fails = Math.max(0, Math.min(3, fails || 0));
+  return Math.min(60000, 10000 * Math.pow(2, fails));
+}
+function liveBusyFlags(f) {
+  f = f || {};
+  return !!(f.pin || f.overlay || f.result || f.sending || f.showing);
+}
+/* Deterministic 12-digit reference for history entries the backend
+   gave no ID for — same value on credit screen, receipt, history
+   and statement, never re-invented per view. */
+function derivedReference(h) {
+  h = h || {};
+  var seed = String(h.ts || "") + "|" + String(h.amt || 0) + "|" + String(h.peer || "") + "|" + String(h.pack || "") + "|" + (h.out ? "out" : "in");
+  var x = 0x811c9dc5, out = "";
+  for (var i = 0; i < 12; i++) {
+    for (var j = 0; j < seed.length; j++) { x ^= seed.charCodeAt(j) + i; x = Math.imul(x, 0x01000193) >>> 0; }
+    out += String(x % 10);
+  }
+  if (out.charAt(0) === "0") out = "1" + out.slice(1);
+  return out;
+}
 var $ = function (s, r) { return (r || document).querySelector(s); };
 var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
 var fmt = function (n) { return Number(n || 0).toLocaleString("en-IN"); };
@@ -556,6 +650,16 @@ function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add(
 function uidKey() { return S.user ? S.user.uid : "anon"; }
 function lsGet(k, d) { try { var v = localStorage.getItem("mrxpay_" + k + "_" + uidKey()); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem("mrxpay_" + k + "_" + uidKey(), JSON.stringify(v)); } catch (e) {} }
+/* Favourites/blocked are stored on-device, but MarsX profile photos
+   are large data: URLs — storing them would blow the localStorage
+   quota. Persist identity only; the photo is backfilled live from
+   the MarsX profile (users/<uid>.photo) on every load. */
+function persistPeople(key, list) {
+  lsSet(key, (list || []).map(function (p) {
+    return { uid: p.uid, name: p.name, uidNum: p.uidNum || "",
+      photo: (p.photo && String(p.photo).indexOf("data:") !== 0) ? p.photo : "" };
+  }));
+}
 
 /* ---------------- SVG icons (no emoji) ---------------- */
 var I = {
@@ -608,12 +712,79 @@ var I = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>'
 };
 var AV_COLORS = ["#3c5a99","#7b4b94","#137333","#b06000","#c5221f","#00796b","#5e35b1","#ad1457","#00695c","#455a64"];
-function avatarHtml(name, photo, cls) {
-  if (photo) return '<div class="avatar ' + (cls || "") + '"><img src="' + esc(photo) + '" alt=""></div>';
+function avatarColor(name) {
   var h = 0, str = String(name || "?");
   for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
-  return '<div class="avatar ' + (cls || "") + '" style="background:' + AV_COLORS[h % AV_COLORS.length] + '">' + esc(initials(name)) + "</div>";
+  return AV_COLORS[h % AV_COLORS.length];
 }
+/* ---- MarsX profile pictures (DPs) ----
+   In the MarsX app the profile photo lives at users/<uid>.photo as
+   a data: URL (JPEG, sometimes GIF for animated DPs), written when
+   the profile is saved. Large data: URLs in <img> are unreliable
+   on iOS Safari, so — exactly like the MarsX app's dpSrc — MRX Pay
+   converts each data: URL to a cached Blob object URL for display,
+   falls back to the raw data: URL if the Blob fails, and finally
+   to the coloured initials avatar. A broken photo never shows a
+   broken-image icon. https: photo URLs are used as-is. */
+function validPhoto(photo) {
+  if (typeof photo !== "string") return "";
+  photo = photo.trim();
+  if (/^data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+/=\s]+$/i.test(photo)) return photo;
+  if (/^https?:\/\/[^\s"'<>]+$/i.test(photo)) return photo;
+  return "";
+}
+var DP_CACHE = new Map(); /* photo string -> {id, raw, url} */
+var DP_BY_ID = {};
+var DP_SEQ = 0, DP_CACHE_MAX = 160;
+function dpEntry(photo) {
+  photo = validPhoto(photo);
+  if (!photo) return null;
+  var hit = DP_CACHE.get(photo);
+  if (hit) { DP_CACHE.delete(photo); DP_CACHE.set(photo, hit); return hit; }
+  var entry = { id: ++DP_SEQ, raw: photo, url: photo };
+  if (photo.indexOf("data:") === 0) {
+    try {
+      var comma = photo.indexOf(",");
+      var mime = (photo.slice(5, comma).split(";")[0] || "image/jpeg").toLowerCase();
+      var bin = atob(photo.slice(comma + 1).replace(/\s/g, ""));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      entry.url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    } catch (e) { entry.url = photo; /* raw data: URL fallback */ }
+  }
+  DP_CACHE.set(photo, entry);
+  DP_BY_ID[entry.id] = entry;
+  while (DP_CACHE.size > DP_CACHE_MAX) {
+    var oldestKey = DP_CACHE.keys().next().value;
+    if (oldestKey === photo) break;
+    var old = DP_CACHE.get(oldestKey);
+    DP_CACHE.delete(oldestKey);
+    delete DP_BY_ID[old.id];
+    if (old.url.indexOf("blob:") === 0) { try { URL.revokeObjectURL(old.url); } catch (e) {} }
+  }
+  return entry;
+}
+function avatarHtml(name, photo, cls) {
+  var entry = dpEntry(photo);
+  var html = '<div class="avatar ' + (cls || "") + '" style="background:' + avatarColor(name) + '" aria-hidden="true">' + esc(initials(name));
+  if (entry) {
+    html += '<img class="avatar-img" data-dp="' + entry.id + '" src="' + esc(entry.url) +
+      '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
+  }
+  return html + "</div>";
+}
+/* Photo load failure: Blob URL -> raw data: URL -> initials. */
+document.addEventListener("error", function (e) {
+  var img = e.target;
+  if (!img || !img.classList || !img.classList.contains("avatar-img")) return;
+  var entry = DP_BY_ID[img.getAttribute("data-dp")];
+  if (entry && !img.dataset.rawTried && img.src.indexOf("blob:") === 0 && entry.raw.indexOf("data:") === 0) {
+    img.dataset.rawTried = "1";
+    img.src = entry.raw;
+    return;
+  }
+  img.remove(); /* coloured initials behind the img show through */
+}, true);
 /* ---------------- Backend calls ---------------- */
 async function xpCall(path, body) {
   var t = await auth.currentUser.getIdToken();
@@ -635,7 +806,11 @@ function profileName(p) {
   n = String(n).trim();
   return n || "MarsX user";
 }
-function profilePhoto(p) { p = p || {}; return p.photo || p.photoURL || p.avatar || p.profilePic || ""; }
+function profilePhoto(p) {
+  p = p || {};
+  /* MarsX writes users/<uid>.photo; the rest are defensive variants. */
+  return validPhoto(p.photo || p.photoURL || p.avatar || p.profilePic || p.image || p.profilePicture || p.picture || p.dp || "");
+}
 function profileUidNum(p) {
   p = p || {};
   /* uidNum may be a number or a string with a leading zero — always
@@ -654,7 +829,116 @@ function personSub(p) {
 async function fetchProfile(uid) {
   var snap = await db.ref("users/" + uid).once("value");
   var p = snap.val() || {};
-  return { uid: uid, name: profileName(p), photo: profilePhoto(p), uidNum: profileUidNum(p), email: p.email || "" };
+  var prof = { uid: uid, name: profileName(p), photo: profilePhoto(p), uidNum: profileUidNum(p), email: p.email || "" };
+  if (!S.user || uid !== S.user.uid) cacheProfile(uid, prof, true);
+  return prof;
+}
+/* ---- Profile cache: one place every screen reads name + photo ----
+   S.peerNames is the in-memory cache (uid -> {name, photo, uidNum}).
+   cacheProfile keeps favourites, blocked and the directory in sync
+   so a photo fetched anywhere shows everywhere. Photos are never
+   written to localStorage (data: URLs are too large). */
+function cacheProfile(uid, prof, authoritative) {
+  if (!uid || !prof) return false;
+  var prev = S.peerNames[uid] || {};
+  var next = {
+    name: prof.name || "MarsX user",
+    photo: validPhoto(prof.photo || ""),
+    uidNum: prof.uidNum ? String(prof.uidNum) : ""
+  };
+  /* A partial record must not downgrade a known name / MarsX ID.
+     Photo: an authoritative fresh read may clear it (DP removed in
+     MarsX); a partial/known record may not. */
+  if (next.name === "MarsX user" && prev.name && prev.name !== "MarsX user") next.name = prev.name;
+  if (!next.uidNum && prev.uidNum) next.uidNum = String(prev.uidNum);
+  if (!next.photo && prev.photo && !authoritative) next.photo = prev.photo;
+  var changed = prev.name !== next.name || (prev.photo || "") !== next.photo ||
+    String(prev.uidNum || "") !== next.uidNum;
+  S.peerNames[uid] = next;
+  [S.favs, S.blocked].forEach(function (list) {
+    (list || []).forEach(function (p) {
+      if (p.uid !== uid) return;
+      if (next.photo || authoritative) p.photo = next.photo;
+      if (next.name !== "MarsX user") p.name = next.name;
+      if (next.uidNum) p.uidNum = next.uidNum;
+    });
+  });
+  if (S.directory) S.directory.forEach(function (p) {
+    if (p.uid !== uid) return;
+    if (next.photo || authoritative) p.photo = next.photo;
+    if (next.name !== "MarsX user") p.name = next.name;
+    if (next.uidNum) p.uidNum = next.uidNum;
+  });
+  return changed;
+}
+function knownPerson(uid) {
+  if (!uid) return null;
+  if (S.peerNames[uid]) return Object.assign({ uid: uid }, S.peerNames[uid]);
+  var hit = (S.directory || []).filter(function (p) { return p.uid === uid; })[0] ||
+    S.favs.filter(function (p) { return p.uid === uid; })[0] ||
+    S.blocked.filter(function (p) { return p.uid === uid; })[0];
+  return hit ? Object.assign({}, hit) : null;
+}
+/* Fill any missing photo/name/ID on a person object from the cache,
+   so stored favourites and old payee objects show the real DP. */
+function backfillPerson(p) {
+  if (!p || !p.uid) return p;
+  var known = knownPerson(p.uid);
+  if (!known) return p;
+  if (!p.photo && known.photo) p.photo = known.photo;
+  if ((!p.name || p.name === "MarsX user") && known.name) p.name = known.name;
+  if (!p.uidNum && known.uidNum) p.uidNum = known.uidNum;
+  return p;
+}
+var profileFetchBusy = {}, profileTried = {};
+/* Fetch MarsX profiles (name + DP) for uids whose photo is not in
+   the cache yet, then call onUpdate once if anything changed.
+   Users with no DP are not refetched more than once per 5 minutes. */
+function ensureProfiles(uids, onUpdate, force) {
+  if (!db || !S.user) return Promise.resolve(false);
+  var want = [], changed = false;
+  (uids || []).forEach(function (uid) {
+    if (!uid || uid === S.user.uid || want.indexOf(uid) > -1) return;
+    var known = S.peerNames[uid];
+    if (known && known.photo && !force) return;
+    var local = knownPerson(uid);
+    if (local && local.photo && !force) {
+      if (cacheProfile(uid, local)) changed = true;
+      return;
+    }
+    if (!force && profileTried[uid] && Date.now() - profileTried[uid] < 5 * 60 * 1000) return;
+    want.push(uid);
+  });
+  if (changed && onUpdate) onUpdate();
+  if (!want.length) return Promise.resolve(changed);
+  var jobs = want.map(function (uid) {
+    if (!profileFetchBusy[uid]) {
+      profileTried[uid] = Date.now();
+      profileFetchBusy[uid] = fetchProfile(uid).then(function () {
+        delete profileFetchBusy[uid];
+        return true; /* fetchProfile already updated the cache */
+      }).catch(function () {
+        delete profileFetchBusy[uid];
+        return false;
+      });
+    }
+    return profileFetchBusy[uid];
+  });
+  return Promise.all(jobs).then(function (rs) {
+    var any = changed || rs.some(function (r) { return r; });
+    if (any && onUpdate) onUpdate();
+    return any;
+  });
+}
+/* Swap avatar imgs inside already-rendered rows once photos arrive,
+   without re-rendering (keeps scroll, focus and typed input). */
+function refreshRowAvatars(container, attr) {
+  if (!container) return;
+  container.querySelectorAll("[" + attr + "]").forEach(function (b) {
+    var p = knownPerson(b.getAttribute(attr));
+    var av = b.querySelector(".avatar");
+    if (p && av) av.outerHTML = avatarHtml(p.name, p.photo);
+  });
 }
 /* ---------------- MarsX ID self-heal ----------------
    In the MarsX app, users/<uid>.uidNum is only written when the user
@@ -859,26 +1143,533 @@ async function resolvePayee(q) {
   if (S.user && uid === S.user.uid) throw new Error("You cannot pay yourself");
   await checkRecipientFrozen(uid);
   var prof = await fetchProfileSafe(uid, { uidNum: /^\d{4,9}$/.test(digits) ? digits : "" });
+  /* Keep the recipient's MarsX profile picture in the cache so the
+     confirm, PIN, result, history and people screens all show it. */
+  cacheProfile(uid, prof, !prof.profileError);
+  if (!prof.photo) backfillPerson(prof);
   prof.via = via;
   /* Attach handle if we have it, for the confirm / PIN / result screens. */
   if (/^[^\s@]+@mrxpay$/i.test(q)) prof.handle = q.toLowerCase();
   else if (prof.uidNum) prof.handle = prof.uidNum + "@mrxpay";
   return prof;
 }
-async function refreshWallet() {
+async function refreshWallet(opts) {
+  opts = opts || {};
+  var uid = S.user && S.user.uid;
+  var prevBalance = S.wallet.balance;
   var w = await xpCall("/wallet");
-  S.wallet = { balance: w.balance || 0, history: w.history || [], tier: w.tier || "", plus: !!w.plus, frozen: !!w.frozen, cases: w.cases || [] };
+  if (uid && (!S.user || S.user.uid !== uid)) return { newCredits: 0, stale: true };
+  var history = w.history || [];
+  var diff = diffHistory(LIVE.seenCounts, history);
+  LIVE.seenCounts = diff.counts;
+  S.wallet = { balance: w.balance || 0, history: history, tier: w.tier || "", plus: !!w.plus, frozen: !!w.frozen, cases: w.cases || [] };
   resolvePeerNames();
+  var credits = diff.newEntries.filter(isCreditEntry);
+  /* New incoming MRX -> credit screen (queued behind PIN/payment
+     flows). Own Add Coins flow suppresses it — that screen already
+     confirms the purchase; the entry is still marked seen. */
+  if (credits.length && !opts.suppressCredit && !diff.seeded) {
+    queueCredits(credits.slice().reverse(), S.wallet.balance);
+  }
+  if (!diff.seeded && (prevBalance !== S.wallet.balance || diff.newEntries.length)) {
+    liveRenderPage(prevBalance);
+  }
+  return { newCredits: (diff.seeded || opts.suppressCredit) ? 0 : credits.length, seeded: diff.seeded };
 }
-async function resolvePeerNames() {
-  var peers = {};
-  S.wallet.history.forEach(function (h) { if (h.peer && !S.peerNames[h.peer]) peers[h.peer] = 1; });
-  Object.keys(peers).forEach(function (uid) {
-    db.ref("users/" + uid).once("value").then(function (s) {
-      var p = s.val() || {}; S.peerNames[uid] = { name: profileName(p), photo: profilePhoto(p), uidNum: profileUidNum(p) };
-      if (S.page === "home" || S.page === "history") renderPage();
-    }).catch(function () {});
+/* ---------------- Live engine: polling, queue, listeners ---------------- */
+function liveFlowBusy() {
+  return liveBusyFlags({
+    pin: !!$("#pinScreen"), overlay: !!$("#overlay"),
+    result: !!$("#resultScreen"), sending: sendInFlight,
+    showing: LIVE.showingCredit
   });
+}
+function userTyping() {
+  var a = document.activeElement;
+  if (!a) return false;
+  var tag = (a.tagName || "").toUpperCase();
+  if (tag === "TEXTAREA" || tag === "SELECT") return true;
+  return tag === "INPUT" && a.type !== "checkbox" && a.type !== "radio" && a.type !== "file";
+}
+function liveRenderPage(prevBalance) {
+  if (!S.user || !$("#page")) return;
+  if (liveFlowBusy() || userTyping()) { LIVE.pendingRender = true; return; }
+  LIVE.pendingRender = false;
+  var y = window.scrollY || 0;
+  renderPage();
+  window.scrollTo(0, y);
+  if (prevBalance != null && prevBalance !== S.wallet.balance && S.page === "home" && !S.settings.hideBal) {
+    animateBalance(prevBalance, S.wallet.balance);
+  }
+}
+function animateBalance(from, to) {
+  var el = $(".bal-amt .num");
+  if (!el) return;
+  el.classList.add("flash");
+  var t0 = null, dur = 750;
+  function step(ts) {
+    if (!document.body.contains(el)) return;
+    if (!t0) t0 = ts;
+    var k = Math.min(1, (ts - t0) / dur);
+    var eased = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(Math.round(from + (to - from) * eased));
+    if (k < 1) requestAnimationFrame(step);
+    else el.textContent = fmt(to);
+  }
+  requestAnimationFrame(step);
+}
+function setLiveState(state) {
+  LIVE.state = state;
+  var pill = $("#livePill");
+  if (!pill) return;
+  pill.className = "live-pill" + (state === "offline" ? " off" : state === "reconnecting" ? " warn" : "");
+  var label = pill.querySelector("span");
+  if (label) label.textContent = state === "offline" ? "Offline" : state === "reconnecting" ? "Reconnecting…" : "Live";
+  pill.setAttribute("aria-label", state === "live" ? "Live updates on" : label ? label.textContent : state);
+}
+function showOfflineBanner(on) {
+  var el = $("#offlineBanner");
+  if (on && !el && S.user) {
+    el = document.createElement("div");
+    el.className = "offline-banner"; el.id = "offlineBanner";
+    el.textContent = "You are offline — MRX Pay will sync automatically when the connection returns.";
+    document.body.appendChild(el);
+  } else if (!on && el) el.remove();
+}
+function scheduleLivePoll(delay) {
+  clearTimeout(LIVE.timer);
+  if (!LIVE.started) return;
+  LIVE.timer = setTimeout(function () { pollWallet("timer"); }, delay == null ? liveNextDelay(LIVE.fails) : delay);
+}
+async function pollWallet(reason) {
+  if (!LIVE.started || !S.user) return;
+  if (LIVE.pollInFlight) { LIVE.pollAgain = true; return; }
+  if (document.hidden && reason === "timer") { scheduleLivePoll(10000); return; }
+  if (!navigator.onLine) { setLiveState("offline"); showOfflineBanner(true); scheduleLivePoll(10000); return; }
+  LIVE.pollInFlight = true;
+  LIVE.lastPollStart = Date.now();
+  var uid = S.user.uid;
+  try {
+    await refreshWallet();
+    if (S.user && S.user.uid === uid) {
+      LIVE.fails = 0; LIVE.lastOk = Date.now(); LIVE.pollCount++;
+      setLiveState("live"); showOfflineBanner(false);
+      if (LIVE.pollCount % 3 === 0) syncLiveRecords();
+      refreshAdminLive();
+    }
+  } catch (e) {
+    if (S.user && S.user.uid === uid) {
+      LIVE.fails++;
+      setLiveState(navigator.onLine ? "reconnecting" : "offline");
+    }
+  } finally {
+    LIVE.pollInFlight = false;
+    if (LIVE.started && S.user && S.user.uid === uid) {
+      scheduleLivePoll(liveNextDelay(LIVE.fails));
+      if (LIVE.pollAgain) { LIVE.pollAgain = false; setTimeout(function () { pollWallet("again"); }, 300); }
+    }
+  }
+}
+function livePollNow(reason) {
+  if (!LIVE.started || !S.user || document.hidden) return;
+  if (Date.now() - LIVE.lastPollStart < 2000 && reason !== "online") return;
+  clearTimeout(LIVE.timer);
+  pollWallet(reason || "now");
+}
+/* Fallback sync for records whose listener was denied: KYC, config,
+   block and (if approved but missing) card/account, every ~30s. */
+async function syncLiveRecords() {
+  if (!S.user) return;
+  var prevKyc = S.kyc.status;
+  var prevConfig = JSON.stringify(S.config);
+  try { await loadKyc(); } catch (e) {}
+  if (S.kyc.status !== prevKyc) onKycStatusChanged(prevKyc, S.kyc.status);
+  try { await loadConfig(); } catch (e) {}
+  if (JSON.stringify(S.config) !== prevConfig) liveRenderPage();
+  try { await loadOwnBlock(); } catch (e) {}
+  if (S.kyc.status === "approved" && !S.account && !S.accountBusy) {
+    try { await loadAccount(); liveRenderPage(); } catch (e) {}
+  }
+}
+async function refreshAdminLive() {
+  if (!isAdmin() || LIVE.adminBusy || userTyping()) return;
+  var tab = S.adminTab || "dashboard";
+  if (tab !== "dashboard" && tab !== "kyc") return;
+  if (!$("#adminBody") || !$("#adminTabs")) return;
+  LIVE.adminBusy = true;
+  try {
+    var data = await loadAdminData();
+    var el = $("#adminBody");
+    if (!el || !$("#adminTabs") || (S.adminTab || "dashboard") !== tab) return;
+    var sheet = $(".sheet");
+    var st = sheet ? sheet.scrollTop : 0;
+    if (tab === "kyc") {
+      var onBtn = el.querySelector("[data-kf].on");
+      renderAdminKyc(el, onBtn ? onBtn.dataset.kf : "all");
+    } else renderAdminDashboard(el, data);
+    if (sheet) sheet.scrollTop = st;
+  } catch (e) { /* next poll retries */ }
+  finally { LIVE.adminBusy = false; }
+}
+/* ---- Credit queue: never interrupt PIN / payment / forms ---- */
+async function buildCreditItem(h, newBalance) {
+  var senderName = "", senderPhoto = "", senderSub = "";
+  if (h.peer) {
+    var known = S.peerNames[h.peer] || {};
+    var prof = await Promise.race([
+      fetchProfileSafe(h.peer, known),
+      new Promise(function (res) { setTimeout(function () { res(null); }, 2500); })
+    ]);
+    if (prof && prof.name && prof.name !== "MarsX user") {
+      senderName = prof.name; senderPhoto = prof.photo || "";
+      senderSub = prof.uidNum ? "MarsX ID " + prof.uidNum : "MarsX user";
+      cacheProfile(h.peer, prof, !prof.profileError);
+      if (!senderPhoto) senderPhoto = (knownPerson(h.peer) || {}).photo || "";
+    } else {
+      senderName = known.name || "MarsX user";
+      senderPhoto = known.photo || "";
+      senderSub = known.uidNum ? "MarsX ID " + known.uidNum : "MarsX user";
+    }
+  } else {
+    senderName = txLabel(h);
+    senderSub = "MarsX coins credit";
+  }
+  return {
+    kind: "credit", seq: ++LIVE.seq, h: h,
+    amount: Number(h.amt || 0), ts: h.ts || Date.now(),
+    senderName: senderName, senderPhoto: senderPhoto, senderSub: senderSub,
+    note: h.note || "", txnId: paymentIdOf(h), reference: referenceOf(h),
+    newBalance: newBalance, feedbackDone: false
+  };
+}
+async function queueCredits(entries, newBalance) {
+  var uid = S.user && S.user.uid;
+  var items = await Promise.all(entries.map(function (h) { return buildCreditItem(h, newBalance); }));
+  if (!S.user || S.user.uid !== uid) return;
+  items.forEach(function (item) {
+    LIVE.queue.push(item);
+    notifyCredit(item);
+    if (!document.hidden && !item.feedbackDone) { item.feedbackDone = true; playFeedback(); }
+  });
+  updateCreditBanner();
+  maybeShowQueuedCredit();
+}
+function notifyCredit(item) {
+  if (!document.hidden) return;
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    var n = new Notification("MRX Pay — payment received", {
+      body: "Received " + fmt(item.amount) + " MRX from " + item.senderName,
+      tag: "mrx-credit-" + item.seq
+    });
+    n.onclick = function () { try { window.focus(); } catch (e) {} n.close(); maybeShowQueuedCredit(); };
+  } catch (e) {}
+}
+function creditBannerEl() {
+  var el = $("#creditBanner");
+  if (el) return el;
+  el = document.createElement("button");
+  el.className = "credit-banner"; el.id = "creditBanner"; el.type = "button";
+  el.addEventListener("click", function () {
+    var first = LIVE.queue[0];
+    if (!first) { updateCreditBanner(); return; }
+    if ($("#pinScreen")) { toast("Payment received — it will open after PIN entry"); return; }
+    if (first.kind === "kyc") {
+      LIVE.queue.shift(); updateCreditBanner();
+      promptPinAfterKyc();
+      return;
+    }
+    LIVE.queue.shift();
+    hideCreditBanner();
+    showCreditScreen(first);
+  });
+  document.body.appendChild(el);
+  return el;
+}
+function hideCreditBanner() {
+  var el = $("#creditBanner");
+  if (el) el.remove();
+}
+function updateCreditBanner() {
+  var first = LIVE.queue[0];
+  if (!first || !S.user || LIVE.showingCredit) { hideCreditBanner(); return; }
+  if (first.kind === "credit" && !liveFlowBusy() && !document.hidden) { hideCreditBanner(); return; }
+  var el = creditBannerEl();
+  el.className = "credit-banner" + (first.kind === "kyc" ? " kyc" : "");
+  var more = LIVE.queue.length > 1 ? " · " + LIVE.queue.length + " updates" : "";
+  if (first.kind === "kyc") {
+    el.innerHTML = '<span class="cb-ic">' + I.shield + '</span><span class="cb-mid"><b>KYC approved — sending is unlocked</b>' +
+      '<span class="sub">Your card, account number and payment handle are being issued live.' + esc(more) + '</span></span><span class="cb-go">Set PIN</span>';
+  } else {
+    el.innerHTML = '<span class="cb-ic">' + I.request + '</span><span class="cb-mid"><b>Received ' + fmt(first.amount) + " MRX from " + esc(first.senderName) + "</b>" +
+      '<span class="sub">MRX credited to your balance' + esc(more) + '</span></span><span class="cb-go">View</span>';
+  }
+}
+function maybeShowQueuedCredit() {
+  if (!S.user) return;
+  if (LIVE.pendingRender && !liveFlowBusy() && !userTyping()) liveRenderPage();
+  var first = LIVE.queue[0];
+  if (!first) { hideCreditBanner(); return; }
+  if (first.kind === "kyc" && !liveFlowBusy() && !document.hidden) {
+    updateCreditBanner();
+    setTimeout(promptPinAfterKyc, 600);
+    return;
+  }
+  if (liveFlowBusy() || document.hidden) { updateCreditBanner(); return; }
+  LIVE.queue.shift();
+  hideCreditBanner();
+  showCreditScreen(first);
+}
+function queueKycNotice() {
+  LIVE.queue.push({ kind: "kyc", seq: ++LIVE.seq });
+  playFeedback();
+  updateCreditBanner();
+  setTimeout(function () {
+    /* Auto-dismiss the banner; PIN prompt still follows if needed. */
+    var idx = LIVE.queue.findIndex(function (q) { return q.kind === "kyc"; });
+    if (idx > -1 && !liveFlowBusy()) { LIVE.queue.splice(idx, 1); updateCreditBanner(); maybeShowQueuedCredit(); }
+  }, 9000);
+  setTimeout(promptPinAfterKyc, 1400);
+}
+async function promptPinAfterKyc() {
+  if (!S.user || S.kyc.status !== "approved" || LIVE.pinPrompting) return;
+  LIVE.pinPrompting = true;
+  try {
+    if (!S.pinLoaded) { try { await loadPin(); } catch (e) {} }
+    if (hasPin() || liveFlowBusy() || document.hidden) return;
+    await ensurePinSet();
+  } finally { LIVE.pinPrompting = false; }
+}
+function onKycStatusChanged(prev, next) {
+  if (prev === next) return;
+  var titleEl = $(".sheet-head h3");
+  var title = titleEl ? titleEl.textContent : "";
+  if (next === "approved") {
+    loadAccount().then(function () {
+      liveRenderPage();
+      if (/KYC|Complete KYC/.test(title) && $("#overlay")) openKyc();
+    });
+    queueKycNotice();
+  } else {
+    if (next === "rejected" || next === "revoked") {
+      toast("KYC " + next + (S.kyc.reason ? ": " + S.kyc.reason : ""));
+      if (/KYC|Complete KYC/.test(title) && $("#overlay")) openKyc();
+    }
+    liveRenderPage();
+  }
+}
+/* ---- Credit received screen (Paytm-layout family, MRX branding) ---- */
+function showCreditScreen(item) {
+  var old = $("#creditScreen"); if (old) old.remove();
+  LIVE.showingCredit = true;
+  if (!item.feedbackDone) {
+    item.feedbackDone = true;
+    playFeedback();
+    if (S.settings.feedback) { try { if (navigator.vibrate) navigator.vibrate([70, 40, 70]); } catch (e) {} }
+  }
+  var creditedTo = S.account && S.account.accountNumber
+    ? "MRX Pay account " + maskAccount(S.account.accountNumber)
+    : "MarsX coin balance" + (S.profile.uidNum ? " · MarsX ID " + S.profile.uidNum : "");
+  var el = document.createElement("div");
+  el.className = "result-screen"; el.id = "creditScreen";
+  el.innerHTML = '<div class="result-inner">' +
+    '<div class="result-icon credit">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 6.5"/></svg></div>' +
+    "<h2>Payment received</h2>" +
+    '<div class="result-amt credit">+' + fmt(item.amount) + " <small>MRX</small></div>" +
+    '<div class="result-when">' + esc(resultWhen(item.ts)) + " · MRX credited</div>" +
+    '<div class="result-block" style="margin-bottom:14px"><b>From</b></div>' +
+    '<div class="result-payee">' + avatarHtml(item.senderName, item.senderPhoto) +
+    "<div><b>" + esc(item.senderName) + "</b><span>" + esc(item.senderSub) + "</span></div></div>" +
+    '<div class="result-block"><b>Credited to</b><span>' + esc(creditedTo) + "</span></div>" +
+    (item.newBalance != null ? '<div class="result-block"><b>New balance</b><span>' + fmt(item.newBalance) + " MRX</span></div>" : "") +
+    (item.note ? '<div class="result-block"><b>Note</b><span>' + esc(item.note) + "</span></div>" : "") +
+    '<div class="result-block"><b>MRX Transaction ID</b><div class="id-row"><span class="mono">' + esc(item.txnId) + '</span><button id="crCopyTxn" aria-label="Copy transaction ID">' + I.copy + "</button></div></div>" +
+    '<div class="result-block"><b>MRX Reference Number</b><div class="id-row"><span>' + esc(item.reference) + '</span><button id="crCopyRef" aria-label="Copy reference number">' + I.copy + "</button></div></div>" +
+    '<div class="result-actions">' +
+    '<button class="btn" id="crDone">Done</button>' +
+    '<button class="btn ghost" id="crHistory">View history</button>' +
+    '<button class="btn ghost" id="crShare">' + I.share + "Share receipt</button>" +
+    "</div>" +
+    '<div class="result-powered">Powered by<div class="rp-brand"><span class="logo-mark">M</span>MarsX</div>' +
+    '<div style="letter-spacing:.4px;text-transform:none;font-weight:500;margin-top:10px">MRX coins are not cash and cannot be withdrawn.</div></div>' +
+    "</div>";
+  document.body.appendChild(el);
+  el.scrollTop = 0;
+  function closeCredit(showNext) {
+    el.remove();
+    LIVE.showingCredit = false;
+    if (showNext) { liveRenderPage(); maybeShowQueuedCredit(); }
+    else updateCreditBanner();
+  }
+  el.querySelector("#crDone").addEventListener("click", function () { closeCredit(true); });
+  el.querySelector("#crHistory").addEventListener("click", function () {
+    closeCredit(false);
+    S.page = "history"; S.histFilter = "all";
+    renderPage(); window.scrollTo(0, 0);
+    updateCreditBanner();
+  });
+  el.querySelector("#crCopyTxn").addEventListener("click", function () { copyText(item.txnId, "Transaction ID copied"); });
+  el.querySelector("#crCopyRef").addEventListener("click", function () { copyText(item.reference, "Reference number copied"); });
+  el.querySelector("#crShare").addEventListener("click", function () {
+    shareText("MRX Pay receipt",
+      "Received " + fmt(item.amount) + " MRX from " + item.senderName +
+      (item.senderSub ? " (" + item.senderSub + ")" : "") + " on " + resultWhen(item.ts) +
+      " via MRX Pay. MRX Transaction ID: " + item.txnId + " · Reference Number: " + item.reference,
+      PAY_URL);
+  });
+}
+/* ---- RTDB realtime listeners on own records ---- */
+function liveListenerError(label) {
+  return function (err) {
+    if (!LIVE.listenerErrorShown) {
+      LIVE.listenerErrorShown = true;
+      toast("Live " + label + " updates are limited (" + ((err && (err.code || err.message)) || "permission denied") + "). Balance still refreshes automatically every 10 seconds.");
+    }
+  };
+}
+function startLiveListeners(uid) {
+  if (!db) return;
+  function listen(path, label, handler) {
+    var ref = db.ref(path);
+    ref.on("value", handler, liveListenerError(label));
+    LIVE.listeners.push({ ref: ref, handler: handler });
+  }
+  /* Own MarsX profile: name / profile picture changed in the main
+     MarsX app shows here live, without refresh. */
+  listen("users/" + uid, "profile", function (snap) {
+    if (!S.user || S.user.uid !== uid) return;
+    var p = snap.val() || {};
+    var next = {
+      name: profileName(p),
+      photo: profilePhoto(p),
+      uidNum: profileUidNum(p) || S.profile.uidNum || "",
+      email: p.email || S.profile.email || ""
+    };
+    if (next.name === "MarsX user" && S.user.email) next.name = S.user.email.split("@")[0];
+    var changed = next.name !== S.profile.name || next.photo !== (S.profile.photo || "") ||
+      String(next.uidNum) !== String(S.profile.uidNum || "");
+    S.profile = Object.assign({}, S.profile, next);
+    if (!changed) return;
+    var btn = $("#profileBtn");
+    if (btn) btn.innerHTML = avatarHtml(S.profile.name, S.profile.photo);
+    liveRenderPage();
+  });
+  listen("mrxpay/kyc/" + uid, "KYC", function (snap) {
+    if (!S.user || S.user.uid !== uid) return;
+    var v = snap.val();
+    var prev = S.kyc.status;
+    S.kyc = v ? { status: v.status || "pending", reason: v.reason || "", name: v.name || S.kyc.name || "" }
+              : { status: "none", reason: "", name: "" };
+    if (S.kyc.status !== prev) onKycStatusChanged(prev, S.kyc.status);
+  });
+  listen("mrxpay/accounts/" + uid, "card", function (snap) {
+    if (!S.user || S.user.uid !== uid) return;
+    var v = snap.val();
+    if (!v || !v.accountNumber) return;
+    var prevJson = JSON.stringify(S.account || null);
+    var prevStatus = S.account && S.account.status;
+    S.account = v;
+    if (JSON.stringify(v) === prevJson) return;
+    syncOwnBadge();
+    if (prevStatus && v.status && prevStatus !== v.status) {
+      toast(v.status === "frozen" ? "Your MRX Pay card/account was frozen" : "Your MRX Pay card/account is active again");
+    }
+    var titleEl = $(".sheet-head h3");
+    var title = titleEl ? titleEl.textContent : "";
+    if ($("#cardSheet") && (title === "My Card" || title === "Account details")) {
+      openMyCard(title === "Account details" ? "account" : undefined);
+    }
+    liveRenderPage();
+  });
+  listen("mrxpay/config", "announcement", function (snap) {
+    if (!S.user || S.user.uid !== uid) return;
+    var v = snap.val() || {};
+    var next = {
+      announcement: String(v.announcement || ""),
+      maintenance: !!v.maintenance,
+      maintenanceMessage: String(v.maintenanceMessage || "")
+    };
+    if (JSON.stringify(next) === JSON.stringify(S.config)) return;
+    var wasMaintenance = S.config.maintenance;
+    S.config = next;
+    if (next.maintenance && !wasMaintenance) toast("Payments paused for maintenance — you can still receive MRX");
+    liveRenderPage();
+  });
+  listen("mrxpay/privacy/" + uid, "privacy", function (snap) {
+    if (!S.user || S.user.uid !== uid) return;
+    var v = snap.val();
+    S.privacy = { showInDirectory: !(v && v.showInDirectory === false) };
+    var toggle = $("#setShowDir");
+    if (toggle) toggle.checked = S.privacy.showInDirectory;
+  });
+  listen("mrxpay/blocks/" + uid, "account", function (snap) {
+    if (!S.user || S.user.uid !== uid) return;
+    var v = snap.val();
+    var blocked = !!(v && v.blocked);
+    if (blocked === S.blockedByAdmin && ((v && v.reason) || "") === (S.blockReason || "")) return;
+    S.blockedByAdmin = blocked;
+    S.blockReason = (v && v.reason) || "";
+    if (blocked) toast("Your MRX Pay sending was blocked by the MarsX admin");
+    liveRenderPage();
+  });
+}
+function detachLiveListeners() {
+  LIVE.listeners.forEach(function (l) {
+    try { l.ref.off("value", l.handler); } catch (e) {}
+  });
+  LIVE.listeners = [];
+}
+function bindLiveEvents() {
+  if (LIVE.eventsBound) return;
+  LIVE.eventsBound = true;
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) { livePollNow("visible"); maybeShowQueuedCredit(); }
+  });
+  window.addEventListener("focus", function () { livePollNow("focus"); });
+  window.addEventListener("online", function () {
+    showOfflineBanner(false);
+    setLiveState("reconnecting");
+    livePollNow("online");
+  });
+  window.addEventListener("offline", function () {
+    setLiveState("offline");
+    showOfflineBanner(true);
+  });
+}
+function startLive() {
+  if (!S.user) return;
+  if (LIVE.started && LIVE.uid === S.user.uid) return;
+  stopLive(LIVE.uid === S.user.uid); /* different account: re-seed, never show their old credits */
+  LIVE.started = true;
+  LIVE.uid = S.user.uid;
+  LIVE.fails = 0; LIVE.pollCount = 0; LIVE.listenerErrorShown = false;
+  bindLiveEvents();
+  startLiveListeners(S.user.uid);
+  setLiveState(navigator.onLine ? "live" : "offline");
+  if (!navigator.onLine) showOfflineBanner(true);
+  scheduleLivePoll(10000);
+}
+function stopLive(keepSeen) {
+  LIVE.started = false;
+  LIVE.uid = "";
+  clearTimeout(LIVE.timer);
+  detachLiveListeners();
+  LIVE.queue = [];
+  LIVE.showingCredit = false;
+  LIVE.pollAgain = false;
+  LIVE.pendingRender = false;
+  if (!keepSeen) LIVE.seenCounts = null;
+  hideCreditBanner();
+  showOfflineBanner(false);
+  var cs = $("#creditScreen"); if (cs) cs.remove();
+}
+function resolvePeerNames() {
+  var peers = {};
+  S.wallet.history.forEach(function (h) { if (h.peer) peers[h.peer] = 1; });
+  /* Fetches name + MarsX profile picture for history peers whose
+     photo is not cached yet, then re-renders history/people live. */
+  ensureProfiles(Object.keys(peers), function () { liveRenderPage(); });
 }
 async function loadKyc() {
   try {
@@ -1098,7 +1889,11 @@ async function loadDirectory(force) {
     }).filter(function (p) { return p.uidNum || p.name !== "MarsX user"; });
     list.sort(function (a, b) { return a.name.localeCompare(b.name, "en", { sensitivity: "base" }); });
     S.directory = list;
-    list.forEach(function (p) { if (!S.peerNames[p.uid]) S.peerNames[p.uid] = { name: p.name, photo: p.photo, uidNum: p.uidNum }; });
+    S.directoryAt = Date.now();
+    /* Fresh directory data wins: updated DPs replace cached ones,
+       and favourites/blocked/history pick the new photo up too.
+       Users who hid themselves (privacy toggle) stay out. */
+    list.forEach(function (p) { cacheProfile(p.uid, p, true); });
   } catch (e) {
     S.directory = [];
     S.directoryError = (e && e.message) || String(e);
@@ -1225,7 +2020,8 @@ function randHexSeed(seed) {
 }
 function referenceOf(h) {
   var r = receiptForHistory(h);
-  return r ? r.reference : "";
+  if (r && r.reference) return r.reference;
+  return h ? derivedReference(h) : "";
 }
 function historyRows(list) {
   S.histView = list;
@@ -1248,9 +2044,15 @@ function bindHistoryRows(root) {
 }
 function recentPeople() {
   var seen = {}, out = [];
-  S.favs.forEach(function (f) { if (!seen[f.uid]) { seen[f.uid] = 1; out.push(Object.assign({}, f, { fav: true })); } });
+  /* Stored favourites carry no photo (localStorage) — backfill the
+     MarsX DP from the profile cache / directory. */
+  S.favs.forEach(function (f) { if (!seen[f.uid]) { seen[f.uid] = 1; out.push(backfillPerson(Object.assign({}, f, { fav: true }))); } });
   S.wallet.history.forEach(function (h) {
-    if (h.peer && !seen[h.peer]) { seen[h.peer] = 1; var p = S.peerNames[h.peer] || {}; out.push({ uid: h.peer, name: p.name || "MarsX user", photo: p.photo || "", uidNum: p.uidNum || "" }); }
+    if (h.peer && !seen[h.peer]) {
+      seen[h.peer] = 1;
+      var p = S.peerNames[h.peer] || {};
+      out.push(backfillPerson({ uid: h.peer, name: p.name || "MarsX user", photo: p.photo || "", uidNum: p.uidNum || "" }));
+    }
   });
   return out.slice(0, 14);
 }
@@ -1299,6 +2101,12 @@ function loadLocal() {
     { hideBal: false, theme: "auto", daily: DEFAULT_DAILY, perTx: DEFAULT_PER_TX, appLock: false, accent: "blue", feedback: true },
     lsGet("settings", {}));
   S.favs = lsGet("favs", []); S.blocked = lsGet("blocked", []);
+  /* Older versions stored DP data: URLs on-device; drop them from
+     storage (they are refetched live) to protect the quota. */
+  var hasStoredPhoto = S.favs.concat(S.blocked).some(function (p) {
+    return p.photo && String(p.photo).indexOf("data:") === 0;
+  });
+  if (hasStoredPhoto) { persistPeople("favs", S.favs); persistPeople("blocked", S.blocked); }
   applyTheme();
 }
 function saveSettings() { lsSet("settings", S.settings); applyTheme(); }
@@ -1394,6 +2202,7 @@ function renderApp() {
   $("#wrap").innerHTML =
     '<header class="topbar"><div class="wordmark"><span class="logo-mark">M</span>MRX Pay</div>' +
     '<div class="top-actions">' +
+    '<span class="live-pill" id="livePill" aria-label="Live updates on"><i></i><span>Live</span></span>' +
     '<button class="icon-btn" id="refreshBtn" aria-label="Refresh balance">' + I.refresh + "</button>" +
     '<button class="icon-btn" id="bellBtn" aria-label="Notifications">' + I.bell + "</button>" +
     '<button class="avatar-btn" id="profileBtn" aria-label="Profile and settings">' + avatarHtml(S.profile.name, S.profile.photo) + "</button>" +
@@ -1413,9 +2222,14 @@ function renderApp() {
   $("#profileBtn").addEventListener("click", function () { S.page = "settings"; renderPage(); window.scrollTo(0, 0); });
   $("#refreshBtn").addEventListener("click", async function () {
     try {
-      await refreshWallet(); await loadKyc(); await loadAccount();
+      var prevKyc = S.kyc.status;
+      var r = await refreshWallet();
+      await loadKyc(); await loadAccount(); await loadConfig(); await loadOwnBlock();
+      if (S.kyc.status !== prevKyc) onKycStatusChanged(prevKyc, S.kyc.status);
       await loadDirectory(true);
-      renderPage(); toast("Balance updated");
+      renderPage();
+      setLiveState("live");
+      if (!r || !r.newCredits) toast("Balance updated");
     } catch (e) { toast(e.message); }
   });
   $("#bellBtn").addEventListener("click", openNotifications);
@@ -1436,6 +2250,11 @@ function renderPage() {
 function renderHome() {
   var w = S.wallet, hide = S.settings.hideBal;
   var people = homePeople();
+  ensureProfiles(
+    people.map(function (p) { return p.uid; })
+      .concat(S.favs.map(function (p) { return p.uid; }))
+      .concat(S.blocked.map(function (p) { return p.uid; })),
+    function () { liveRenderPage(); });
   if (S.directory === null && !S.directoryBusy) {
     loadDirectory(false).then(function () { if (S.page === "home") renderHome(); });
   }
@@ -1469,7 +2288,8 @@ function renderHome() {
     '<div class="bal-label">Coin balance</div>' +
     '<div class="bal-amt"><span class="num">' + (hide ? "••••••" : fmt(w.balance)) + '</span><span class="unit">MRX</span></div>' +
     '<div class="bal-sub">' + (hide ? "Balance hidden" : "MarsX in-app coins · not cash") + "</div>" +
-    '<div class="bal-bottom"><div class="card-holder"><span class="nm">' + esc(S.profile.name || "MarsX user") + "</span>" +
+    '<div class="bal-bottom">' + avatarHtml(S.profile.name, S.profile.photo) +
+    '<div class="card-holder"><span class="nm">' + esc(S.profile.name || "MarsX user") + "</span>" +
     '<span class="card-num">' + esc(idGrouped) +
     '<button id="copyId" aria-label="Copy MarsX ID">' + I.copy + "</button></span></div>" +
     kycChip() + "</div></section>";
@@ -1581,6 +2401,7 @@ function renderHome() {
   });
 }
 function renderHistory() {
+  resolvePeerNames();
   var f = S.histFilter;
   var list = S.wallet.history.filter(function (h) { return f === "all" || (f === "in" ? !h.out : h.out); });
   $("#page").innerHTML = '<div class="page page-pad"><div class="sec-head"><h2>History</h2>' +
@@ -1767,6 +2588,9 @@ function openSheet(title, bodyHtml) {
 function closeSheet() {
   if (sheetCleanup) { try { sheetCleanup(); } catch (e) {} sheetCleanup = null; }
   var ov = $("#overlay"); if (ov) ov.remove();
+  /* A queued credit/KYC notice may now be showable (delayed so a
+     replacement sheet or PIN screen opening right after wins). */
+  setTimeout(maybeShowQueuedCredit, 380);
 }
 function sheetError(body, msg) {
   var old = body.querySelector(".err"); if (old) old.remove();
@@ -1843,6 +2667,7 @@ function pinPrompt(opts) {
     function finish(val) {
       if (done) return; done = true;
       el.remove(); resolve(val);
+      setTimeout(maybeShowQueuedCredit, 700);
     }
     el.querySelectorAll("[data-k]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -2053,7 +2878,7 @@ function openPay(prefill) {
   /* Recipient is fetched and shown FIRST — even from a QR / payment
      link and even if sender KYC is not approved yet. KYC,
      maintenance, freeze and PIN gates apply at the Pay step. */
-  var payee = prefill.payee || null;
+  var payee = prefill.payee ? backfillPerson(Object.assign({}, prefill.payee)) : null;
   var body = openSheet("Pay", '<div id="payStep"></div>');
   var sheetX = $("#sheetX");
   if (sheetX) sheetX.addEventListener("click", function () { clearPendingPay(); });
@@ -2126,6 +2951,9 @@ function openPay(prefill) {
     });
     $("#payAllUsers").addEventListener("click", openDirectory);
     bindPersonRows(body, recent, "data-p");
+    ensureProfiles(recent.map(function (p) { return p.uid; }), function () {
+      refreshRowAvatars(body, "data-p");
+    });
     if (prefill.to) {
       /* QR / payment-link deep link: auto-resolve the recipient name. */
       var to = prefill.to; prefill.to = "";
@@ -2136,8 +2964,8 @@ function openPay(prefill) {
     var isFav = S.favs.some(function (f) { return f.uid === payee.uid; });
     var isBlocked = S.blocked.some(function (f) { return f.uid === payee.uid; });
     $("#payStep").innerHTML =
-      '<div class="payee-card">' + avatarHtml(payee.name, payee.photo) +
-      "<div style='flex:1;min-width:0'><b>" + esc(payee.name) + "</b><span>" + esc(personSub(payee)) + (payee.via ? " · via " + esc(payee.via) : "") + "</span></div>" +
+      '<div class="payee-card"><span id="payeeAvatar">' + avatarHtml(payee.name, payee.photo) + "</span>" +
+      "<div style='flex:1;min-width:0'><b id='payeeName'>" + esc(payee.name) + "</b><span id='payeeSub'>" + esc(personSub(payee)) + (payee.via ? " · via " + esc(payee.via) : "") + "</span></div>" +
       '<button class="icon-btn" id="favBtn" aria-label="Favourite" style="color:' + (isFav ? "#ffb400" : "var(--mut)") + '">' + (isFav ? I.star : I.starO) + "</button></div>" +
       (isBlocked ? '<div class="err">You have blocked this person. Unblock them in Settings to pay.</div>' : "") +
       (S.config.maintenance ? '<div class="err">MRX Pay payments are paused for maintenance' + (S.config.maintenanceMessage ? ": " + esc(S.config.maintenanceMessage) : "") + ". You can still view your balance and receive MRX.</div>" : "") +
@@ -2159,11 +2987,21 @@ function openPay(prefill) {
     $("#payAmt").addEventListener("input", syncPayBtn); syncPayBtn();
     body.querySelectorAll("[data-a]").forEach(function (b) { b.addEventListener("click", function () { $("#payAmt").value = b.dataset.a; syncPayBtn(); }); });
     $("#payBack").addEventListener("click", stepSearch);
+    /* Recipient DP may not be cached yet (e.g. tapped from history):
+       fetch the MarsX profile and swap the photo in live. */
+    if (!payee.photo) ensureProfiles([payee.uid], function () {
+      backfillPerson(payee);
+      var wrap = $("#payeeAvatar");
+      if (wrap) wrap.innerHTML = avatarHtml(payee.name, payee.photo);
+      var nm = $("#payeeName"); if (nm) nm.textContent = payee.name;
+      var sb = $("#payeeSub");
+      if (sb) sb.textContent = personSub(payee) + (payee.via ? " · via " + payee.via : "");
+    });
     var pkg = $("#payKycGo"); if (pkg) pkg.addEventListener("click", openKyc);
     $("#favBtn").addEventListener("click", function () {
       if (S.favs.some(function (f) { return f.uid === payee.uid; })) { S.favs = S.favs.filter(function (f) { return f.uid !== payee.uid; }); toast("Removed from favourites"); }
       else { S.favs.push({ uid: payee.uid, name: payee.name, photo: payee.photo || "", uidNum: payee.uidNum || "" }); toast("Added to favourites"); }
-      lsSet("favs", S.favs); stepAmount();
+      persistPeople("favs", S.favs); stepAmount();
     });
     $("#payGo").addEventListener("click", async function () {
       var amt = Math.floor(Number($("#payAmt").value));
@@ -2273,7 +3111,8 @@ function showResultScreen(receipt, payee) {
     "<h2>" + (ok ? "Payment successful" : "Payment failed") + "</h2>" +
     '<div class="result-amt">' + fmt(receipt.amount) + " <small>MRX</small></div>" +
     '<div class="result-when">' + esc(resultWhen(receipt.ts)) + "</div>" +
-    '<div class="result-payee">' + avatarHtml(receipt.toName, payee && payee.photo) +
+    '<div class="result-payee">' + avatarHtml(receipt.toName,
+      (payee && payee.photo) || (knownPerson(receipt.toUid) || {}).photo || "") +
     "<div><b>" + esc(receipt.toName) + "</b><span>" +
     esc(receipt.toHandle || (receipt.toMarsxId ? "MarsX ID " + receipt.toMarsxId : "MarsX user")) + "</span></div></div>" +
     (!ok && receipt.reason ? '<div class="result-block"><b>Reason</b><span>' + esc(receipt.reason) + "</span></div>" : "") +
@@ -2297,7 +3136,7 @@ function showResultScreen(receipt, payee) {
     "</div>";
   document.body.appendChild(el);
   window.scrollTo(0, 0);
-  function close() { el.remove(); renderPage(); }
+  function close() { el.remove(); renderPage(); setTimeout(maybeShowQueuedCredit, 350); }
   var done = el.querySelector("#resDone");
   if (done) done.addEventListener("click", function () { clearPendingPay(); close(); });
   var copy = el.querySelector("#resCopy");
@@ -2313,12 +3152,12 @@ function showResultScreen(receipt, payee) {
   var again = el.querySelector("#resAgain");
   if (again) again.addEventListener("click", function () {
     close();
-    openPay({ payee: payee || { uid: receipt.toUid, name: receipt.toName, uidNum: receipt.toMarsxId, handle: receipt.toHandle, photo: "" } });
+    openPay({ payee: payee || backfillPerson({ uid: receipt.toUid, name: receipt.toName, uidNum: receipt.toMarsxId, handle: receipt.toHandle, photo: "" }) });
   });
   var retry = el.querySelector("#resRetry");
   if (retry) retry.addEventListener("click", function () {
     close();
-    openPay({ payee: payee || { uid: receipt.toUid, name: receipt.toName, uidNum: receipt.toMarsxId, handle: receipt.toHandle, photo: "" }, amt: receipt.amount, note: receipt.note });
+    openPay({ payee: payee || backfillPerson({ uid: receipt.toUid, name: receipt.toName, uidNum: receipt.toMarsxId, handle: receipt.toHandle, photo: "" }), amt: receipt.amount, note: receipt.note });
   });
 }
 function showSuccess(payee, amt, note, ref) {
@@ -2376,8 +3215,9 @@ function openAddCoins() {
       await loadCashfree();
       var cf = window.Cashfree({ mode: order.mode });
       await cf.checkout({ paymentSessionId: order.session, redirectTarget: "_modal" });
-      await refreshWallet(); closeSheet(); renderPage();
+      await refreshWallet({ suppressCredit: true }); closeSheet(); renderPage();
       toast("Payment done — balance updated");
+      setTimeout(function () { livePollNow("addCoins"); }, 2500);
     } catch (e) {
       btn.disabled = false; btn.textContent = "Pay & add coins";
       sheetError(body, e.message || "Payment could not be completed");
@@ -2423,7 +3263,9 @@ function drawQr(canvas, text) {
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(off + c * cell, off + r * cell, cell, cell);
 }
 function qrCardHtml(title, sub) {
-  return '<div class="qr-box"><canvas id="qrCanvas" width="640" height="640"></canvas><b>' + esc(title) + "</b><span>" + esc(sub) + "</span></div>";
+  return '<div class="qr-box"><canvas id="qrCanvas" width="640" height="640"></canvas>' +
+    avatarHtml(S.profile.name, S.profile.photo) +
+    "<b>" + esc(title) + "</b><span>" + esc(sub) + "</span></div>";
 }
 async function openMyQr() {
   await ensureMarsxId();
@@ -2455,27 +3297,53 @@ async function openMyQr() {
   $("#qrDownload").addEventListener("click", function () { downloadQrCard(link, null, null); });
 }
 function downloadQrCard(link, amt, note) {
-  var c = document.createElement("canvas"); c.width = 800; c.height = 1040;
-  var ctx = c.getContext("2d");
-  ctx.fillStyle = "#0b1e4b"; ctx.fillRect(0, 0, 800, 1040);
-  ctx.fillStyle = "#fff"; ctx.textAlign = "center";
-  ctx.font = "800 54px -apple-system, Arial, sans-serif"; ctx.fillText("MRX Pay", 400, 100);
-  ctx.font = "600 30px -apple-system, Arial, sans-serif"; ctx.globalAlpha = 0.85;
-  ctx.fillText("Scan to pay with MarsX coins", 400, 148); ctx.globalAlpha = 1;
-  var qrC = document.createElement("canvas"); drawQr(qrC, link);
-  ctx.fillStyle = "#fff";
-  if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(110, 190, 580, 580, 36); ctx.fill(); } else ctx.fillRect(110, 190, 580, 580);
-  ctx.drawImage(qrC, 140, 220, 520, 520);
-  ctx.fillStyle = "#fff"; ctx.font = "700 40px -apple-system, Arial, sans-serif";
-  ctx.fillText(S.profile.name || "MarsX user", 400, 845);
-  ctx.font = "600 30px -apple-system, Arial, sans-serif"; ctx.globalAlpha = 0.85;
-  ctx.fillText(myIdSub() + (S.account && S.account.handle && S.profile.uidNum ? " · " + S.account.handle : ""), 400, 892);
-  ctx.font = "600 24px -apple-system, Arial, sans-serif";
-  ctx.fillText("marsx.kashishai.com/MRXPAY", 400, 932);
-  if (amt) { ctx.globalAlpha = 1; ctx.fillStyle = "#ffb400"; ctx.font = "800 44px -apple-system, Arial, sans-serif"; ctx.fillText(fmt(amt) + " MRX", 400, 985); }
-  var a = document.createElement("a");
-  a.href = c.toDataURL("image/png"); a.download = "mrx-pay-qr.png"; a.click();
-  toast("QR card saved");
+  function drawCard(photoImg) {
+    var c = document.createElement("canvas"); c.width = 800; c.height = 1120;
+    var ctx = c.getContext("2d");
+    ctx.fillStyle = "#0b1e4b"; ctx.fillRect(0, 0, 800, 1120);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+    ctx.font = "800 54px -apple-system, Arial, sans-serif"; ctx.fillText("MRX Pay", 400, 100);
+    ctx.font = "600 30px -apple-system, Arial, sans-serif"; ctx.globalAlpha = 0.85;
+    ctx.fillText("Scan to pay with MarsX coins", 400, 148); ctx.globalAlpha = 1;
+    var qrC = document.createElement("canvas"); drawQr(qrC, link);
+    ctx.fillStyle = "#fff";
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(110, 185, 580, 580, 36); ctx.fill(); } else ctx.fillRect(110, 185, 580, 580);
+    ctx.drawImage(qrC, 140, 215, 520, 520);
+    /* MarsX profile picture circle under the QR (initials if none). */
+    var cx = 400, cy = 828, r = 48;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+    if (photoImg) {
+      var side = Math.min(photoImg.width, photoImg.height);
+      ctx.drawImage(photoImg, (photoImg.width - side) / 2, (photoImg.height - side) / 2, side, side, cx - r, cy - r, r * 2, r * 2);
+    } else {
+      ctx.fillStyle = avatarColor(S.profile.name); ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.fillStyle = "#fff"; ctx.font = "700 38px -apple-system, Arial, sans-serif";
+      ctx.fillText(initials(S.profile.name), cx, cy + 14);
+    }
+    ctx.restore();
+    ctx.fillStyle = "#fff"; ctx.font = "700 40px -apple-system, Arial, sans-serif";
+    ctx.fillText(S.profile.name || "MarsX user", 400, 928);
+    ctx.font = "600 30px -apple-system, Arial, sans-serif"; ctx.globalAlpha = 0.85;
+    ctx.fillText(myIdSub() + (S.account && S.account.handle && S.profile.uidNum ? " · " + S.account.handle : ""), 400, 972);
+    ctx.font = "600 24px -apple-system, Arial, sans-serif";
+    ctx.fillText("marsx.kashishai.com/MRXPAY", 400, 1012);
+    if (amt) { ctx.globalAlpha = 1; ctx.fillStyle = "#ffb400"; ctx.font = "800 44px -apple-system, Arial, sans-serif"; ctx.fillText(fmt(amt) + " MRX", 400, 1072); }
+    var a = document.createElement("a");
+    try { a.href = c.toDataURL("image/png"); }
+    catch (e) { /* tainted canvas (remote photo) — redraw without it */ drawCard(null); return; }
+    a.download = "mrx-pay-qr.png"; a.click();
+    toast("QR card saved");
+  }
+  var photo = validPhoto(S.profile.photo || "");
+  if (!photo) { drawCard(null); return; }
+  var img = new Image();
+  if (photo.indexOf("data:") !== 0) img.crossOrigin = "anonymous";
+  img.onload = function () { drawCard(img); };
+  img.onerror = function () { drawCard(null); };
+  img.src = photo;
 }
 
 /* ---------------- Scan QR ----------------
@@ -2948,6 +3816,7 @@ function openSplit() {
 
 /* ---------------- Favourites / blocked ---------------- */
 function peopleListSheet(title, list, emptyMsg, actionLabel, onAction, onTap) {
+  list.forEach(backfillPerson);
   var body = openSheet(title, list.length ?
     '<div class="card">' + list.map(function (p, i) {
       return '<div class="row">' + avatarHtml(p.name, p.photo) + '<span class="mid"><b>' + esc(p.name) + "</b><span>" + esc(personSub(p)) + "</span></span>" +
@@ -2957,13 +3826,20 @@ function peopleListSheet(title, list, emptyMsg, actionLabel, onAction, onTap) {
     '<div class="empty">' + esc(emptyMsg) + "</div>");
   body.querySelectorAll("[data-act]").forEach(function (b) { b.addEventListener("click", function () { onAction(list[Number(b.dataset.act)]); }); });
   body.querySelectorAll("[data-tap]").forEach(function (b) { b.addEventListener("click", function () { onTap(list[Number(b.dataset.tap)]); }); });
+  ensureProfiles(list.map(function (p) { return p.uid; }), function () {
+    list.forEach(backfillPerson);
+    body.querySelectorAll(".row .avatar").forEach(function (av, i) {
+      if (list[i]) av.outerHTML = avatarHtml(list[i].name, list[i].photo);
+    });
+  });
 }
 function openFavourites() {
   peopleListSheet("Favourites", S.favs, "No favourites yet. Tap the star on a person's pay screen to add them here.", "Remove",
-    function (p) { S.favs = S.favs.filter(function (f) { return f.uid !== p.uid; }); lsSet("favs", S.favs); openFavourites(); renderPage(); },
+    function (p) { S.favs = S.favs.filter(function (f) { return f.uid !== p.uid; }); persistPeople("favs", S.favs); openFavourites(); renderPage(); },
     function (p) { openPay({ payee: p }); });
 }
 function openBlocked() {
+  S.blocked.forEach(backfillPerson);
   var body = openSheet("Blocked users",
     (S.blocked.length ? '<div class="card">' + S.blocked.map(function (p, i) {
       return '<div class="row">' + avatarHtml(p.name, p.photo) + '<span class="mid"><b>' + esc(p.name) + "</b><span>" + esc(personSub(p)) + '</span></span><button class="link-btn" data-un="' + i + '">Unblock</button></div>';
@@ -2973,7 +3849,13 @@ function openBlocked() {
     '<button class="btn danger" id="blockGo">Block</button>');
   body.querySelectorAll("[data-un]").forEach(function (b) {
     b.addEventListener("click", function () {
-      S.blocked.splice(Number(b.dataset.un), 1); lsSet("blocked", S.blocked); openBlocked(); toast("Unblocked");
+      S.blocked.splice(Number(b.dataset.un), 1); persistPeople("blocked", S.blocked); openBlocked(); toast("Unblocked");
+    });
+  });
+  ensureProfiles(S.blocked.map(function (p) { return p.uid; }), function () {
+    S.blocked.forEach(backfillPerson);
+    body.querySelectorAll(".row .avatar").forEach(function (av, i) {
+      if (S.blocked[i]) av.outerHTML = avatarHtml(S.blocked[i].name, S.blocked[i].photo);
     });
   });
   $("#blockGo").addEventListener("click", async function () {
@@ -2981,7 +3863,7 @@ function openBlocked() {
     try {
       var p = await resolvePayee($("#blockQ").value);
       if (!S.blocked.some(function (x) { return x.uid === p.uid; })) S.blocked.push({ uid: p.uid, name: p.name, photo: p.photo || "", uidNum: p.uidNum || "" });
-      lsSet("blocked", S.blocked); openBlocked(); toast(p.name + " blocked");
+      persistPeople("blocked", S.blocked); openBlocked(); toast(p.name + " blocked");
     } catch (e) { btn.disabled = false; sheetError(body, e.message); }
   });
 }
@@ -3048,7 +3930,8 @@ async function openMyCard(mode) {
       (frozen ? '<span class="chip bad">' + I.lock + "Frozen</span>" : '<span class="chip ok">' + I.check + "Active</span>") + "</div>" +
       '<div class="bal-label">Card number</div>' +
       '<div class="card-num" style="font-size:19px;margin-top:2px">' + esc(revealed ? groupDigits(a.cardNumber) : maskCard(a.cardNumber)) + "</div>" +
-      '<div class="bal-bottom"><div class="card-holder"><span class="nm">' + esc(holderName()) + "</span>" +
+      '<div class="bal-bottom">' + avatarHtml(S.profile.name, S.profile.photo) +
+      '<div class="card-holder"><span class="nm">' + esc(holderName()) + "</span>" +
       '<span class="card-num" style="font-size:13px">' + esc(handleShown) + "</span></div>" +
       '<div style="text-align:right"><span class="nm" style="font-size:10px;letter-spacing:1.4px;opacity:.75">VALID THRU</span>' +
       '<div style="font-weight:700;font-variant-numeric:tabular-nums">' + esc(a.validThru || "—") + "</div></div></div></section>" +
@@ -3134,7 +4017,7 @@ function toggleFavourite(p) {
     S.favs.push({ uid: p.uid, name: p.name, photo: p.photo || "", uidNum: p.uidNum || "" });
     toast(p.name + " added to favourites");
   }
-  lsSet("favs", S.favs);
+  persistPeople("favs", S.favs);
 }
 function toggleBlocked(p) {
   if (S.blocked.some(function (f) { return f.uid === p.uid; })) {
@@ -3144,7 +4027,7 @@ function toggleBlocked(p) {
     S.blocked.push({ uid: p.uid, name: p.name, photo: p.photo || "", uidNum: p.uidNum || "" });
     toast(p.name + " blocked");
   }
-  lsSet("blocked", S.blocked);
+  persistPeople("blocked", S.blocked);
 }
 async function openDirectory() {
   var body = openSheet("All MarsX users",
@@ -3152,6 +4035,7 @@ async function openDirectory() {
     '<div class="dir-search">' + I.search + '<input id="dirQ" placeholder="Search by name or MarsX ID" autocomplete="off"></div>' +
     '<div id="dirList"><div class="skel" style="height:90px"></div></div>');
   var list = await loadDirectory(false);
+  var shownLimit = 60; /* chunked render: many DP data URLs must not freeze the sheet */
   function renderList() {
     var box = $("#dirList");
     if (!box) return;
@@ -3177,14 +4061,19 @@ async function openDirectory() {
       return;
     }
     box.innerHTML = '<p class="hint">' + shown.length + " user" + (shown.length === 1 ? "" : "s") + '</p><div class="card">' +
-      shown.map(function (p) {
+      shown.slice(0, shownLimit).map(function (p) {
         var isFav = S.favs.some(function (f) { return f.uid === p.uid; });
         var isBlocked = S.blocked.some(function (f) { return f.uid === p.uid; });
         return '<div class="dir-row">' + avatarHtml(p.name, p.photo) +
           '<button class="dir-main" data-dir-pay="' + esc(p.uid) + '"><b>' + esc(p.name) + "</b><span>" + esc(personSub(p)) + (isBlocked ? " · Blocked" : "") + "</span></button>" +
           '<button class="dir-act' + (isFav ? " fav-on" : "") + '" data-dir-fav="' + esc(p.uid) + '" aria-label="Favourite">' + (isFav ? I.star : I.starO) + "</button>" +
           '<button class="dir-act" data-dir-block="' + esc(p.uid) + '" aria-label="' + (isBlocked ? "Unblock" : "Block") + '" style="color:' + (isBlocked ? "var(--red)" : "var(--mut)") + '">' + I.ban + "</button></div>";
-      }).join("") + "</div>";
+      }).join("") +
+      (shown.length > shownLimit
+        ? '<button class="show-more" id="dirMore">Show more users (' + (shown.length - shownLimit) + " more)</button>"
+        : "") + "</div>";
+    var moreBtn = $("#dirMore");
+    if (moreBtn) moreBtn.addEventListener("click", function () { shownLimit += 60; renderList(); });
     box.querySelectorAll("[data-dir-pay]").forEach(function (b) {
       b.addEventListener("click", function () {
         var p = list.filter(function (x) { return x.uid === b.dataset.dirPay; })[0];
@@ -3205,8 +4094,20 @@ async function openDirectory() {
     });
   }
   var dq = $("#dirQ");
-  if (dq) dq.addEventListener("input", renderList);
+  if (dq) dq.addEventListener("input", function () { shownLimit = 60; renderList(); });
   renderList();
+  /* Re-opening the directory refreshes names + profile pictures
+     from MarsX (cached list shows instantly meanwhile). */
+  if (Date.now() - (S.directoryAt || 0) > 15000 && !S.directoryBusy) {
+    loadDirectory(true).then(function (fresh) {
+      if (!$("#dirList")) return; /* sheet closed / replaced */
+      list = fresh;
+      var sheet = $(".sheet"), st = sheet ? sheet.scrollTop : 0;
+      var typing = document.activeElement && document.activeElement.id === "dirQ";
+      if (!typing) { renderList(); if (sheet) sheet.scrollTop = st; }
+      liveRenderPage();
+    });
+  }
 }
 
 /* ---------------- Receipt / notifications / terms / data ---------------- */
@@ -3216,6 +4117,7 @@ function openReceipt(h) {
   var when = h.ts ? new Date(h.ts).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" }) : "—";
   var body = openSheet("Receipt",
     '<div class="success">' +
+    (h.peer ? '<span id="receiptAvatar">' + avatarHtml(peer.name || "MarsX user", peer.photo, "receipt-avatar") + "</span>" : "") +
     '<div class="amt-big" style="color:' + (h.out ? "var(--ink)" : "var(--green)") + '">' + (h.out ? "−" : "+") + fmt(h.amt) + ' MRX</div>' +
     '<div class="amt-sub">' + esc(txLabel(h)) + "</div>" +
     '<div class="receipt" style="text-align:left">' +
@@ -3230,6 +4132,10 @@ function openReceipt(h) {
     '<div class="btn-row"><button class="btn ghost" id="rcCopy">' + I.copy + "Copy transaction ID</button>" +
     '<button class="btn" id="rcShare">' + I.share + "Share receipt</button></div>" +
     '<button class="text-link" id="rcDone" type="button">Done</button></div>');
+  if (h.peer && !peer.photo) ensureProfiles([h.peer], function () {
+    var wrap = $("#receiptAvatar"), fresh = knownPerson(h.peer) || {};
+    if (wrap) wrap.innerHTML = avatarHtml(fresh.name || peer.name || "MarsX user", fresh.photo, "receipt-avatar");
+  });
   $("#rcCopy").addEventListener("click", function () { copyText(pid, "Transaction ID copied"); });
   $("#rcDone").addEventListener("click", closeSheet);
   $("#rcShare").addEventListener("click", function () {
@@ -3278,8 +4184,8 @@ function downloadMyData() {
     } : null,
     balanceMRX: S.wallet.balance,
     settings: S.settings,
-    favourites: S.favs,
-    blocked: S.blocked,
+    favourites: S.favs.map(function (p) { return { uid: p.uid, name: p.name, marsxId: p.uidNum || "" }; }),
+    blocked: S.blocked.map(function (p) { return { uid: p.uid, name: p.name, marsxId: p.uidNum || "" }; }),
     history: S.wallet.history.map(function (h) {
       return {
         paymentId: paymentIdOf(h), date: h.ts ? new Date(h.ts).toISOString() : null,
@@ -3440,7 +4346,14 @@ async function loadAdminData() {
     }
   }
   await Promise.all([
-    grab("users", function (v) { data.users = v; }, "users"),
+    grab("users", function (v) {
+      data.users = v;
+      Object.keys(v || {}).forEach(function (uid) {
+        if (S.user && uid === S.user.uid) return;
+        var p = v[uid] || {};
+        cacheProfile(uid, { name: profileName(p), photo: profilePhoto(p), uidNum: profileUidNum(p) }, true);
+      });
+    }, "users"),
     grab("mrxpay/kycQueue", function (v) { data.queue = v; }, "KYC queue"),
     grab("mrxpay/kyc", function (v) { data.kycAll = v; }, "KYC records"),
     grab("mrxpay/accounts", function (v) { data.accounts = v; }, "MRX Pay accounts"),
@@ -3493,6 +4406,7 @@ function kycPill(status) {
 async function openAdmin(tab) {
   if (!isAdmin()) { toast("Admin panel is only for the MarsX admin account"); return; }
   tab = tab || "dashboard";
+  S.adminTab = tab;
   var body = openSheet("Admin panel",
     '<div class="admin-tabs" id="adminTabs">' +
     [["dashboard", "Dashboard"], ["users", "Users"], ["kyc", "KYC"], ["treasury", "Treasury"], ["control", "App control"], ["audit", "Audit log"]]
@@ -3550,6 +4464,7 @@ function renderAdminDashboard(el, data) {
 }
 function renderAdminUsers(el) {
   var users = adminUserList();
+  var shownLimit = 60;
   el.innerHTML = adminErrorsHtml() +
     '<div class="dir-search">' + I.search + '<input id="admUserQ" placeholder="Search name, MarsX ID, email or handle" autocomplete="off"></div>' +
     '<div id="admUserList"></div>';
@@ -3562,7 +4477,7 @@ function renderAdminUsers(el) {
     var box = $("#admUserList");
     if (!box) return;
     box.innerHTML = '<p class="hint">' + shown.length + " user" + (shown.length === 1 ? "" : "s") + ' — tap a user for full admin controls.</p><div class="card">' +
-      (shown.length ? shown.map(function (u) {
+      (shown.length ? shown.slice(0, shownLimit).map(function (u) {
         return '<button class="row" data-adm-user="' + esc(u.uid) + '">' + avatarHtml(u.name, u.photo) +
           '<span class="mid"><b>' + esc(u.name) + "</b><span>" +
           esc(u.uidNum ? "MarsX ID " + u.uidNum : "No MarsX ID yet") +
@@ -3570,17 +4485,24 @@ function renderAdminUsers(el) {
           (u.blocked ? " · Blocked" : "") +
           (u.account && u.account.status === "frozen" ? " · Card frozen" : "") +
           "</span></span>" + kycPill(u.kycStatus) + "</button>";
-      }).join("") : '<div class="empty">No user matched this search.</div>') + "</div>";
+      }).join("") +
+      (shown.length > shownLimit
+        ? '<button class="show-more" id="admUserMore">Show more users (' + (shown.length - shownLimit) + " more)</button>"
+        : "")
+      : '<div class="empty">No user matched this search.</div>') + "</div>";
     box.querySelectorAll("[data-adm-user]").forEach(function (b) {
       b.addEventListener("click", function () { openAdminUser(b.dataset.admUser); });
     });
+    var moreBtn = $("#admUserMore");
+    if (moreBtn) moreBtn.addEventListener("click", function () { shownLimit += 60; draw(); });
   }
-  $("#admUserQ").addEventListener("input", draw);
+  $("#admUserQ").addEventListener("input", function () { shownLimit = 60; draw(); });
   draw();
 }
-function renderAdminKyc(el) {
+function renderAdminKyc(el, keepFilter) {
   var users = adminUserList().filter(function (u) { return u.kycStatus !== "none"; });
-  var filter = "all";
+  var filter = keepFilter || "all";
+  var shownLimit = 60;
   el.innerHTML = adminErrorsHtml() +
     '<div class="seg" id="admKycSeg">' +
     [["all", "All"], ["pending", "Pending"], ["approved", "Approved"], ["rejected", "Rejected"]]
@@ -3595,20 +4517,25 @@ function renderAdminKyc(el) {
     var box = $("#admKycList");
     if (!box) return;
     box.innerHTML = shown.length
-      ? '<div class="card">' + shown.map(function (u) {
+      ? '<div class="card">' + shown.slice(0, shownLimit).map(function (u) {
           var q = (S.admin.queue || {})[u.uid] || {};
           return '<button class="row" data-adm-kyc="' + esc(u.uid) + '">' + avatarHtml(u.name, u.photo) +
             '<span class="mid"><b>' + esc(u.name) + "</b><span>MarsX ID " + esc(u.uidNum || "—") +
             (q.submittedAt ? " · " + esc(txDate(q.submittedAt)) : "") + "</span></span>" + kycPill(u.kycStatus) + "</button>";
-        }).join("") + "</div>"
+        }).join("") +
+        (shown.length > shownLimit
+          ? '<button class="show-more" id="admKycMore">Show more applications (' + (shown.length - shownLimit) + " more)</button>"
+          : "") + "</div>"
       : '<div class="empty">No KYC applications in this list.</div>';
     box.querySelectorAll("[data-adm-kyc]").forEach(function (b) {
       b.addEventListener("click", function () { openAdminRecord(b.dataset.admKyc); });
     });
+    var moreBtn = $("#admKycMore");
+    if (moreBtn) moreBtn.addEventListener("click", function () { shownLimit += 60; draw(); });
   }
   el.querySelectorAll("[data-kf]").forEach(function (b) {
     b.addEventListener("click", function () {
-      filter = b.dataset.kf;
+      filter = b.dataset.kf; shownLimit = 60;
       el.querySelectorAll("[data-kf]").forEach(function (x) { x.classList.toggle("on", x === b); });
       draw();
     });
@@ -3619,7 +4546,7 @@ async function decideKyc(uid, status, reason, backTo) {
   var labels = { approved: "Approve KYC", rejected: "Reject KYC", revoked: "Revoke KYC approval", pending: "Re-open KYC for re-apply" };
   var ok = await confirmDialog(labels[status] || "Update KYC",
     (labels[status] || "Update KYC") + " for this user?" + (reason ? " Reason: " + reason : "") +
-    (status === "approved" ? " Their card, account number and payment handle will be issued at their next login, and the KYC Verified badge will be synced to their MarsX profile." : "") +
+    (status === "approved" ? " Their app updates live — card, account number and payment handle are issued immediately, and the KYC Verified badge is synced to their MarsX profile." : "") +
     (status === "revoked" ? " They will no longer be able to send MRX until KYC is approved again." : ""),
     labels[status] || "Confirm", status === "rejected" || status === "revoked");
   if (!ok) { if (backTo) backTo(); return false; }
@@ -3654,7 +4581,13 @@ async function openAdminRecord(uid) {
       return;
     }
     var back = function () { openAdminRecord(uid); };
+    var profKnown = knownPerson(uid) || {};
     body.innerHTML =
+      '<div class="payee-card"><span id="admRecAvatar">' +
+      avatarHtml(r.name || profKnown.name, profKnown.photo) + "</span>" +
+      "<div style='flex:1;min-width:0'><b>" + esc(r.name || profKnown.name || "MarsX user") + "</b><span>" +
+      esc("MarsX ID " + (r.uidNum || profKnown.uidNum || "—") + (r.email ? " · " + r.email : "")) +
+      "</span></div>" + kycPill(r.status) + "</div>" +
       '<div class="receipt" style="margin-top:0">' +
       "<div><span>Name</span><b>" + esc(r.name) + "</b></div>" +
       "<div><span>Aadhaar</span><b>" + esc(String(r.aadhaar || "").replace(/(\\d{4})(?=\\d)/g, "$1 ")) + "</b></div>" +
@@ -3675,6 +4608,10 @@ async function openAdminRecord(uid) {
       '<button class="btn ghost" id="admRecUser">All controls for this user</button>' +
       "</div>" +
       '<button class="text-link" id="admBack" type="button">Back to KYC list</button>';
+    ensureProfiles([uid], function () {
+      var wrap = $("#admRecAvatar"), fresh = knownPerson(uid) || {};
+      if (wrap) wrap.innerHTML = avatarHtml(r.name || fresh.name, fresh.photo);
+    }, true);
     $("#admBack").addEventListener("click", function () { openAdmin("kyc"); });
     $("#admRecUser").addEventListener("click", function () { openAdminUser(uid); });
     var ap = $("#admApprove");
@@ -3937,7 +4874,8 @@ function renderAdminAudit(el) {
     '<p class="hint">Latest admin actions in MRX Pay (newest first). Every admin action is recorded here.</p>' +
     (rows.length ? '<div class="card">' + rows.map(function (r) {
       var target = usersByUid[r.targetUid];
-      return '<div class="row"><span class="set-ic">' + I.shield + '</span><span class="mid"><b>' + esc(String(r.action || "").replace(/_/g, " ")) + "</b><span>" +
+      return '<div class="row">' + (target ? avatarHtml(target.name, target.photo) : '<span class="set-ic">' + I.shield + "</span>") +
+        '<span class="mid"><b>' + esc(String(r.action || "").replace(/_/g, " ")) + "</b><span>" +
         esc(txDate(r.ts)) + (target ? " · " + esc(target.name) + (target.uidNum ? " (ID " + esc(target.uidNum) + ")" : "") : r.targetUid ? " · " + esc(r.targetUid) : "") +
         (r.note ? "<br>" + esc(r.note) : "") + "</span></span></div>";
     }).join("") + "</div>" : '<div class="empty">No admin actions recorded yet.</div>');
@@ -3988,7 +4926,7 @@ function renderSettings() {
 
   '<div class="set-group"><h3>Privacy</h3><div class="card">' +
     switchRow("setHide", I.eye, "Hide balance", "Mask balance on home screen (this device)", S.settings.hideBal) +
-    switchRow("setShowDir", I.users, "Show my name in All users", "Show your name in the directory (account setting)", S.privacy.showInDirectory) +
+    switchRow("setShowDir", I.users, "Show me in All users", "Show your name and MarsX profile picture in the directory (account setting)", S.privacy.showInDirectory) +
     setRow("setBlocked", I.ban, "", "Blocked users", S.blocked.length + " blocked") +
     "</div></div>" +
 
@@ -4001,8 +4939,9 @@ function renderSettings() {
     '<span class="accent-row">' + Object.keys(ACCENTS).map(function (k) {
       return '<button class="accent-dot' + (S.settings.accent === k ? " on" : "") + '" data-accent="' + k + '" aria-label="' + esc(ACCENTS[k].name) + '" style="background:' + ACCENTS[k].blue + '"></button>';
     }).join("") + "</span></div>" +
-    setRow("setNotif", I.bell, "", "Notifications", notif === "granted" ? "On" : notif === "denied" ? "Blocked in browser settings" : "Tap to enable") +
-    switchRow("setFeedback", I.vib, "Payment sound & vibration", "Beep and vibrate on payment / scan success", S.settings.feedback) +
+    setRow("setNotif", I.bell, "", "Notifications", notif === "granted" ? "On — live credit alerts when the app is in the background" : notif === "denied" ? "Blocked in browser settings" : "Tap to enable credit alerts") +
+    switchRow("setFeedback", I.vib, "Payment sound & vibration", "Beep and vibrate on payment, credit received and scan success", S.settings.feedback) +
+    setRow("setLive", I.refresh, "", "Live updates", "On — balance, credits, KYC and card update automatically, no refresh needed") +
     "</div></div>" +
 
   '<div class="set-group"><h3>Wallet</h3><div class="card">' +
@@ -4019,10 +4958,10 @@ function renderSettings() {
     setRow("setHelp", I.help, "", "Help Centre", "marsx.kashishai.com/help") +
     setRow("setContact", I.mail, "", "Contact support", "help@kashishai.com") +
     setRow("setTerms", I.file, "", "Terms — MRX is not cash", "Rules for coins, virtual card, and KYC") +
-    setRow("setAbout", I.info, "", "About MRX Pay", "Version 1.2 · " + PAY_URL) +
+    setRow("setAbout", I.info, "", "About MRX Pay", "Version 1.4 · " + PAY_URL) +
     setRow("setLogout", I.logout, "", "Log out", "Sign out of MRX Pay on this device") +
     "</div></div>" +
-  '<p class="about">MRX Pay v1.2 · Powered by MarsX coins<br>Your MarsX coin balance is your MRX Pay balance.<br>MRX coins are not cash, have no cash value, and cannot be withdrawn or exchanged for money.<br>MRX Pay virtual card/account is not a bank card/account.<br>KYC reviewed by the MarsX admin team.</p></div>';
+  '<p class="about">MRX Pay v1.4 · Powered by MarsX coins<br>Your MarsX coin balance is your MRX Pay balance.<br>MRX coins are not cash, have no cash value, and cannot be withdrawn or exchanged for money.<br>MRX Pay virtual card/account is not a bank card/account.<br>KYC reviewed by the MarsX admin team.</p></div>';
 
   $("#setCard").addEventListener("click", function () { openMyCard(); });
   $("#setAcct").addEventListener("click", async function () {
@@ -4091,7 +5030,7 @@ function renderSettings() {
     try {
       await savePrivacy();
       S.directory = null;
-      toast(wanted ? "Your name will show in All users" : "Your name is now hidden from All users");
+      toast(wanted ? "Your name and profile picture will show in All users" : "Your name and profile picture are now hidden from All users");
     } catch (e) {
       S.privacy.showInDirectory = !wanted;
       toast("Privacy setting could not be saved: " + (e.message || e));
@@ -4117,6 +5056,10 @@ function renderSettings() {
     S.settings.feedback = this.checked; saveSettings();
     if (this.checked) playFeedback();
   });
+  $("#setLive").addEventListener("click", function () {
+    livePollNow("settings");
+    toast("Live updates are on — checking your balance now");
+  });
   $("#setAdd").addEventListener("click", openAddCoins);
   $("#setMonth").addEventListener("click", function () {
     var m = monthSummary();
@@ -4141,7 +5084,7 @@ function renderSettings() {
   $("#setTerms").addEventListener("click", openTerms);
   $("#setAbout").addEventListener("click", function () {
     var body = openSheet("About MRX Pay",
-      '<p class="hint" style="font-size:14px;line-height:1.75"><b>MRX Pay v1.2</b><br>' +
+      '<p class="hint" style="font-size:14px;line-height:1.75"><b>MRX Pay v1.4</b><br>' +
       "MarsX coins wallet — balance, pay, request, QR, virtual card, and account, all linked to your MarsX account.<br><br>" +
       "<b>Payment URL:</b> " + esc(PAY_URL) + "<br>" +
       "<b>Logged in:</b> " + esc(S.profile.name || "") + " (MarsX ID " + esc(S.profile.uidNum || "—") + ")<br>" +
@@ -4240,6 +5183,7 @@ async function onSignedIn(user) {
   }
   if (!(await appLockGate())) return;
   renderApp();
+  startLive();
   loadDirectory(false).then(function () { if (S.page === "home") renderHome(); });
   var pending = S.deepLink || readDeepLink() || readPendingPay();
   if (pending && pending.to) { handleDeepLink(); return; }
@@ -4261,10 +5205,12 @@ if (auth) {
   auth.onAuthStateChanged(function (user) {
     if (user) { booted = true; onSignedIn(user); }
     else {
+      stopLive();
       S.user = null; S.account = null; S.accountError = "";
       S.profile = { name: "", photo: "", uidNum: "" };
       marsxIdBusy = null; marsxIdFailed = false;
-      S.directory = null; S.directoryError = ""; S.peerNames = {};
+      S.directory = null; S.directoryError = ""; S.directoryAt = 0; S.peerNames = {};
+      profileTried = {}; profileFetchBusy = {};
       S.kyc = { status: "none", reason: "", name: "" };
       closeSheet();
       renderLogin();
