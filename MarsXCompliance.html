@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>MarsX Compliance — Internal</title>
+<style>
+:root{--navy:#0b1f3a;--navy2:#122c52;--ink:#16233a;--mut:#5b6b82;--line:#dbe3ee;--bg:#eef1f6;--card:#fff;--amber:#b45309;--amberbg:#fef3c7;--red:#b91c1c;--redbg:#fee2e2;--green:#15803d;--greenbg:#dcfce7;--graybg:#e5eaf1;--blue:#1d4ed8;--bluebg:#dbeafe}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button,input,select{min-height:38px}
+a{color:var(--blue)}
+/* login */
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#081426,#122c52 60%,#1b3a66)}
+.loginCard{background:#fff;border-radius:16px;max-width:430px;width:100%;padding:32px 30px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.brandRow{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.brandMark{width:44px;height:44px;border-radius:11px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;letter-spacing:.5px}
+.loginCard h1{font-size:22px;margin:0}.loginCard .sub{color:var(--mut);font-size:13.5px;margin:2px 0 0}
+.loginCard label{display:block;font-size:13px;font-weight:600;margin:16px 0 5px}
+.loginCard input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 16px;font-weight:600;font-size:14px}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff;width:100%;margin-top:20px;padding:12px}
+.btn.small{padding:6px 12px;min-height:36px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.errBox{display:none;background:var(--redbg);color:var(--red);border-radius:9px;padding:11px 13px;font-size:13.5px;margin-top:16px;word-break:break-word}
+.lockNote{margin-top:20px;background:#f4f7fb;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--mut)}
+.lockNote b{color:var(--ink)}
+/* app shell */
+#appView{display:none}
+.shell{display:flex;min-height:100vh}
+aside{width:248px;flex:0 0 248px;background:var(--navy);color:#c9d6ea;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sideBrand{padding:20px 18px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sideBrand .t{color:#fff;font-weight:800;font-size:17px}.sideBrand .s{font-size:12px;color:#8fa6c4;margin-top:2px}
+nav{padding:12px 10px;flex:1}
+nav .grp{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#7d94b5;padding:14px 10px 5px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#c9d6ea;padding:9px 10px;border-radius:8px;font-size:14px;min-height:40px}
+nav button svg{flex:0 0 17px;opacity:.85}
+nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+nav button.on{background:#fff;color:var(--navy);font-weight:700}
+nav button .lk{margin-left:auto;font-size:10.5px;font-weight:700;background:rgba(254,243,199,.18);color:#fcd34d;padding:2px 7px;border-radius:20px}
+nav button.on .lk{background:var(--amberbg);color:var(--amber)}
+.sideFoot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.12);font-size:12px;color:#8fa6c4}
+main{flex:1;min-width:0}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 26px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.topbar h2{font-size:19px;margin:0}
+.topbar .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:20px;white-space:nowrap}
+.p-amber{background:var(--amberbg);color:var(--amber)}.p-red{background:var(--redbg);color:var(--red)}.p-green{background:var(--greenbg);color:var(--green)}.p-gray{background:var(--graybg);color:#42536b}.p-blue{background:var(--bluebg);color:var(--blue)}
+#saveState{font-size:12.5px;color:var(--mut)}
+.content{padding:24px 26px 40px;max-width:1180px}
+section.page{display:none}section.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px}
+.card h3{margin:0 0 6px;font-size:16.5px}.card .hint{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.stat .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.stat .v{font-size:24px;font-weight:800;margin:6px 0 2px}.stat .d{font-size:13px;color:var(--mut)}
+.banner{border-radius:12px;padding:15px 18px;margin-bottom:18px;font-size:14px;display:flex;gap:12px}
+.banner svg{flex:0 0 20px;margin-top:1px}
+.b-amber{background:var(--amberbg);color:#78350f;border:1px solid #fcd34d}
+.b-red{background:var(--redbg);color:#7f1d1d;border:1px solid #fca5a5}
+.b-blue{background:var(--bluebg);color:#1e3a8a;border:1px solid #93c5fd}
+.b-navy{background:var(--navy);color:#e6eef9}.b-navy b{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);padding:9px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td .nm{font-weight:650}td .ds{color:var(--mut);font-size:12.5px;margin-top:1px}
+select,input[type=text],input[type=number],input[type=date],textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);font-size:13.5px;max-width:100%}
+textarea{width:100%;min-height:64px}
+.tblWrap{overflow-x:auto;margin:0 -6px;padding:0 6px}
+.field label{display:block;font-size:12.5px;font-weight:650;margin-bottom:5px;color:#33455f}
+.field input,.field select{width:100%}
+.lockedRow{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.lockedRow:last-child{border-bottom:0}
+.lockIco{width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:var(--amberbg);color:var(--amber);display:flex;align-items:center;justify-content:center}
+.lockedRow .tt{font-weight:700}.lockedRow .dd{color:var(--mut);font-size:13px}
+.lockedRow .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+ul.clean{margin:6px 0;padding-left:20px}ul.clean li{margin:5px 0}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--mut);font-size:14px}
+.empty b{color:var(--ink);display:block;font-size:15px;margin-bottom:4px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+.foot{color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);padding:18px 26px 30px;max-width:1180px}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:11px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.modalBg{display:none;position:fixed;inset:0;background:rgba(8,20,38,.55);z-index:50;align-items:center;justify-content:center;padding:18px}
+.modalBg.on{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:26px;max-height:90vh;overflow-y:auto}
+.modal h3{margin:0 0 8px;font-size:18px}.modal p{color:var(--mut);font-size:14px}
+.modal .field{margin-top:14px}
+.modalBtns{display:flex;gap:10px;margin-top:22px}.modalBtns .btn{flex:1}
+#menuBtn{display:none}
+.supplyBar{height:14px;background:var(--graybg);border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.supplyBar i{display:block;height:100%;background:var(--navy2);border-radius:8px;transition:width .3s}
+.supplyBar.over i{background:var(--red)}
+.valErr{display:none;background:var(--redbg);color:var(--red);border-radius:9px;padding:11px 14px;font-size:13.5px;font-weight:600;margin-top:12px}
+@media(max-width:900px){
+ aside{position:fixed;left:0;top:0;z-index:40;transform:translateX(-100%);transition:transform .25s;box-shadow:0 0 50px rgba(0,0,0,.35)}
+ aside.open{transform:none}
+ #menuBtn{display:inline-flex}
+ .content{padding:18px 14px 36px}.topbar{padding:10px 14px}
+ .g3,.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}
+ .card{padding:16px}
+ table{min-width:640px}
+}
+@media(max-width:520px){.g3,.g4{grid-template-columns:1fr}.topbar h2{font-size:16px}}
+@media print{aside,.topbar .btn,#menuBtn{display:none!important}section.page{display:block!important}.content{max-width:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginView">
+  <div class="loginCard">
+    <div class="brandRow">
+      <div class="brandMark">M</div>
+      <div><h1>MarsX Compliance</h1><p class="sub">Internal regulatory console · India · 2026</p></div>
+    </div>
+    <div id="loginForm">
+      <label for="email">Admin email</label>
+      <input id="email" type="email" autocomplete="username" placeholder="MarsX admin email">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="MarsX password">
+      <div class="errBox" id="loginErr"></div>
+      <button class="btn primary" id="loginBtn">Sign in</button>
+    </div>
+    <div id="deniedBox" style="display:none">
+      <div class="errBox" style="display:block" id="deniedMsg"></div>
+      <button class="btn primary" id="deniedOut">Sign out</button>
+    </div>
+    <div class="lockNote">
+      <b>Restricted access.</b> Only authorised MarsX administrator accounts can enter. There is no public or guest entry.
+      Public trading, INR conversion, withdrawals and third-party merchant payments are <b>locked disabled</b> pending legal clearance.
+      <br><br><b>MRX is not cash and has no cash value.</b> MRX are MarsX in-app coins/credits only.
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="appView">
+<div class="shell">
+<aside id="sidebar">
+  <div class="sideBrand"><div class="t">MarsX Compliance</div><div class="s">India Regulatory Mode · 2026 · Internal</div></div>
+  <nav id="nav"></nav>
+  <div class="sideFoot">MRX is not cash and has no cash value.<br>Technical controls do not establish legal compliance.</div>
+</aside>
+<main>
+  <div class="topbar">
+    <button class="btn small" id="menuBtn" aria-label="Open menu">☰ Menu</button>
+    <h2 id="pageTitle">Overview</h2>
+    <span class="pill p-amber" id="readinessPill">READINESS: ACTION REQUIRED</span>
+    <div class="sp"></div>
+    <span id="saveState"></span>
+    <span class="pill p-gray" id="whoPill"></span>
+    <button class="btn small" id="signOutBtn">Sign out</button>
+  </div>
+  <div class="content" id="content"></div>
+  <div class="foot">
+    <b>Disclaimer:</b> This console records configuration, readiness status and audit history. Technical implementation alone does not establish legal compliance, and nothing here is legal, tax or regulatory advice. Whether MRX falls within any regulated category — including VDA classification under Indian law — is an open assessment question for qualified Indian legal, compliance and tax professionals. FIU-IND registration must not be shown as completed unless independently verified. Live MarsX user, balance and transaction records are not modified from this console.
+  </div>
+</main>
+</div>
+</div>
+
+<div class="modalBg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+"use strict";
+/* MarsX Compliance — internal regulatory console.
+   Read-only toward live MarsX records. Writes only to marsxCompliance/* in RTDB. */
+const firebaseConfig = {
+  apiKey:"AIzaSyC30TcmMVhP_8HdFYS1WufRiZwSDYNMTF0",
+  authDomain:"pulse2-92372.firebaseapp.com",
+  databaseURL:"https://pulse2-92372-default-rtdb.firebaseio.com",
+  projectId:"pulse2-92372",
+  storageBucket:"pulse2-92372.firebasestorage.app",
+  messagingSenderId:"276235725177",
+  appId:"1:276235725177:web:0f4e0789fae80a435927a8"
+};
+var ADMIN_UIDS = ["xDYVavFWlud34YOEs0OljEtCJfL2"];
+var POINTS_WORKER = "https://marsx-points.sgursharn076.workers.dev";
+var MAX_SUPPLY = 1000000;
+
+var auth=null, db=null, me=null;
+try{ firebase.initializeApp(firebaseConfig); auth=firebase.auth(); db=firebase.database(); }catch(e){ showLoginErr("Sign-in could not start. Check your connection and reload. ("+e.message+")"); }
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmt(n){return Number(n||0).toLocaleString("en-IN")}
+var toastT=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},3400)}
+function showLoginErr(m){var e=$("loginErr");e.textContent=m;e.style.display="block"}
+
+/* ---------------- default configuration (nothing pre-verified) ---------------- */
+var APPROVALS=["Not assessed","Under review","Action required","Pending approval","Verified","Suspended"];
+var STATUSES=["Enabled","Disabled","Pending"];
+function reg(id,name,desc,value,status,approval){return{id:id,name:name,desc:desc,value:value,status:status,approval:approval,updated:"",owner:"",history:0}}
+var DEFAULT_CONFIG={
+  regulatory:[
+    reg("jurisdiction","Operating jurisdiction","Country whose law this configuration is assessed under.","India","Enabled","Under review"),
+    reg("currency","Operating currency (jurisdiction)","Currency of the operating jurisdiction and of coin-pack purchase prices. MRX itself is not cash and is not denominated in INR.","INR","Enabled","Under review"),
+    reg("framework","Applicable framework","Primary AML framework under assessment.","PMLA 2002","Pending","Under review"),
+    reg("vda","VDA classification assessment","Open question for qualified Indian legal counsel. MRX is in-app coins/credits with no cash value; do not assume it is a VDA or a cash equivalent.","Not concluded","Pending","Under review"),
+    reg("fiu","FIU-IND registration status","Must not be shown as completed unless independently verified with documentary evidence.","NOT VERIFIED","Disabled","Action required"),
+    reg("director","Designated Director","Name and appointment record, if applicable after legal assessment.","Not recorded","Pending","Action required"),
+    reg("officer","Principal Officer","Name and appointment record, if applicable after legal assessment.","Not recorded","Pending","Action required"),
+    reg("kycPolicy","KYC policy","Customer verification policy document.","Not recorded","Pending","Action required"),
+    reg("amlPolicy","AML policy","Anti-money-laundering policy document.","Not recorded","Pending","Action required"),
+    reg("cftPolicy","CFT policy","Countering financing of terrorism policy document.","Not recorded","Pending","Action required"),
+    reg("retention","Data retention policy","Retention periods and deletion procedure.","Not recorded","Pending","Action required"),
+    reg("privacy","Privacy policy","Aligned with applicable Indian data-protection obligations.","Not recorded","Pending","Under review"),
+    reg("grievance","Customer grievance policy","Complaint intake, timelines and escalation.","Not recorded","Pending","Action required"),
+    reg("risk","Risk assessment policy","Enterprise and customer risk assessment methodology.","Not recorded","Pending","Action required")
+  ],
+  asset:{maxSupply:MAX_SUPPLY,issued:"",circulating:"",treasury:"",locked:"",burned:"",transferStatus:"Pending",transferNote:"In-app transfers between MarsX users only, subject to existing app controls and legal review."},
+  kyc:{identity:"Pending",pan:"Pending",address:"Pending",dob:"Pending",document:"Pending",riskClass:"Pending",edd:"Pending",expiryMonths:"",reviewNote:""},
+  aml:{monitorThreshold:"",structuringWindowHrs:"",velocityPerDay:"",sanctionsProvider:"",strOwner:""},
+  taxRules:[
+    {provision:"VDA income-tax provisions (applicability to MRX under assessment)",rate:"",effective:"",status:"Under review",reviewer:""},
+    {provision:"Section 194S TDS (applicability under assessment)",rate:"",effective:"",status:"Under review",reviewer:""},
+    {provision:"PAN-linked transaction records",rate:"—",effective:"",status:"Not assessed",reviewer:""},
+    {provision:"User tax statements & annual summaries",rate:"—",effective:"",status:"Not assessed",reviewer:""}
+  ],
+  roles:{CEO:"",FOUNDER:"",COMPLIANCE_OFFICER:"",FINANCIAL_ADMIN:"",SECURITY_ADMIN:"",AUDITOR:"",CUSTOMER_SUPPORT:""},
+  checks:{},
+  readinessManual:{status:"",reviewer:"",date:"",evidence:""}
+};
+var config=JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+var auditEntries=[], approvals=[], kycQueueCount=null, kycQueueErr="", configLoaded=false, unsavedLocal=false;
+
+/* ---------------- checklists ---------------- */
+var CHECKLISTS={
+ security:[["RBAC","Role-based access control across admin surfaces","Single admin UID today — RBAC not yet implemented"],
+  ["MFA","Multi-factor authentication for administrators","Not evidenced in current app"],
+  ["ENC_REST","Encryption at rest","Firebase/RTDB platform encryption; key custody to document"],
+  ["ENC_TRANSIT","Encryption in transit","HTTPS/TLS on app and points worker"],
+  ["KEYS","Secure key management","HMAC/seal keys held server-side in worker; rotation procedure to document"],
+  ["ADMIN_LOG","Admin activity logging","This console writes append-only audit entries; app-side admin actions to cover"],
+  ["SESSION","Session security","Firebase Auth sessions; timeout/revocation policy to document"],
+  ["API_AUTH","API authentication","Worker endpoints require Firebase ID token"],
+  ["RATE","Rate limiting","To evidence on worker and RTDB rules"],
+  ["BACKUP","Backup and recovery","RTDB backup/export procedure to document and test"],
+  ["INCIDENT","Security incident management","Held-coins security cases + appeal flow exist in app; formal IR plan pending"]],
+ txn:[["SCHEMA","Required fields on every transaction","ID, sender, receiver, asset, amount, timestamp, status, network ref, verification hash, compliance status"],
+  ["DUP","Duplicate transaction prevention","Idempotent request IDs on worker /send"],
+  ["DOUBLE","Double-spending protection","Server-side balance checks in points worker"],
+  ["IDEMPOTENCY","Idempotency","reqId on /send; extend to all mutating endpoints"],
+  ["RECON","Reconciliation","Treasury report + ledger seal (OK/PROBLEM) in app; scheduled reconciliation pending"],
+  ["IMMUTABLE","Immutable audit history","HMAC-SHA256 seal verification must be preserved; append-only compliance audit log"],
+  ["REVERSAL","Reversal via compensating transactions","Refunds via worker /refund; never edit historical records"]],
+ wallets:[["USER_W","User wallet","MarsX coin balance per user via points worker"],
+  ["MERCHANT_W","Merchant wallet","Not built — third-party merchant payments locked"],
+  ["TREASURY_W","Treasury wallet","Existing treasury records preserved; admin Treasury view in app"],
+  ["VERIFY","Wallet verification","Tied to account/KYC status once KYC policy is approved"],
+  ["FREEZE","Wallet freeze","Frozen wallets + held-coins cases already exist in app"],
+  ["RESTRICT","Wallet restriction","Restriction + appeal flow exists; policy basis to document"],
+  ["WITHDRAW","Withdrawal controls","Withdrawals locked disabled — MRX is not cash and cannot be cashed out"],
+  ["TRANSFER","Transfer controls","In-app transfers with limits; server-side KYC enforcement pending"],
+  ["ALERTS","Security alerts","Account security notifications to formalise"],
+  ["RECOVERY","Wallet recovery procedures","Account recovery procedure to document; no private keys held by admins"],
+  ["CUSTODY","Custodial vs non-custodial separation","MRX balances are in-app credits; any future wallet model needs separate legal/technical design"],
+  ["PRIVKEY","Private-key protection","Never store private keys in plaintext or expose them to administrators"]],
+ amlChecks:[["MONITOR","Transaction monitoring","Rules configurable below; engine not yet running"],
+  ["SUSPICIOUS","Suspicious activity detection","Alert queue below — currently no alerts recorded"],
+  ["WALLET_RISK","Wallet risk scoring","Not implemented; score alone must never auto-ban"],
+  ["SANCTIONS","Sanctions screening","Provider not selected"],
+  ["HIGHRISK","High-risk customer detection","Depends on KYC risk classification"],
+  ["UNUSUAL","Unusual transaction alerts","Thresholds configurable below"],
+  ["STRUCTURING","Structuring detection","Window configurable below"],
+  ["SOF","Source-of-funds checks","Where legally required — applicability under review"],
+  ["STR","Suspicious Transaction Report workflow","States defined below; no reports filed from this console"],
+  ["FIU_REC","FIU reporting records","Only if/when registration and reporting duties are confirmed"]],
+ protection:[["RISK_DISC","Transparent risk disclosures","State clearly: MRX is not cash, has no cash value, no guaranteed appreciation"],
+  ["CONFIRM","Transaction confirmations","Confirm screen before every in-app transfer"],
+  ["FEES","Fee disclosures","Coin-pack purchase prices shown before Cashfree checkout"],
+  ["COMPLAINTS","Customer complaints","Grievance policy pending (see Regulatory)"],
+  ["DISPUTES","Dispute resolution","Appeal flow exists for restrictions; general dispute process pending"],
+  ["NOTIFY","Account security notifications","Login/payment notifications to formalise"],
+  ["CLOSURE","Account closure procedures","To document, incl. coin-balance treatment on closure"],
+  ["RESTRICTIONS","Transfer restrictions where legally necessary","Frozen/held states exist; legal basis to document"]]
+};
+function checkStatus(key){return (config.checks&&config.checks[key])||{status:"Pending",approval:"Not assessed",owner:"",updated:""}}
+
+/* ---------------- persistence ---------------- */
+function setSaveState(txt){$("saveState").textContent=txt}
+function persist(action,detail,oldV,newV){
+  configLoaded=true;
+  if(!db||!me){unsavedLocal=true;setSaveState("Unsaved — local only");return}
+  db.ref("marsxCompliance/config").set(config).then(function(){
+    unsavedLocal=false;setSaveState("Saved to marsxCompliance/config · "+new Date().toLocaleTimeString("en-IN"));
+  }).catch(function(e){
+    unsavedLocal=true;setSaveState("UNSAVED (local only) — RTDB error: "+e.message);
+    toast("Not saved: "+e.message);
+  });
+  var entry={who:me.email||me.uid,uid:me.uid,action:action,detail:detail,old:String(oldV==null?"":oldV),new:String(newV==null?"":newV),ts:Date.now()};
+  auditEntries.unshift(entry);
+  db.ref("marsxCompliance/auditLog").push(entry).catch(function(e){toast("Audit log write failed: "+e.message)});
+}
+function requestApproval(type,detail,payload){
+  var req={type:type,detail:detail,payload:payload||{},requestedBy:me.email||me.uid,requesterUid:me.uid,status:"Pending",ts:Date.now()};
+  if(db){db.ref("marsxCompliance/approvals").push(req).then(function(){toast("Approval request created — a different administrator must approve it");loadApprovals()})
+    .catch(function(e){toast("Approval request failed: "+e.message)})}
+  persist("approval-request",type+": "+detail,"","Pending");
+}
+function loadRemote(){
+  setSaveState("Loading configuration…");
+  db.ref("marsxCompliance/config").once("value").then(function(s){
+    var v=s.val();
+    if(v){config=Object.assign(JSON.parse(JSON.stringify(DEFAULT_CONFIG)),v);
+      if(!config.asset)config.asset=DEFAULT_CONFIG.asset;
+      config.asset.maxSupply=MAX_SUPPLY;
+    }
+    setSaveState(v?"Loaded from marsxCompliance/config":"No saved configuration yet — defaults shown, nothing verified");
+    renderAll();
+  }).catch(function(e){
+    setSaveState("Could not read marsxCompliance/config — RTDB error: "+e.message+" (showing defaults, unsaved)");
+    renderAll();
+  });
+  db.ref("marsxCompliance/auditLog").limitToLast(100).once("value").then(function(s){
+    var v=s.val()||{};auditEntries=Object.keys(v).map(function(k){return v[k]}).sort(function(a,b){return b.ts-a.ts});
+    if(currentPage==="audit")renderPage();
+  }).catch(function(){});
+  loadApprovals();
+  db.ref("mrxpay/kycQueue").once("value").then(function(s){
+    var v=s.val();kycQueueCount=v?Object.keys(v).length:0;
+    if(currentPage==="kyc"||currentPage==="overview")renderPage();
+  }).catch(function(e){kycQueueErr=e.message;if(currentPage==="kyc")renderPage()});
+}
+function loadApprovals(){
+  if(!db)return;
+  db.ref("marsxCompliance/approvals").once("value").then(function(s){
+    var v=s.val()||{};approvals=Object.keys(v).map(function(k){var o=v[k];o._id=k;return o}).sort(function(a,b){return b.ts-a.ts});
+    if(currentPage==="approvals"||currentPage==="overview")renderPage();
+  }).catch(function(e){if(currentPage==="approvals"){$("apprErr").textContent="Could not read marsxCompliance/approvals — RTDB error: "+e.message;$("apprErr").style.display="block"}});
+}
+
+/* ---------------- readiness engine ---------------- */
+function readiness(){
+  var counts={};APPROVALS.forEach(function(a){counts[a]=0});
+  config.regulatory.forEach(function(r){counts[r.approval]=(counts[r.approval]||0)+1});
+  var overall;
+  if(config.readinessManual&&config.readinessManual.status==="Verified"&&config.readinessManual.reviewer&&config.readinessManual.date&&config.readinessManual.evidence){overall="VERIFIED (manual)"}
+  else if(counts["Suspended"]>0)overall="SUSPENDED";
+  else if(counts["Action required"]>0||counts["Not assessed"]>0)overall="ACTION REQUIRED";
+  else if(counts["Under review"]>0)overall="UNDER REVIEW";
+  else if(counts["Pending approval"]>0)overall="PENDING APPROVAL";
+  else overall="PENDING APPROVAL"; /* engine never auto-verifies */
+  return{overall:overall,counts:counts};
+}
+function pillFor(v){
+  var m={"Enabled":"p-green","Disabled":"p-red","Pending":"p-amber","Verified":"p-green","Action required":"p-red","Suspended":"p-red","Under review":"p-blue","Pending approval":"p-amber","Not assessed":"p-gray","NOT VERIFIED":"p-red"};
+  return '<span class="pill '+(m[v]||"p-gray")+'">'+esc(String(v).toUpperCase())+'</span>';
+}
+function selOpts(list,cur){return list.map(function(o){return '<option'+(o===cur?" selected":"")+'>'+esc(o)+'</option>'}).join("")}
+var LOCK_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+var WARN_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18.5v.5"/></svg>';
+function lockedRow(title,desc,label){
+  return '<div class="lockedRow"><div class="lockIco">'+LOCK_SVG+'</div><div><div class="tt">'+esc(title)+'</div><div class="dd">'+esc(desc)+'</div></div><div class="right">'+pillFor("Disabled")+'<button class="btn small" disabled>'+esc(label||"Locked")+'</button></div></div>';
+}
+function checkTable(list,prefix){
+  var rows=list.map(function(c){
+    var st=checkStatus(prefix+"_"+c[0]);
+    return '<tr><td><div class="nm">'+esc(c[1])+'</div><div class="ds">'+esc(c[2])+'</div></td>'+
+    '<td><select data-check="'+prefix+"_"+c[0]+'" data-f="status">'+selOpts(STATUSES,st.status)+'</select></td>'+
+    '<td><select data-check="'+prefix+"_"+c[0]+'" data-f="approval">'+selOpts(APPROVALS,st.approval)+'</select></td>'+
+    '<td><input type="text" placeholder="Owner" value="'+esc(st.owner)+'" data-check="'+prefix+"_"+c[0]+'" data-f="owner" style="width:130px"></td>'+
+    '<td>'+esc(st.updated||"—")+'</td></tr>';
+  }).join("");
+  return '<div class="tblWrap"><table><thead><tr><th>Control</th><th>Status</th><th>Approval</th><th>Responsible admin</th><th>Last updated</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+/* ---------------- pages ---------------- */
+var PAGES=[
+ ["overview","Overview",""], ["regulatory","Company & Regulatory",""],["asset","MRX Asset & Supply",""],
+ ["kyc","KYC",""],["aml","AML / CFT",""],["wallets","Wallets",""],["transactions","Transactions",""],
+ ["tax","Tax",""],["market","Market","LOCKED"],["merchant","Merchant","LOCKED"],
+ ["security","Data Security",""],["roles","Admin Roles & Approvals",""],["protection","User Protection",""],
+ ["preservation","Preservation Safeguards",""],["approvals","Approval Requests",""],["audit","Audit Log",""],
+ ["gap","Gap Analysis",""],["roadmap","Architecture & Roadmap",""]
+];
+var ICONS={overview:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+regulatory:'<path d="M12 3l8 3v6c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V6l8-3z"/>',
+asset:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1.3 1.6-3 2-3 1-3 2 1.3 1.8 3 1.8 3-.8 3-1.8"/>',
+kyc:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+aml:'<path d="M3 12h4l2.5-6 4 12L16 12h5"/>',
+wallets:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',
+transactions:'<path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/>',
+tax:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>',
+market:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+merchant:'<path d="M4 7l1.5-3h13L20 7M4 7h16v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-4-3zM6 13v8h12v-8"/>',
+security:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+roles:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 5a3.5 3.5 0 0 1 0 7M18.5 14.7c1.8.8 3 2.4 3 4.8"/>',
+protection:'<path d="M12 21s-7.5-4.6-9.5-10A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 5C19.5 16.4 12 21 12 21z"/>',
+preservation:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/><circle cx="12" cy="12" r="3.5"/>',
+approvals:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+audit:'<path d="M5 4h14v16H5z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+gap:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/>',
+roadmap:'<path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/>'};
+var currentPage="overview";
+
+function pageOverview(){
+  var r=readiness();
+  var fiu=config.regulatory.filter(function(x){return x.id==="fiu"})[0];
+  var pendAppr=approvals.filter(function(a){return a.status==="Pending"}).length;
+  return '<div class="banner b-navy">'+WARN_SVG+'<div><b>MRX is not cash and has no cash value.</b> MRX are MarsX in-app coins/credits. They cannot be withdrawn or cashed out. INR appears in this console only as the operating-jurisdiction currency and as the purchase price of coin packs via Cashfree. Whether MRX falls within any regulated category (including VDA classification) is an open assessment question for qualified Indian legal counsel — this console does not assume an answer.</div></div>'
+  +'<div class="grid g4">'
+  +'<div class="stat"><div class="k">Regulatory readiness</div><div class="v" style="font-size:20px">'+esc(r.overall)+'</div><div class="d">Engine never auto-marks verified/compliant</div></div>'
+  +'<div class="stat"><div class="k">FIU-IND registration</div><div class="v" style="font-size:20px">'+esc(fiu.value)+'</div><div class="d">Never shown completed without independent verification</div></div>'
+  +'<div class="stat"><div class="k">MRX maximum proposed supply</div><div class="v">'+fmt(MAX_SUPPLY)+'</div><div class="d">MRX in-app coins · hard cap · no unauthorised minting</div></div>'
+  +'<div class="stat"><div class="k">Pending approvals</div><div class="v">'+pendAppr+'</div><div class="d">Critical changes need a second administrator</div></div>'
+  +'</div>'
+  +'<div class="card" style="margin-top:16px"><h3>Regulatory Readiness Engine</h3><p class="hint">Computed from regulatory setting approval states. Possible states: NOT ASSESSED · UNDER REVIEW · ACTION REQUIRED · PENDING APPROVAL · VERIFIED · SUSPENDED. The engine can never mark MarsX legally compliant on its own — VERIFIED requires a qualified compliance professional, recorded below with reviewer, date and evidence.</p>'
+  +'<div class="grid g3">'+APPROVALS.map(function(a){return '<div class="stat" style="box-shadow:none"><div class="k">'+esc(a)+'</div><div class="v">'+(r.counts[a]||0)+'</div><div class="d">regulatory settings</div></div>'}).join("")+'</div>'
+  +'<div class="grid g2" style="margin-top:16px"><div class="field"><label>Manual verified record — reviewer (qualified compliance professional)</label><input type="text" id="rvReviewer" value="'+esc(config.readinessManual.reviewer)+'" placeholder="Full name / firm"></div>'
+  +'<div class="field"><label>Review date</label><input type="date" id="rvDate" value="'+esc(config.readinessManual.date)+'"></div></div>'
+  +'<div class="field" style="margin-top:12px"><label>Evidence note (document reference)</label><input type="text" id="rvEvidence" value="'+esc(config.readinessManual.evidence)+'" placeholder="e.g. legal opinion ref, FIU certificate no."></div>'
+  +'<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn small" id="rvSave">Record manual verification</button><button class="btn small" id="rvClear">Clear manual verification</button></div>'
+  +'<p class="hint" style="margin-top:12px">Warning: recording a verification you cannot evidence misrepresents MarsX compliance status. A qualified compliance professional must review the relevant requirements first.</p></div>'
+  +'<div class="card"><h3>Locked services</h3><p class="hint">These stay disabled until legal approval and any applicable FIU-IND registration requirements are satisfied. INR conversion, trading and withdrawal are additionally not applicable to MRX as in-app coins with no cash value, unless the legal classification changes after qualified legal review.</p>'
+  +lockedRow("Public trading","Buy/sell market for MRX","Trading locked")
+  +lockedRow("INR conversion","Converting MRX to INR — not applicable: MRX is not cash","Conversion locked")
+  +lockedRow("Withdrawals / cash-out","Not applicable: MRX cannot be withdrawn or cashed out","Withdrawals locked")
+  +lockedRow("Third-party merchant payments","Paying outside merchants with MRX","Merchant payments locked")
+  +lockedRow("Deposits for trading","Funding a trading balance","Deposits locked")
+  +'</div>'
+  +'<div class="card"><h3>Phase 1 — read-only inspection summary</h3><p class="hint">Findings from the existing MarsX app. No live records were modified.</p><ul class="clean">'
+  +'<li>Firebase Auth + Realtime Database; numeric MarsX IDs via <span class="mono">uidIndex</span> / <span class="mono">emailIndex</span>; profiles at <span class="mono">users/&lt;uid&gt;</span>.</li>'
+  +'<li>Wallet backend: points worker (<span class="mono">'+POINTS_WORKER+'</span>) — <span class="mono">/wallet</span>, <span class="mono">/send</span> (idempotent <span class="mono">reqId</span>), <span class="mono">/order</span> + Cashfree checkout for coin packs, <span class="mono">/buy</span>, <span class="mono">/plus</span>, <span class="mono">/appeal</span>, <span class="mono">/report</span> (treasury + ledger seal), <span class="mono">/refund</span>.</li>'
+  +'<li>Coin serial ranges shown in history; frozen wallets and held-coins security cases with appeal flow already exist; admin Treasury + Security/audit dashboard exists for the single admin account; HMAC/seal audit verification referenced client-side.</li>'
+  +'<li>Existing terms state MRX coins have no cash value and cannot be withdrawn, sold or traded outside MarsX.</li>'
+  +'<li>MRX Pay KYC records sit at <span class="mono">mrxpay/kyc/&lt;uid&gt;</span> with admin queue <span class="mono">mrxpay/kycQueue/&lt;uid&gt;</span>; the KYC send-lock is client-side only — server-side enforcement in the worker and RTDB rules is an open gap.</li>'
+  +'</ul><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="btn small" id="exportGap">Download gap analysis (.md)</button></div></div>';
+}
+
+function pageRegulatory(){
+  var rows=config.regulatory.map(function(r,i){
+    var hist=auditEntries.filter(function(a){return a.detail&&a.detail.indexOf(r.name)===0}).length;
+    return '<tr><td><div class="nm">'+esc(r.name)+'</div><div class="ds">'+esc(r.desc)+'</div></td>'
+    +'<td><input type="text" value="'+esc(r.value)+'" data-reg="'+i+'" data-f="value" style="width:150px"></td>'
+    +'<td><select data-reg="'+i+'" data-f="status">'+selOpts(STATUSES,r.status)+'</select><div style="margin-top:5px">'+pillFor(r.status)+'</div></td>'
+    +'<td><select data-reg="'+i+'" data-f="approval">'+selOpts(APPROVALS,r.approval)+'</select><div style="margin-top:5px">'+pillFor(r.approval)+'</div></td>'
+    +'<td>'+esc(r.updated||"—")+'</td>'
+    +'<td><input type="text" placeholder="Responsible admin" value="'+esc(r.owner)+'" data-reg="'+i+'" data-f="owner" style="width:140px"></td>'
+    +'<td>'+hist+' entr'+(hist===1?"y":"ies")+'<div class="ds">see Audit Log</div></td></tr>';
+  }).join("");
+  return '<div class="banner b-amber">'+WARN_SVG+'<div><b>FIU-IND registration is NOT VERIFIED.</b> Do not change it to a completed state without independently verified documentary evidence and a recorded reviewer. Setting any row to “Verified” requires reviewer details and creates an approval request.</div></div>'
+  +'<div class="card"><h3>Company &amp; regulatory configuration</h3><p class="hint">Every setting carries an Enabled/Disabled/Pending status, approval status, last-updated date, responsible administrator and audit history. Changes save to <span class="mono">marsxCompliance/config</span> and append to <span class="mono">marsxCompliance/auditLog</span>.</p>'
+  +'<div class="tblWrap"><table><thead><tr><th>Setting</th><th>Value</th><th>Status</th><th>Approval</th><th>Last updated</th><th>Responsible admin</th><th>Audit history</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+}
+
+function supplyNums(){var a=config.asset;return{issued:+a.issued||0,circulating:+a.circulating||0,treasury:+a.treasury||0,locked:+a.locked||0,burned:+a.burned||0}}
+function supplyError(){
+  var n=supplyNums(),parts=n.circulating+n.treasury+n.locked+n.burned;
+  if(n.issued>MAX_SUPPLY)return "Issued supply "+fmt(n.issued)+" MRX exceeds the maximum proposed supply of "+fmt(MAX_SUPPLY)+" MRX. Supply must never exceed the approved maximum.";
+  if(parts>MAX_SUPPLY)return "Circulating + treasury + locked + burned ("+fmt(parts)+" MRX) exceeds the maximum proposed supply of "+fmt(MAX_SUPPLY)+" MRX.";
+  if(n.issued>0&&parts>n.issued)return "Circulating + treasury + locked + burned ("+fmt(parts)+" MRX) exceeds issued supply ("+fmt(n.issued)+" MRX). Reconcile before saving.";
+  return "";
+}
+function pageAsset(){
+  var a=config.asset,n=supplyNums(),err=supplyError();
+  var pct=Math.min(100,(n.issued/MAX_SUPPLY)*100);
+  function fld(label,key,hint){return '<div class="field"><label>'+label+'</label><input type="number" min="0" step="1" id="as_'+key+'" value="'+esc(a[key])+'" placeholder="Not recorded"><div class="ds" style="color:var(--mut);font-size:12px;margin-top:3px">'+hint+'</div></div>'}
+  return '<div class="banner b-navy">'+WARN_SVG+'<div><b>MRX is not cash and has no cash value.</b> Asset: MarsX · Symbol: MRX · in-app coins/credits. Amounts on this page are coin counts, never money. No unauthorised minting; any supply modification requires documented authorisation and multi-person approval.</div></div>'
+  +'<div class="card"><h3>Supply configuration</h3><p class="hint">Maximum proposed supply is a hard cap of '+fmt(MAX_SUPPLY)+' MRX. Leave a field blank until the figure is reconciled from treasury records — blank means not recorded, not zero.</p>'
+  +'<div class="grid g3">'
+  +'<div class="field"><label>Maximum proposed supply (MRX)</label><input type="number" value="'+MAX_SUPPLY+'" disabled><div class="ds" style="color:var(--mut);font-size:12px;margin-top:3px">Hard cap — cannot be raised from this console</div></div>'
+  +fld("Issued supply (MRX)","issued","Total coins issued to date")
+  +fld("Circulating supply (MRX)","circulating","Held in user wallets")
+  +fld("Treasury balance (MRX)","treasury","Per existing treasury records — do not modify here")
+  +fld("Locked balance (MRX)","locked","Held/frozen coins incl. security cases")
+  +fld("Burned balance (MRX)","burned","Permanently removed coins")
+  +'</div>'
+  +'<div class="supplyBar'+(err?" over":"")+'"><i style="width:'+pct+'%"></i></div><div style="font-size:13px;color:var(--mut)">Issued '+fmt(n.issued)+' of '+fmt(MAX_SUPPLY)+' MRX ('+pct.toFixed(2)+'%)</div>'
+  +'<div class="valErr" id="supplyErr" style="display:'+(err?"block":"none")+'">'+esc(err)+'</div>'
+  +'<div class="grid g2" style="margin-top:16px"><div class="field"><label>Authorising approver (required for supply change)</label><input type="text" id="as_approver" placeholder="Name / role"></div>'
+  +'<div class="field"><label>Authorisation document reference</label><input type="text" id="as_docref" placeholder="e.g. board note / ticket ref"></div></div>'
+  +'<button class="btn small" id="supplySave" style="margin-top:16px">Request supply change approval</button>'
+  +'<p class="hint" style="margin-top:10px">Supply changes are never applied directly. They create a multi-person approval request and an audit entry; a different administrator must approve.</p></div>'
+  +'<div class="card"><h3>Transfer, trading &amp; conversion status</h3>'
+  +'<div class="grid g2"><div class="field"><label>In-app token transfer status</label><select id="as_transfer">'+selOpts(STATUSES,a.transferStatus)+'</select></div>'
+  +'<div class="field"><label>Transfer note</label><input type="text" id="as_transferNote" value="'+esc(a.transferNote)+'"></div></div>'
+  +'<button class="btn small" id="transferSave" style="margin-top:14px">Save transfer status</button>'
+  +'<div style="margin-top:10px">'
+  +lockedRow("Token trading status","Locked disabled until legal approval and any applicable FIU-IND registration requirements are satisfied. Not applicable while MRX is in-app coins with no cash value.","Trading locked")
+  +lockedRow("INR conversion status","Locked disabled and not applicable: MRX is not cash, has no cash value and cannot be converted or cashed out unless legal classification changes after qualified legal review.","Conversion locked")
+  +'</div></div>';
+}
+
+function pageKyc(){
+  var k=config.kyc;
+  function row(label,key,desc){return '<tr><td><div class="nm">'+label+'</div><div class="ds">'+desc+'</div></td><td><select data-kyc="'+key+'">'+selOpts(STATUSES,k[key])+'</select></td><td>'+pillFor(k[key])+'</td></tr>'}
+  return '<div class="banner b-red">'+WARN_SVG+'<div><b>Aadhaar warning:</b> never collect Aadhaar credentials or biometric information without a legally valid process and appropriate authorisation. The current MRX Pay Aadhaar form and admin review queue need legal review before any real-world reliance, and the KYC send-lock must move server-side (worker <span class="mono">/send</span> + RTDB rules reserving KYC status writes for admin).</div></div>'
+  +'<div class="grid g2"><div class="stat"><div class="k">KYC review queue</div><div class="v">'+(kycQueueCount===null?"—":kycQueueCount)+'</div><div class="d">'+(kycQueueErr?("Could not read mrxpay/kycQueue — RTDB error: "+esc(kycQueueErr)):"Records waiting at mrxpay/kycQueue")+'</div></div>'
+  +'<div class="stat"><div class="k">Enforcement status</div><div class="v" style="font-size:20px">CLIENT-SIDE ONLY</div><div class="d">Known gap: server-side KYC check required in points worker</div></div></div>'
+  +'<div class="card" style="margin-top:16px"><h3>Configurable verification requirements</h3><p class="hint">Enable each requirement only where legally required and after the KYC policy is approved. Customer verification status, expiry and review are tracked per user once the policy is in force.</p>'
+  +'<div class="tblWrap"><table><thead><tr><th>Requirement</th><th>Status</th><th></th></tr></thead><tbody>'
+  +row("User identity verification","identity","Verify the customer is who they claim to be")
+  +row("PAN verification","pan","Where legally required")
+  +row("Address verification","address","Where legally required")
+  +row("Date-of-birth verification","dob","Age and identity checks")
+  +row("Identity document verification","document","Document authenticity checks")
+  +row("Risk classification","riskClass","Low / medium / high customer risk rating")
+  +row("Enhanced due diligence","edd","For high-risk customers")
+  +'</tbody></table></div>'
+  +'<div class="grid g2" style="margin-top:16px"><div class="field"><label>KYC expiry / review period (months)</label><input type="number" min="1" id="kyc_expiry" value="'+esc(k.expiryMonths)+'" placeholder="Not set"></div>'
+  +'<div class="field"><label>Review note</label><input type="text" id="kyc_note" value="'+esc(k.reviewNote)+'" placeholder="Policy reference"></div></div>'
+  +'<button class="btn small" id="kycSave" style="margin-top:14px">Save KYC configuration</button></div>';
+}
+
+function pageAml(){
+  var a=config.aml;
+  return '<div class="banner b-blue">'+WARN_SVG+'<div>Automated risk scores must never, on their own, accuse or permanently ban a customer. Every alert needs human investigation, and the investigation history must be maintained.</div></div>'
+  +'<div class="card"><h3>AML / CFT controls</h3><p class="hint">Control readiness for transaction monitoring, sanctions screening, structuring detection and reporting workflows.</p>'+checkTable(CHECKLISTS.amlChecks,"aml")+'</div>'
+  +'<div class="card"><h3>Monitoring rules configuration</h3><p class="hint">Thresholds are configuration, not law — set them from the approved AML policy. Amounts are MRX coin counts.</p>'
+  +'<div class="grid g3">'
+  +'<div class="field"><label>Unusual-transaction alert threshold (MRX)</label><input type="number" min="0" id="aml_threshold" value="'+esc(a.monitorThreshold)+'" placeholder="Not set"></div>'
+  +'<div class="field"><label>Structuring detection window (hours)</label><input type="number" min="1" id="aml_window" value="'+esc(a.structuringWindowHrs)+'" placeholder="Not set"></div>'
+  +'<div class="field"><label>Velocity limit (transfers / day)</label><input type="number" min="1" id="aml_velocity" value="'+esc(a.velocityPerDay)+'" placeholder="Not set"></div>'
+  +'<div class="field"><label>Sanctions screening provider</label><input type="text" id="aml_provider" value="'+esc(a.sanctionsProvider)+'" placeholder="Not selected"></div>'
+  +'<div class="field"><label>STR workflow owner</label><input type="text" id="aml_owner" value="'+esc(a.strOwner)+'" placeholder="Principal Officer, once appointed"></div>'
+  +'</div><button class="btn small" id="amlSave" style="margin-top:14px">Save monitoring rules</button></div>'
+  +'<div class="grid g2"><div class="card"><h3>Alerts queue</h3><div class="empty"><b>No alerts recorded</b>Monitoring is not yet running, so there are no alerts to investigate. Nothing is shown here until real monitoring produces real alerts.</div></div>'
+  +'<div class="card"><h3>STR workflow &amp; FIU reporting records</h3><p class="hint">Workflow states: Draft → Under investigation → Pending Principal Officer review → Filed / Closed with reasons. Investigation history is append-only.</p><div class="empty"><b>No STR records</b>No suspicious transaction reports have been recorded in this console. Filing duties depend on the legal classification and registration assessment.</div></div></div>';
+}
+
+function pageWallets(){
+  return '<div class="banner b-amber">'+WARN_SVG+'<div>Never store private keys in plaintext or expose them to administrators. Custodial and non-custodial functionality must remain separate; MRX balances today are in-app credits, and any future wallet model needs its own legal and technical design.</div></div>'
+  +'<div class="card"><h3>Wallet management</h3><p class="hint">User, merchant and treasury wallet controls. Withdrawals stay locked — MRX is not cash and cannot be cashed out.</p>'
+  +checkTable(CHECKLISTS.wallets,"wallet")
+  +'<div style="margin-top:8px">'+lockedRow("Withdrawals","Locked disabled and not applicable while MRX has no cash value.","Withdrawals locked")
+  +lockedRow("Third-party merchant wallet payouts","Locked until legal classification and payment arrangements are approved.","Payouts locked")+'</div></div>';
+}
+
+function pageTransactions(){
+  var fields=[["Unique transaction ID","Server-generated, never reused"],["Sender","MarsX user ID"],["Receiver","MarsX user ID"],["Asset symbol","MRX"],["Amount","Coin count — never presented as money"],["Timestamp","Server time"],["Transaction status","Pending / completed / failed / reversed"],["Network reference","Worker / ledger reference"],["Verification hash","HMAC-SHA256 seal — must be preserved"],["Compliance status","Clear / flagged / under investigation"]];
+  return '<div class="card"><h3>Required transaction fields</h3><p class="hint">Every MRX transaction record must contain all of the following. Historical transactions must never be modified; corrections happen through compensating transactions.</p>'
+  +'<div class="tblWrap"><table><thead><tr><th>Field</th><th>Requirement</th></tr></thead><tbody>'
+  +fields.map(function(f){return '<tr><td><div class="nm">'+f[0]+'</div></td><td>'+f[1]+'</td></tr>'}).join("")
+  +'</tbody></table></div></div>'
+  +'<div class="card"><h3>Integrity controls</h3>'+checkTable(CHECKLISTS.txn,"txn")+'</div>';
+}
+
+function pageTax(){
+  var rows=config.taxRules.map(function(t,i){
+    return '<tr><td><input type="text" value="'+esc(t.provision)+'" data-tax="'+i+'" data-f="provision" style="width:100%;min-width:220px"></td>'
+    +'<td><input type="text" value="'+esc(t.rate)+'" data-tax="'+i+'" data-f="rate" placeholder="Not set" style="width:90px"></td>'
+    +'<td><input type="date" value="'+esc(t.effective)+'" data-tax="'+i+'" data-f="effective"></td>'
+    +'<td><select data-tax="'+i+'" data-f="status">'+selOpts(APPROVALS,t.status)+'</select></td>'
+    +'<td><input type="text" value="'+esc(t.reviewer)+'" data-tax="'+i+'" data-f="reviewer" placeholder="Tax professional" style="width:150px"></td></tr>';
+  }).join("");
+  return '<div class="banner b-amber">'+WARN_SVG+'<div>Tax rates are <b>never hardcoded permanently</b>. Rules are versioned by effective date and must be reviewed by qualified tax professionals. Whether VDA tax provisions or Section 194S TDS apply to MRX at all depends on the open legal classification assessment — MRX is in-app coins with no cash value, and coin-pack purchases are priced in INR via Cashfree.</div></div>'
+  +'<div class="card"><h3>Versioned tax rules</h3><p class="hint">Add a new row for each rule version; never overwrite the history of an earlier effective date. Supports PAN-linked transaction records, taxable-transaction reporting, user tax statements, transaction-level accounting and annual summaries once applicability is confirmed.</p>'
+  +'<div class="tblWrap"><table><thead><tr><th>Provision</th><th>Rate</th><th>Effective date</th><th>Review status</th><th>Reviewed by</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+  +'<button class="btn small" id="taxAdd" style="margin-top:14px">Add rule version</button></div>';
+}
+
+function pageMarket(){
+  return '<div class="banner b-red">'+LOCK_SVG+'<div><b>Market system is locked disabled.</b> No public trading until legal approval and any applicable FIU-IND registration requirements are satisfied. MRX is not cash and has no cash value; trading is not applicable unless the legal classification changes after qualified legal review. Never create artificial prices, fake volume or guaranteed returns.</div></div>'
+  +'<div class="card"><h3>Prepared market components (all disabled)</h3>'
+  +lockedRow("Buy orders","Order placement for purchasing MRX from other users.","Locked")
+  +lockedRow("Sell orders","Order placement for selling MRX to other users.","Locked")
+  +lockedRow("Order book","No order book exists; none may be simulated.","Locked")
+  +lockedRow("Price discovery","No market price exists for MRX; none may be fabricated.","Locked")
+  +lockedRow("Trading history & market activity","No trading history exists.","Locked")
+  +lockedRow("Liquidity monitoring","Applies only if a lawful market is ever approved.","Locked")
+  +lockedRow("Market manipulation detection","Design requirement for any future approved market.","Locked")
+  +'</div>';
+}
+
+function pageMerchant(){
+  return '<div class="banner b-red">'+LOCK_SVG+'<div><b>Third-party merchant payments are locked disabled</b> until the legal classification of MRX and the required payment arrangements are approved. MRX is in-app coins with no cash value and is not a payment instrument for outside merchants.</div></div>'
+  +'<div class="card"><h3>Prepared merchant components (all disabled)</h3>'
+  +lockedRow("Merchant registration","Onboarding outside businesses.","Locked")
+  +lockedRow("Business KYC & merchant verification","Depends on approved KYC/AML policies.","Locked")
+  +lockedRow("Payment QR & payment requests","For third-party merchants — distinct from in-app user-to-user coin transfers.","Locked")
+  +lockedRow("Refund processing","Merchant refunds via compensating transactions only.","Locked")
+  +lockedRow("Transaction reconciliation","Merchant settlement reconciliation.","Locked")
+  +lockedRow("Merchant risk monitoring","Ongoing merchant risk review.","Locked")
+  +'</div>';
+}
+
+function pageSecurity(){
+  return '<div class="card"><h3>Data security controls</h3><p class="hint">Preserve user privacy and applicable Indian data-protection obligations. Each control carries status, approval, owner and last-updated date.</p>'
+  +checkTable(CHECKLISTS.security,"sec")+'</div>';
+}
+
+var ROLE_PERMS=[
+ ["CEO","Strategy & final accountability","Approve critical changes (with second approver)","No direct ledger edits"],
+ ["FOUNDER","Product & company direction","Approve critical changes (with second approver)","No direct ledger edits"],
+ ["COMPLIANCE_OFFICER","KYC/AML policies, STR workflow, readiness reviews","Mark readiness verified with evidence","No supply changes alone"],
+ ["FINANCIAL_ADMIN","Supply, treasury configuration, tax rules","Request supply/tax changes","Cannot self-approve"],
+ ["SECURITY_ADMIN","RBAC, MFA, keys, incident management","Freeze wallets, manage admin access","No financial ledger edits"],
+ ["AUDITOR","Read-only audit log, reports, reconciliation","Export gap analysis & audit history","No write access"],
+ ["CUSTOMER_SUPPORT","Complaints, disputes, account help","View case status","No balance or policy changes"]];
+function pageRoles(){
+  var rows=ROLE_PERMS.map(function(r){
+    return '<tr><td><div class="nm">'+r[0].replace(/_/g," ")+'</div></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td>'
+    +'<td><input type="text" placeholder="Firebase UID" value="'+esc(config.roles[r[0]]||"")+'" data-role="'+r[0]+'" style="width:190px" class="mono"></td></tr>';
+  }).join("");
+  return '<div class="banner b-amber">'+WARN_SVG+'<div>No single administrator may independently modify the entire financial ledger. Critical operations — supply changes, enabling any locked service, role grants — require <b>multi-person approval</b> by a different administrator. Today only one admin UID exists, so a second administrator must be appointed before critical changes can complete.</div></div>'
+  +'<div class="card"><h3>Administrator roles &amp; permission matrix</h3><p class="hint">Assigning or changing a role UID creates an approval request; it is never applied directly.</p>'
+  +'<div class="tblWrap"><table><thead><tr><th>Role</th><th>Responsibility</th><th>Can</th><th>Cannot</th><th>Assigned UID</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+  +'<p class="hint" style="margin-top:12px">Current console access list (ADMIN_UIDS): <span class="mono">'+ADMIN_UIDS.join(", ")+'</span></p></div>';
+}
+
+function pageProtection(){
+  return '<div class="banner b-navy">'+WARN_SVG+'<div><b>Never promise guaranteed MRX appreciation.</b> MRX is not cash, has no cash value, and must never be presented as an investment or money.</div></div>'
+  +'<div class="card"><h3>User protection controls</h3>'+checkTable(CHECKLISTS.protection,"prot")+'</div>';
+}
+
+function pagePreservation(){
+  var items=["Do not delete existing users.","Do not reset MRX balances.","Do not modify historical transactions.","Do not change coin serial numbers.","Do not remove HMAC-SHA256 audit verification.","Do not modify Treasury records.","Do not change Firebase authentication.","Do not deploy a new token.","Do not migrate financial records without authorisation.","Do not modify live financial records during inspection.","Do not enable public trading, INR conversion, deposits, withdrawals or third-party merchant payments without the necessary legal and regulatory clearances."];
+  return '<div class="banner b-red">'+LOCK_SVG+'<div><b>Existing MarsX infrastructure must remain intact.</b> These safeguards are locked and cannot be switched off from this console. Preserve MarsX data integrity at all times.</div></div>'
+  +'<div class="card"><h3>Locked preservation safeguards</h3>'
+  +items.map(function(t){return lockedRow(t,"Preservation safeguard — always in force.","Locked on")}).join("")
+  +'</div>';
+}
+
+function pageApprovals(){
+  var rows=approvals.map(function(a){
+    var mine=me&&a.requesterUid===me.uid;
+    var canAct=a.status==="Pending"&&!mine;
+    return '<tr><td><div class="nm">'+esc(a.type)+'</div><div class="ds">'+esc(a.detail)+'</div></td>'
+    +'<td>'+esc(a.requestedBy)+'</td><td>'+new Date(a.ts).toLocaleString("en-IN")+'</td>'
+    +'<td>'+pillFor(a.status==="Pending"?"Pending approval":a.status)+'</td>'
+    +'<td>'+(a.status==="Pending"
+      ? '<button class="btn small" data-appr="'+a._id+'" data-act="Approved" '+(canAct?"":"disabled")+'>Approve</button> <button class="btn small" data-appr="'+a._id+'" data-act="Rejected" '+(canAct?"":"disabled")+'>Reject</button>'+(mine?'<div class="ds">You requested this — a different administrator must decide.</div>':"")
+      : esc((a.decidedBy||"")+" · "+(a.decidedAt?new Date(a.decidedAt).toLocaleString("en-IN"):"")))+'</td></tr>';
+  }).join("");
+  return '<div class="errBox" id="apprErr"></div>'
+  +'<div class="card"><h3>Multi-person approval requests</h3><p class="hint">Supply changes, role grants and any “Verified” marking land here instead of applying directly. The requester can never approve their own request.</p>'
+  +(approvals.length?'<div class="tblWrap"><table><thead><tr><th>Request</th><th>Requested by</th><th>When</th><th>Status</th><th>Decision</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    :'<div class="empty"><b>No approval requests yet</b>Critical changes you request will appear here for a second administrator.</div>')
+  +'</div>';
+}
+
+function pageAudit(){
+  var rows=auditEntries.map(function(a){
+    return '<tr><td>'+new Date(a.ts).toLocaleString("en-IN")+'</td><td>'+esc(a.who)+'</td><td><div class="nm">'+esc(a.action)+'</div><div class="ds">'+esc(a.detail)+'</div></td><td>'+esc(a.old||"—")+' → '+esc(a.new||"—")+'</td></tr>';
+  }).join("");
+  return '<div class="card"><h3>Audit log</h3><p class="hint">Append-only history of compliance configuration changes (<span class="mono">marsxCompliance/auditLog</span>): who, what, old → new, timestamp. Entries are never edited or deleted from this console.</p>'
+  +(auditEntries.length?'<div class="tblWrap"><table><thead><tr><th>When</th><th>Administrator</th><th>Change</th><th>Old → New</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    :'<div class="empty"><b>No audit entries yet</b>The first configuration change will start the audit history.</div>')
+  +'</div>';
+}
+
+var GAPS=[
+ ["Legal classification of MRX","Terms say no cash value / no withdrawal / no outside trading; VDA status not assessed","Qualified legal opinion on classification before any feature expansion","Critical"],
+ ["FIU-IND registration","Not verified; applicability depends on classification","Confirm applicability; register if required; record evidence","Critical"],
+ ["Designated Director / Principal Officer","Not recorded","Appoint and record if the framework applies","High"],
+ ["KYC policy & enforcement","Aadhaar form exists in MRX Pay; send-lock client-side only; no PAN/address verification","Legal review of Aadhaar process; server-side enforcement; approved KYC policy","Critical"],
+ ["AML/CFT system","No monitoring, sanctions screening, STR workflow or investigation history","Build monitoring + STR workflow once policies approved","High"],
+ ["Tax module","No TDS/tax reporting; applicability unassessed","Tax professional review; versioned rules in this console","High"],
+ ["RBAC & multi-approval","Single admin UID; no role separation","Appoint second admin; enforce roles in RTDB rules + worker","High"],
+ ["Supply governance","No supply cap config; treasury figures not reconciled here","Reconcile issued/circulating/treasury/locked/burned; cap 1,000,000 MRX","Medium"],
+ ["Merchant & market systems","Do not exist","Keep locked disabled until legal clearance","Locked"],
+ ["Data security formalisation","Firebase Auth + worker token auth exist; MFA, IR plan, backup tests undocumented","Document and evidence each control","Medium"],
+ ["User protection","Appeal flow exists; grievance/dispute/closure procedures undocumented","Publish grievance policy and closure procedure","Medium"]];
+function pageGap(){
+  return '<div class="card"><h3>Phase 3 — regulatory gap analysis</h3><p class="hint">Generated from the Phase 1 read-only inspection. Severity reflects regulatory risk, not engineering effort.</p>'
+  +'<div class="tblWrap"><table><thead><tr><th>Area</th><th>Current state</th><th>Required action</th><th>Severity</th></tr></thead><tbody>'
+  +GAPS.map(function(g){return '<tr><td><div class="nm">'+g[0]+'</div></td><td>'+g[1]+'</td><td>'+g[2]+'</td><td>'+pillFor(g[3]==="Critical"?"Action required":g[3]==="High"?"Pending approval":g[3]==="Locked"?"Disabled":"Pending")+'<div class="ds">'+g[3]+'</div></td></tr>'}).join("")
+  +'</tbody></table></div>'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn small" id="exportGap2">Download gap analysis (.md)</button></div></div>';
+}
+
+function pageRoadmap(){
+  var phases=[
+   ["Phase 1","Read-only inspection","Complete — findings on Overview; no live records modified","Enabled","Under review"],
+   ["Phase 2","Identify applicable Indian legal requirements","Legal counsel: classification, PMLA/FIU applicability, tax, data protection, Aadhaar process","Pending","Action required"],
+   ["Phase 3","Regulatory gap analysis","See Gap Analysis page; keep current as statuses change","Enabled","Under review"],
+   ["Phase 4","Design internal system architecture","This console + RTDB marsxCompliance/*, worker-side enforcement, RBAC in rules","Pending","Under review"],
+   ["Phase 5","Implement security & compliance controls","Server-side KYC lock, AML monitoring, audit coverage, MFA","Pending","Not assessed"],
+   ["Phase 6","Independent security & compliance audit","External auditor; evidence recorded in readiness engine","Pending","Not assessed"],
+   ["Phase 7","Activate only legally approved services","Trading/INR conversion/withdrawals/merchant payments stay locked until then","Disabled","Not assessed"]];
+  return '<div class="card"><h3>Phase 4 — target architecture</h3><p class="hint">How the compliance layer sits around the existing system without touching live records.</p><ul class="clean">'
+  +'<li><b>Existing, preserved:</b> Firebase Auth + RTDB, numeric MarsX IDs, points worker (<span class="mono">/wallet /send /order /buy /plus /appeal /report /refund</span>), Cashfree coin-pack purchases priced in INR, coin serials, frozen/held states, HMAC-SHA256 seal.</li>'
+  +'<li><b>This console:</b> configuration, readiness, approvals and audit history at <span class="mono">marsxCompliance/config</span>, <span class="mono">marsxCompliance/auditLog</span> (append-only), <span class="mono">marsxCompliance/approvals</span>.</li>'
+  +'<li><b>Enforcement to add server-side:</b> KYC check inside worker <span class="mono">/send</span>; RTDB rules reserving KYC status and compliance writes for authorised admin UIDs; role checks per endpoint; rate limiting.</li>'
+  +'<li><b>Never in the client:</b> private keys, seal secrets, or the only copy of a compliance decision.</li></ul></div>'
+  +'<div class="card"><h3>Phase 15 — execution order</h3><div class="tblWrap"><table><thead><tr><th>Phase</th><th>Work</th><th>Detail</th><th>Status</th><th>Approval</th></tr></thead><tbody>'
+  +phases.map(function(p){return '<tr><td><div class="nm">'+p[0]+'</div></td><td>'+p[1]+'</td><td>'+p[2]+'</td><td>'+pillFor(p[3])+'</td><td>'+pillFor(p[4])+'</td></tr>'}).join("")
+  +'</tbody></table></div></div>';
+}
+
+var RENDER={overview:pageOverview,regulatory:pageRegulatory,asset:pageAsset,kyc:pageKyc,aml:pageAml,wallets:pageWallets,transactions:pageTransactions,tax:pageTax,market:pageMarket,merchant:pageMerchant,security:pageSecurity,roles:pageRoles,protection:pageProtection,preservation:pagePreservation,approvals:pageApprovals,audit:pageAudit,gap:pageGap,roadmap:pageRoadmap};
+
+function renderNav(){
+  $("nav").innerHTML='<div class="grp">Compliance console</div>'+PAGES.map(function(p){
+    return '<button data-page="'+p[0]+'" class="'+(p[0]===currentPage?"on":"")+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ICONS[p[0]]+'</svg>'+p[1]+(p[2]?'<span class="lk">'+p[2]+'</span>':"")+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
+    b.onclick=function(){currentPage=b.getAttribute("data-page");$("sidebar").classList.remove("open");renderAll()};
+  });
+}
+function renderPage(){
+  var title=PAGES.filter(function(p){return p[0]===currentPage})[0][1];
+  $("pageTitle").textContent=title;
+  var r=readiness(),pill=$("readinessPill");
+  pill.textContent="READINESS: "+r.overall;
+  pill.className="pill "+(r.overall.indexOf("VERIFIED")===0?"p-green":r.overall==="ACTION REQUIRED"||r.overall==="SUSPENDED"?"p-red":r.overall==="UNDER REVIEW"?"p-blue":"p-amber");
+  $("content").innerHTML=RENDER[currentPage]();
+  bindPage();
+}
+function renderAll(){renderNav();renderPage()}
+
+/* ---------------- interactions ---------------- */
+function verifiedGate(what,apply){
+  openModal('<h3>Mark as Verified?</h3><p>“Verified” may only be recorded after review by a qualified compliance professional, with evidence. This creates a multi-person approval request instead of applying directly.</p>'
+  +'<div class="field"><label>Reviewer (qualified professional)</label><input type="text" id="vgReviewer"></div>'
+  +'<div class="field"><label>Review date</label><input type="date" id="vgDate" value="'+today()+'"></div>'
+  +'<div class="field"><label>Evidence note / document reference</label><input type="text" id="vgEvidence"></div>'
+  +'<div class="modalBtns"><button class="btn" id="vgCancel">Cancel</button><button class="btn" id="vgOk" style="background:var(--navy);color:#fff;border-color:var(--navy)">Request approval</button></div>');
+  $("vgCancel").onclick=function(){closeModal();renderPage()};
+  $("vgOk").onclick=function(){
+    var rev=$("vgReviewer").value.trim(),dt=$("vgDate").value,ev=$("vgEvidence").value.trim();
+    if(!rev||!dt||!ev){toast("Reviewer, date and evidence are all required");return}
+    closeModal();
+    requestApproval("Verified marking",what+" — reviewer "+rev+", "+dt+", evidence: "+ev,{what:what,reviewer:rev,date:dt,evidence:ev});
+    renderPage();
+  };
+}
+function openModal(html){$("modalBox").innerHTML=html;$("modalBg").classList.add("on")}
+function closeModal(){$("modalBg").classList.remove("on")}
+$("modalBg").addEventListener("click",function(e){if(e.target===this){closeModal();renderPage()}});
+
+function bindPage(){
+  /* regulatory rows */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-reg]"),function(el){
+    el.onchange=function(){
+      var i=+el.getAttribute("data-reg"),f=el.getAttribute("data-f"),row=config.regulatory[i],old=row[f];
+      if(f==="approval"&&el.value==="Verified"){verifiedGate(row.name+" approval → Verified",null);return}
+      if(row.id==="fiu"&&f==="value"&&/regist|complet|approv/i.test(el.value)&&!/not/i.test(el.value)){
+        verifiedGate("FIU-IND registration value → "+el.value,null);return;
+      }
+      row[f]=el.value;row.updated=today();
+      persist("regulatory-update",row.name+" "+f,old,el.value);renderPage();
+    };
+  });
+  /* checklist rows */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-check]"),function(el){
+    el.onchange=function(){
+      var key=el.getAttribute("data-check"),f=el.getAttribute("data-f");
+      if(f==="approval"&&el.value==="Verified"){verifiedGate(key+" approval → Verified",null);return}
+      if(!config.checks)config.checks={};
+      var st=checkStatus(key),old=st[f];st[f]=el.value;st.updated=today();config.checks[key]=st;
+      persist("control-update",key+" "+f,old,el.value);renderPage();
+    };
+  });
+  /* kyc toggles */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-kyc]"),function(el){
+    el.onchange=function(){var k=el.getAttribute("data-kyc"),old=config.kyc[k];config.kyc[k]=el.value;persist("kyc-config","KYC "+k,old,el.value);renderPage()};
+  });
+  /* tax rows */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tax]"),function(el){
+    el.onchange=function(){
+      var i=+el.getAttribute("data-tax"),f=el.getAttribute("data-f");
+      if(f==="status"&&el.value==="Verified"){verifiedGate("Tax rule “"+config.taxRules[i].provision+"” → Verified",null);return}
+      var old=config.taxRules[i][f];config.taxRules[i][f]=el.value;
+      persist("tax-config","Tax "+config.taxRules[i].provision+" "+f,old,el.value);renderPage();
+    };
+  });
+  /* role assignments -> approval */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-role]"),function(el){
+    el.onchange=function(){
+      var role=el.getAttribute("data-role"),old=config.roles[role]||"";
+      if(el.value===old)return;
+      requestApproval("Role grant",role+" assigned to UID "+(el.value||"(cleared)"),{role:role,uid:el.value});
+      el.value=old;renderPage();
+    };
+  });
+  /* approvals decision */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-appr]"),function(el){
+    el.onclick=function(){
+      var id=el.getAttribute("data-appr"),act=el.getAttribute("data-act");
+      var req=approvals.filter(function(a){return a._id===id})[0];
+      if(!req||req.requesterUid===me.uid){toast("A different administrator must decide this request");return}
+      db.ref("marsxCompliance/approvals/"+id).update({status:act,decidedBy:me.email||me.uid,decidedAt:Date.now()})
+      .then(function(){
+        if(act==="Approved"&&req.payload){
+          if(req.type==="Supply change"&&req.payload.supply){config.asset=Object.assign(config.asset,req.payload.supply)}
+          if(req.type==="Role grant"&&req.payload.role){config.roles[req.payload.role]=req.payload.uid}
+        }
+        persist("approval-decision",req.type+": "+req.detail,"Pending",act);
+        toast("Request "+act.toLowerCase());loadApprovals();renderPage();
+      }).catch(function(e){toast("Decision failed: "+e.message)});
+    };
+  });
+
+  var b;
+  if(b=$("rvSave"))b.onclick=function(){
+    var rev=$("rvReviewer").value.trim(),dt=$("rvDate").value,ev=$("rvEvidence").value.trim();
+    if(!rev||!dt||!ev){toast("Reviewer, date and evidence are all required to record verification");return}
+    verifiedGate("Overall regulatory readiness → Verified (reviewer "+rev+")",null);
+  };
+  if(b=$("rvClear"))b.onclick=function(){
+    var old=config.readinessManual.status||"";
+    config.readinessManual={status:"",reviewer:"",date:"",evidence:""};
+    persist("readiness-clear","Manual verification cleared",old,"");renderPage();
+  };
+  if(b=$("supplySave"))b.onclick=function(){
+    var vals={issued:$("as_issued").value,circulating:$("as_circulating").value,treasury:$("as_treasury").value,locked:$("as_locked").value,burned:$("as_burned").value};
+    var backup=JSON.parse(JSON.stringify(config.asset));
+    Object.keys(vals).forEach(function(k){config.asset[k]=vals[k]});
+    var err=supplyError();
+    if(err){$("supplyErr").textContent=err;$("supplyErr").style.display="block";config.asset=backup;toast("Supply validation failed");return}
+    var approver=$("as_approver").value.trim(),doc=$("as_docref").value.trim();
+    config.asset=backup;
+    if(!approver||!doc){toast("Authorising approver and document reference are required for any supply change");return}
+    requestApproval("Supply change","Issued "+(vals.issued||"—")+", circulating "+(vals.circulating||"—")+", treasury "+(vals.treasury||"—")+", locked "+(vals.locked||"—")+", burned "+(vals.burned||"—")+" MRX. Authorised by "+approver+", doc: "+doc,{supply:vals});
+  };
+  ["issued","circulating","treasury","locked","burned"].forEach(function(k){
+    var el=$("as_"+k);if(!el)return;
+    el.oninput=function(){
+      var backup=JSON.parse(JSON.stringify(config.asset));
+      ["issued","circulating","treasury","locked","burned"].forEach(function(x){config.asset[x]=$("as_"+x).value});
+      var err=supplyError();config.asset=backup;
+      var box=$("supplyErr");box.textContent=err;box.style.display=err?"block":"none";
+    };
+  });
+  if(b=$("transferSave"))b.onclick=function(){
+    var old=config.asset.transferStatus;
+    config.asset.transferStatus=$("as_transfer").value;config.asset.transferNote=$("as_transferNote").value;
+    persist("asset-config","In-app transfer status",old,config.asset.transferStatus);renderPage();
+  };
+  if(b=$("kycSave"))b.onclick=function(){
+    config.kyc.expiryMonths=$("kyc_expiry").value;config.kyc.reviewNote=$("kyc_note").value;
+    persist("kyc-config","KYC expiry/review","",config.kyc.expiryMonths+" months");renderPage();
+  };
+  if(b=$("amlSave"))b.onclick=function(){
+    config.aml={monitorThreshold:$("aml_threshold").value,structuringWindowHrs:$("aml_window").value,velocityPerDay:$("aml_velocity").value,sanctionsProvider:$("aml_provider").value,strOwner:$("aml_owner").value};
+    persist("aml-config","Monitoring rules","","threshold "+config.aml.monitorThreshold+" MRX");renderPage();
+  };
+  if(b=$("taxAdd"))b.onclick=function(){
+    config.taxRules.push({provision:"",rate:"",effective:today(),status:"Not assessed",reviewer:""});
+    persist("tax-config","Tax rule version added","","");renderPage();
+  };
+  if(b=$("exportGap"))b.onclick=exportGap;
+  if(b=$("exportGap2"))b.onclick=exportGap;
+}
+
+function exportGap(){
+  var r=readiness();
+  var md="# MarsX — India Regulatory Gap Analysis\n\nGenerated "+new Date().toLocaleString("en-IN")+" from the MarsX Compliance console.\n\n"
+  +"MRX is not cash and has no cash value. MRX are MarsX in-app coins/credits; INR appears only as operating-jurisdiction currency and coin-pack purchase price.\n\n"
+  +"## Readiness\n\nOverall: **"+r.overall+"** (engine never auto-marks verified/compliant)\n\n"
+  +"## Regulatory settings\n\n| Setting | Value | Status | Approval | Owner | Updated |\n|---|---|---|---|---|---|\n"
+  +config.regulatory.map(function(x){return "| "+x.name+" | "+x.value+" | "+x.status+" | "+x.approval+" | "+(x.owner||"—")+" | "+(x.updated||"—")+" |"}).join("\n")
+  +"\n\n## MRX supply\n\nMaximum proposed: "+fmt(MAX_SUPPLY)+" MRX · Issued: "+(config.asset.issued||"not recorded")+" · Circulating: "+(config.asset.circulating||"not recorded")+" · Treasury: "+(config.asset.treasury||"not recorded")+" · Locked: "+(config.asset.locked||"not recorded")+" · Burned: "+(config.asset.burned||"not recorded")+"\n\nTrading, INR conversion, withdrawals and third-party merchant payments: LOCKED DISABLED.\n"
+  +"\n## Gaps\n\n| Area | Current state | Required action | Severity |\n|---|---|---|---|\n"
+  +GAPS.map(function(g){return "| "+g[0]+" | "+g[1]+" | "+g[2]+" | "+g[3]+" |"}).join("\n")
+  +"\n\n## Disclaimer\n\nTechnical implementation does not establish legal compliance. This is not legal or tax advice. Qualified Indian legal, compliance and tax professionals must review. FIU-IND registration is not verified unless independently evidenced.\n";
+  var blob=new Blob([md],{type:"text/markdown"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="marsx-gap-analysis.md";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast("Gap analysis downloaded");
+}
+
+/* ---------------- auth ---------------- */
+$("loginBtn").onclick=function(){
+  if(!auth){showLoginErr("Sign-in is unavailable right now. Check your connection and reload.");return}
+  var email=$("email").value.trim(),pw=$("password").value;
+  if(!email||!pw){showLoginErr("Enter the MarsX admin email and password.");return}
+  $("loginBtn").disabled=true;$("loginBtn").textContent="Signing in…";
+  auth.signInWithEmailAndPassword(email,pw).catch(function(e){
+    showLoginErr("Sign-in failed: "+e.message);
+  }).finally(function(){$("loginBtn").disabled=false;$("loginBtn").textContent="Sign in"});
+};
+$("password").addEventListener("keydown",function(e){if(e.key==="Enter")$("loginBtn").click()});
+$("deniedOut").onclick=function(){auth.signOut()};
+$("signOutBtn").onclick=function(){auth.signOut()};
+$("menuBtn").onclick=function(){$("sidebar").classList.toggle("open")};
+
+if(auth)auth.onAuthStateChanged(function(user){
+  if(!user){me=null;$("appView").style.display="none";$("loginView").style.display="flex";$("loginForm").style.display="block";$("deniedBox").style.display="none";return}
+  if(ADMIN_UIDS.indexOf(user.uid)===-1){
+    me=null;$("appView").style.display="none";$("loginView").style.display="flex";
+    $("loginForm").style.display="none";$("deniedBox").style.display="block";
+    $("deniedMsg").textContent="Access denied. This account ("+(user.email||user.uid)+") is not an authorised MarsX compliance administrator.";
+    return;
+  }
+  me=user;
+  $("loginView").style.display="none";$("appView").style.display="block";
+  $("whoPill").textContent=user.email||user.uid;
+  renderAll();loadRemote();
+});
+</script>
+</body>
+</html>
